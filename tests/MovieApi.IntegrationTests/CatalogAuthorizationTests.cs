@@ -19,6 +19,8 @@ public class CatalogAuthorizationTests(WebApplicationFactory<WeatherForecastCont
     [InlineData("POST", "/api/actors")]
     [InlineData("PUT", "/api/actors/1")]
     [InlineData("POST", "/api/movies/1/actors/2")]
+    [InlineData("POST", "/api/movies/1/reviews")]
+    [InlineData("DELETE", "/api/reviews/1")]
     public async Task CatalogWriteRejectsRequestsWithoutABearerToken(string method, string uri)
     {
         // Arrange

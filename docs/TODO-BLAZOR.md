@@ -32,8 +32,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Done |
 | BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Done |
 | BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Done |
-| BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Ready |
-| BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Later |
+| BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Done |
+| BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Ready |
 | BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Later |
 | BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Later |
 | BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Later |
@@ -197,11 +197,11 @@ Inspect where authorization runs relative to controller logic.
 
 **Acceptance criteria**
 
-- [ ] Verify review create and delete apply the bearer policy and review reads remain public. Check that the tests cover every existing catalog mutation.
+- [x] Verify review create and delete apply the bearer policy and review reads remain public. Check that the tests cover every existing catalog mutation.
 
 **Completion**
 
-Pending.
+All 24 focused tests passed. The anonymous-write test covers all eight catalog mutations, and anonymous reads remain covered by integration tests.
 
 ### BLAZOR-10 Create a movie with a static form
 

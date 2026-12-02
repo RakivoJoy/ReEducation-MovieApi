@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
+using MovieApi.Security;
 
 namespace MovieApi.Controllers;
 
@@ -38,6 +40,7 @@ public class ReviewsController(MovieDbContext context) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the review and its location, or 404 if the movie is missing.</returns>
     [HttpPost("api/movies/{movieId:int}/reviews")]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<ReviewDto>> PostReview(
         int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
     {
@@ -94,6 +97,7 @@ public class ReviewsController(MovieDbContext context) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the review is missing.</returns>
     [HttpDelete("api/reviews/{id:int}")]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> DeleteReview(int id, CancellationToken cancellationToken)
     {
         var deleted = await context.Reviews.Where(review => review.Id == id).ExecuteDeleteAsync(cancellationToken);
