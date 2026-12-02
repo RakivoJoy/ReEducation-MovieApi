@@ -15,11 +15,15 @@ public sealed class MovieCatalog(MovieDbContext context)
             Title = input.Title,
             Year = input.Year,
             Genre = input.Genre,
-            Duration = input.Duration
+            Duration = input.Duration,
+            ContentRating = input.ContentRating
         };
         context.Movies.Add(movie);
         await context.SaveChangesAsync(cancellationToken);
-        return new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration);
+        return new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration)
+        {
+            ContentRating = movie.ContentRating
+        };
     }
 
     internal async Task<List<MovieDto>> ListAsync(
@@ -41,12 +45,15 @@ public sealed class MovieCatalog(MovieDbContext context)
             movies = movies.Where(movie => movie.Actors.Any(castActor => castActor.Name == actor));
         }
 
-        return await movies
-            .OrderBy(movie => movie.Title)
-            .ThenBy(movie => movie.Id)
-            .Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration))
+        return await ProjectSummaries(movies.OrderBy(movie => movie.Title).ThenBy(movie => movie.Id))
             .ToListAsync(cancellationToken);
     }
+
+    internal static IQueryable<MovieDto> ProjectSummaries(IQueryable<Movie> movies) =>
+        movies.Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration)
+        {
+            ContentRating = movie.ContentRating
+        });
 
     internal static IQueryable<Movie> FilterByTitle(IQueryable<Movie> movies, string? title)
     {
@@ -87,14 +94,16 @@ public sealed class MovieCatalog(MovieDbContext context)
                     {
                         Role = castMember.Role
                     })
-                    .ToList()))
+                    .ToList())
+            {
+                ContentRating = movie.ContentRating
+            })
             .SingleOrDefaultAsync(cancellationToken);
         return movieDetail;
     }
 
     internal Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken) =>
-        context.Movies.Where(movie => movie.Id == id)
-            .Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration))
+        ProjectSummaries(context.Movies.Where(movie => movie.Id == id))
             .SingleOrDefaultAsync(cancellationToken);
 
     internal async Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken)
@@ -109,6 +118,10 @@ public sealed class MovieCatalog(MovieDbContext context)
         movie.Year = request.Year;
         movie.Genre = request.Genre;
         movie.Duration = request.Duration;
+        if (request.HasContentRating)
+        {
+            movie.ContentRating = request.ContentRating;
+        }
 
         try
         {

@@ -15,6 +15,58 @@ public class MoviesApiTests(WebApplicationFactory<WeatherForecastController> fac
     : IClassFixture<WebApplicationFactory<WeatherForecastController>>
 {
     [Fact]
+    public async Task ContentRatingRoundTripsAndAnOmittedPutValuePreservesIt()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateEditorApiClient(app);
+        var movie = new { title = "Arrival", year = 2016, genre = "Drama", duration = 116 };
+
+        // Act
+        using var create = await client.PostAsJsonAsync(MoviesRoute,
+            new { movie.title, movie.year, movie.genre, movie.duration, contentRating = "PG-13" });
+        var created = await create.Content.ReadFromJsonAsync<MovieDto>();
+        Assert.NotNull(created);
+        var path = $"{MoviesRoute}/{created.Id}";
+        using var preserve = await client.PutAsJsonAsync(path, movie);
+        var list = await client.GetFromJsonAsync<MovieDto[]>(MoviesRoute);
+        using var clear = await client.PutAsJsonAsync(path,
+            new { movie.title, movie.year, movie.genre, movie.duration, contentRating = (string?)null });
+        var detail = await client.GetFromJsonAsync<MovieDetailDto>(path + "/details");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        Assert.Equal("PG-13", created.ContentRating);
+        Assert.Equal(HttpStatusCode.NoContent, preserve.StatusCode);
+        Assert.Equal("PG-13", Assert.Single(list!).ContentRating);
+        Assert.Equal(HttpStatusCode.NoContent, clear.StatusCode);
+        Assert.NotNull(detail);
+        Assert.Null(detail.ContentRating);
+    }
+
+    [Theory]
+    [InlineData("Unknown")]
+    [InlineData("")]
+    public async Task MovieWriteRejectsInvalidContentRating(string rating)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateEditorApiClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+        var input = new { title = "Arrival", year = 2016, genre = "Drama", duration = 116, contentRating = rating };
+
+        // Act
+        using var create = await client.PostAsJsonAsync(MoviesRoute, input);
+        using var update = await client.PutAsJsonAsync($"{MoviesRoute}/{movie.Id}", input);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, update.StatusCode);
+    }
+
+    [Fact]
     public async Task GetMoviesReturnsEmptyListForEmptyCatalog()
     {
         // Arrange

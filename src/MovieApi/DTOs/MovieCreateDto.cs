@@ -22,4 +22,9 @@ public sealed class MovieCreateDto
     /// <summary>The runtime, from 1 through 1440 minutes.</summary>
     [Range(1, 1440)]
     public int Duration { get; set; }
+
+    /// <summary>The optional film content classification.</summary>
+    [AllowedValues(null, "G", "PG", "PG-13", "R", "NC-17",
+        ErrorMessage = "Choose G, PG, PG-13, R, NC-17, or leave the movie unrated.")]
+    public string? ContentRating { get; set; }
 }

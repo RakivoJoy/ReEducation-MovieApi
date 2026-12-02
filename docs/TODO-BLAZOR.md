@@ -39,8 +39,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Done |
 | BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Done |
 | BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Done |
-| BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Ready |
-| BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Later |
+| BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Done |
+| BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Ready |
 | BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Later |
 | BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Later |
 | BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Later |
@@ -309,11 +309,11 @@ Inspect how a JSON contract represents the difference between omission and null.
 
 **Acceptance criteria**
 
-- [ ] Verify reads expose the optional rating and writes accept G, PG, PG-13, R, NC-17, or null. Omitting the field on update preserves it. Explicit null clears it.
+- [x] Verify reads expose the optional rating and writes accept G, PG, PG-13, R, NC-17, or null. Omitting the field on update preserves it. Explicit null clears it.
 
 **Completion**
 
-Pending.
+All 31 focused tests passed. The API round trip covered persistence, omitted and explicit null PUT values, and rejection of invalid ratings.
 
 ### BLAZOR-17 Display content rating in the UI
 
