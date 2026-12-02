@@ -1,9 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using MovieApi.Components;
 using MovieApi.Data;
 using MovieApi.Extensions;
 using MovieApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Register Razor components so ASP.NET Core can render them as HTML during a request.
+builder.Services.AddRazorComponents();
 
 // Use the application's configured SQL Server database for each scoped context.
 
@@ -31,8 +35,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseAuthorization();
+// Razor component endpoints use antiforgery middleware to validate browser form submissions.
+app.UseAntiforgery();
 
 app.MapControllers();
+// Discover the component routes in this assembly and render App as their shared HTML document.
+app.MapRazorComponents<App>();
 
 // Complete optional development seeding before the application accepts requests.
 app.SeedData();

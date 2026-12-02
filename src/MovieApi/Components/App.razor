@@ -1,0 +1,21 @@
+@* The root component supplies the HTML document for a Blazor page. *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    @* PageTitle supplies the browser tab title through HeadOutlet. *@
+    <HeadOutlet />
+</head>
+<body>
+    @* AppAssembly points the router at this project's components. RouteView renders the matched page. *@
+    <Router AppAssembly="typeof(App).Assembly">
+        <Found Context="routeData">
+            <main>
+                <RouteView RouteData="routeData" />
+            </main>
+        </Found>
+    </Router>
+</body>
+</html>

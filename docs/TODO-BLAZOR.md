@@ -24,8 +24,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| BLAZOR-01 | Render the first Razor page | 9 | 10 | 9 | 810 | Ready |
-| BLAZOR-02 | List movies from SQL Server | 10 | 9 | 8 | 720 | Later |
+| BLAZOR-01 | Render the first Razor page | 9 | 10 | 9 | 810 | Done |
+| BLAZOR-02 | List movies from SQL Server | 10 | 9 | 8 | 720 | Ready |
 | BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Later |
 | BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | Later |
 | BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | Later |
@@ -67,11 +67,11 @@ Trace `AddRazorComponents`, `MapRazorComponents`, the root component, and `@page
 
 **Acceptance criteria**
 
-- [ ] Open `/movies` and see its heading rendered as HTML. Verify the development root and Swagger still open.
+- [x] Open `/movies` and see its heading rendered as HTML. Verify the development root and Swagger still open.
 
 **Completion**
 
-Pending.
+Both BlazorPageTests passed. The test host checked the rendered HTML and followed the development redirect to Swagger.
 
 ### BLAZOR-02 List movies from SQL Server
 
