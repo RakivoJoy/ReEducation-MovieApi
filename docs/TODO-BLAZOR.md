@@ -393,7 +393,7 @@ Inspect the relationship between the grid, its pagination state, and the query.
 
 **Completion**
 
-Nine catalog tests passed. Headless Chrome verified the second page retained the active search and sort, and a new GET search returned to the first page.
+Nine catalog tests passed. Headless Chrome verified the second page retained the active search and sort, and a new GET search returned to the first page. A follow-up loaded QuickGrid's generated stylesheet and verified the paginator arrows were visible.
 
 ### BLAZOR-22 Walk through and verify the completed app
 
