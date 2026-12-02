@@ -107,6 +107,31 @@ public class BlazorPageTests(WebApplicationFactory<WeatherForecastController> fa
         Assert.Equal("/swagger/index.html", response.RequestMessage?.RequestUri?.AbsolutePath);
     }
 
+    [Fact]
+    public async Task CatalogStartsWithTenFilteredResults()
+    {
+        // Arrange. Use padded titles so alphabetical order matches the numeric suffix.
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        await using var database = testDatabase.CreateContext();
+        database.Movies.AddRange(Enumerable.Range(1, 12).Select(index => new Models.Movie
+        {
+            Title = $"Practice {index:00}", Genre = "Drama", Year = 2024, Duration = 100
+        }));
+        await AddMovieWithRelationsAsync(app);
+        await database.SaveChangesAsync();
+
+        // Act
+        var html = await client.GetStringAsync("/movies?q=Practice");
+
+        // Assert
+        Assert.Contains(">Practice 01</a>", html, StringComparison.Ordinal);
+        Assert.Contains(">Practice 10</a>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Practice 11</a>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Arrival</a>", html, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("riva", true, false)]
     [InlineData("  ", true, true)]

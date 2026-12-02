@@ -44,8 +44,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Done |
 | BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Done |
 | BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Done |
-| BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Ready |
-| BLAZOR-22 | Walk through and verify the completed app | 8 | 9 | 6 | 432 | Later |
+| BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Done |
+| BLAZOR-22 | Walk through and verify the completed app | 8 | 9 | 6 | 432 | Ready |
 
 ## Working agreements
 
@@ -389,11 +389,11 @@ Inspect the relationship between the grid, its pagination state, and the query.
 
 **Acceptance criteria**
 
-- [ ] Verify QuickGrid pages through filtered, sorted results across multiple pages and that a new search starts on the first page.
+- [x] Verify QuickGrid pages through filtered, sorted results across multiple pages and that a new search starts on the first page.
 
 **Completion**
 
-Pending.
+Nine catalog tests passed. Headless Chrome verified the second page retained the active search and sort, and a new GET search returned to the first page.
 
 ### BLAZOR-22 Walk through and verify the completed app
 

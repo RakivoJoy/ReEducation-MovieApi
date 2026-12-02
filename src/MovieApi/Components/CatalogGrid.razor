@@ -8,7 +8,7 @@
 @inject IServiceScopeFactory ScopeFactory
 
 @* ItemsProvider lets the grid ask for rows in the selected order. A template column can render a link. *@
-<QuickGrid TGridItem="Movie" ItemsProvider="LoadMoviesAsync" ItemKey="movie => movie.Id">
+<QuickGrid TGridItem="Movie" ItemsProvider="LoadMoviesAsync" ItemKey="movie => movie.Id" Pagination="pagination">
     <TemplateColumn Title="Title" SortBy="TitleSort" IsDefaultSortColumn="true">
         <a href="@($"/movies/{context.Id}")">@context.Title</a>
     </TemplateColumn>
@@ -22,9 +22,16 @@
 {
     <p>@(string.IsNullOrWhiteSpace(Search) ? "The movie catalog is empty." : "No movies match your search.")</p>
 }
+else
+{
+    @* The grid and paginator share the same current page and total item count. *@
+    <Paginator State="pagination" />
+}
 
 @code {
     private static readonly GridSort<Movie> TitleSort = GridSort<Movie>.ByAscending(movie => movie.Title);
+    // A new GET search creates a new component and starts on page one.
+    private readonly PaginationState pagination = new() { ItemsPerPage = 10 };
     private bool isEmpty;
 
     [Parameter]
@@ -39,15 +46,23 @@
         var ordered = request.SortByColumn is null
             ? query.OrderBy(movie => movie.Title)
             : (IOrderedQueryable<Movie>)request.ApplySorting(query);
-        var items = await ordered.ThenBy(movie => movie.Id).ToListAsync(request.CancellationToken);
-
-        if (isEmpty != (items.Count == 0))
+        var total = await query.CountAsync(request.CancellationToken);
+        // The ID breaks ties so equally sorted movies have a stable order across pages.
+        var page = ordered.ThenBy(movie => movie.Id).Skip(request.StartIndex);
+        if (request.Count is int count)
         {
-            isEmpty = items.Count == 0;
+            page = page.Take(count);
+        }
+
+        var items = await page.ToListAsync(request.CancellationToken);
+
+        if (isEmpty != (total == 0))
+        {
+            isEmpty = total == 0;
             // The grid updates its own rows. This refreshes the surrounding empty-state message.
             await InvokeAsync(StateHasChanged);
         }
 
-        return GridItemsProviderResult.From(items, items.Count);
+        return GridItemsProviderResult.From(items, total);
     }
 }
