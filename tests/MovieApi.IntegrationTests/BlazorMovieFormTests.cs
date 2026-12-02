@@ -97,6 +97,41 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         Assert.Equal(removeBeforePost ? null : "Updated film", saved?.Title);
     }
 
+    [Theory]
+    [InlineData(true, HttpStatusCode.Redirect)]
+    [InlineData(false, HttpStatusCode.BadRequest)]
+    public async Task DeleteFormOnlyDeletesAfterAConfirmedPost(bool includeToken, HttpStatusCode expectedStatus)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        var movie = await AddMovieWithRelationsAsync(app);
+        using var client = CreateBrowserClient(app, isEditor: true);
+        var path = $"/movies/{movie.Id}/delete";
+        var html = await client.GetStringAsync(path);
+        var token = await GetFormTokenAsync(client, path);
+        await using var database = testDatabase.CreateContext();
+        var remainedAfterGet = await database.Movies.AnyAsync();
+        var fields = new Dictionary<string, string> { ["_handler"] = "delete-movie" };
+        if (includeToken)
+        {
+            fields["__RequestVerificationToken"] = token;
+        }
+
+        using var form = new FormUrlEncodedContent(fields);
+
+        // Act
+        using var response = await client.PostAsync(path, form);
+        var remainedAfterPost = await database.Movies.AnyAsync();
+
+        // Assert
+        Assert.True(remainedAfterGet);
+        Assert.Contains("<strong>Arrival</strong>", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/movies\">Cancel", html, StringComparison.Ordinal);
+        Assert.Equal(expectedStatus, response.StatusCode);
+        Assert.Equal(!includeToken, remainedAfterPost);
+    }
+
     private static HttpClient CreateBrowserClient(WebApplicationFactory<WeatherForecastController> app, bool? isEditor)
     {
         var client = app.CreateClient(new WebApplicationFactoryClientOptions

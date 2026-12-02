@@ -1,0 +1,51 @@
+@page "/movies/{Id:int}/delete"
+@attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@using MovieApi.DTOs
+@using MovieApi.Services
+@inject MovieCatalog Catalog
+@inject NavigationManager Navigation
+
+<PageTitle>Delete movie</PageTitle>
+<h1>Delete movie</h1>
+
+@if (movie is not null)
+{
+    <p>Delete <strong>@movie.Title</strong> (@movie.Year) and its reviews and cast links?</p>
+    @* The form posts a confirmation only. The route and database determine what is deleted. *@
+    <EditForm Model="confirmation" FormName="delete-movie" OnValidSubmit="DeleteAsync">
+        <button type="submit">Delete movie</button>
+        <a href="/movies">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    private readonly object confirmation = new();
+    private MovieDto? movie;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        movie = await Catalog.FindSummaryAsync(Id, RequestContext.RequestAborted);
+        if (movie is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (await Catalog.DeleteAsync(Id, RequestContext.RequestAborted))
+        {
+            Navigation.NavigateTo("/movies");
+        }
+        else
+        {
+            Navigation.NotFound();
+        }
+    }
+}

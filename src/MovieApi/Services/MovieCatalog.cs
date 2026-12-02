@@ -121,4 +121,27 @@ public sealed class MovieCatalog(MovieDbContext context)
 
         return true;
     }
+
+    internal async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var movie = await context.Movies.FindAsync([id], cancellationToken);
+        if (movie is null)
+        {
+            return false;
+        }
+
+        // SQL Server cascades the delete to details, reviews, and cast links.
+        context.Movies.Remove(movie);
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // A concurrent delete can remove the row after lookup but before this save.
+            return false;
+        }
+
+        return true;
+    }
 }

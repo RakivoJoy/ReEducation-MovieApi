@@ -19,7 +19,10 @@ else
     <p>@movie.Year · @movie.Genre · @movie.Duration minutes</p>
     @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
     {
-        <p><a href="@($"/movies/{movie.Id}/edit")">Edit movie</a></p>
+        <p>
+            <a href="@($"/movies/{movie.Id}/edit")">Edit movie</a>
+            <a href="@($"/movies/{movie.Id}/delete")">Delete movie</a>
+        </p>
     }
 
     @if (movie.Details is { } details)

@@ -35,8 +35,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Done |
 | BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Done |
 | BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Done |
-| BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Ready |
-| BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Later |
+| BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Done |
+| BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Ready |
 | BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Later |
 | BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Later |
 | BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Later |
@@ -245,11 +245,11 @@ Compare the safe confirmation request and the state-changing form post.
 
 **Acceptance criteria**
 
-- [ ] Verify GET shows confirmation, Cancel returns to the catalog, and an authorized antiforgery-protected POST deletes the movie via shared delete logic.
+- [x] Verify GET shows confirmation, Cancel returns to the catalog, and an authorized antiforgery-protected POST deletes the movie via shared delete logic.
 
 **Completion**
 
-Pending.
+All 26 focused tests passed. GET left the record intact and deletion required an editor POST with antiforgery.
 
 ### BLAZOR-13 Show field-level validation feedback
 

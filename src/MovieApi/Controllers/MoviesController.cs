@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MovieApi.Data;
 using MovieApi.DTOs;
-using MovieApi.Models;
 using MovieApi.Security;
 using MovieApi.Services;
 
@@ -11,11 +8,11 @@ namespace MovieApi.Controllers;
 
 // ASP.NET Core replaces [controller] with the class name minus the Controller suffix.
 // ApiController enables automatic request binding and returns HTTP 400 for invalid model state.
-// Dependency injection supplies a scoped MovieDbContext through the primary constructor.
+// Dependency injection supplies the scoped catalog and cast services through the primary constructor.
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
-public class MoviesController(MovieDbContext context, CastAssignmentService castAssignment, MovieCatalog catalog) : ControllerBase
+public class MoviesController(CastAssignmentService castAssignment, MovieCatalog catalog) : ControllerBase
 {
     /// <summary>Lists movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
@@ -101,26 +98,6 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
-    public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken)
-    {
-        var movie = await context.Movies.FindAsync([id], cancellationToken);
-        if (movie is null)
-        {
-            return NotFound();
-        }
-
-        // SQL Server cascades the delete to details, reviews, and cast links.
-        context.Movies.Remove(movie);
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // A concurrent delete can remove the row after lookup but before this save.
-            return NotFound();
-        }
-
-        return NoContent();
-    }
+    public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken) =>
+        await catalog.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
 }
