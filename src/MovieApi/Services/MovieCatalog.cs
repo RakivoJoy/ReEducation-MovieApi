@@ -23,9 +23,9 @@ public sealed class MovieCatalog(MovieDbContext context)
     }
 
     internal async Task<List<MovieDto>> ListAsync(
-        string? genre, int? year, string? actor, CancellationToken cancellationToken)
+        string? genre, int? year, string? actor, CancellationToken cancellationToken, string? title = null)
     {
-        IQueryable<Movie> movies = context.Movies;
+        var movies = FilterByTitle(context.Movies, title);
         if (!string.IsNullOrWhiteSpace(genre))
         {
             movies = movies.Where(movie => movie.Genre == genre);
@@ -46,6 +46,13 @@ public sealed class MovieCatalog(MovieDbContext context)
             .ThenBy(movie => movie.Id)
             .Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration))
             .ToListAsync(cancellationToken);
+    }
+
+    internal static IQueryable<Movie> FilterByTitle(IQueryable<Movie> movies, string? title)
+    {
+        var term = title?.Trim();
+        // Keep the predicate in the query so SQL Server applies it before returning rows.
+        return string.IsNullOrEmpty(term) ? movies : movies.Where(movie => movie.Title.Contains(term));
     }
 
     internal async Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken)

@@ -81,4 +81,29 @@ public class BlazorPageTests(WebApplicationFactory<WeatherForecastController> fa
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("/swagger/index.html", response.RequestMessage?.RequestUri?.AbsolutePath);
     }
+
+    [Theory]
+    [InlineData("riva", true, false)]
+    [InlineData("  ", true, true)]
+    [InlineData("missing title", false, false)]
+    public async Task CatalogSearchMatchesPartialTitlesAndTrimsWhitespace(
+        string query, bool showsArrival, bool showsOtherMovie)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        await AddMovieWithRelationsAsync(app);
+        await using var database = testDatabase.CreateContext();
+        database.Movies.Add(new Models.Movie { Title = "Other film", Genre = "Drama", Year = 2024, Duration = 100 });
+        await database.SaveChangesAsync();
+
+        // Act
+        var html = await client.GetStringAsync($"/movies?q={Uri.EscapeDataString(query)}");
+
+        // Assert
+        Assert.Equal(showsArrival, html.Contains(">Arrival</a>", StringComparison.Ordinal));
+        Assert.Equal(showsOtherMovie, html.Contains(">Other film</a>", StringComparison.Ordinal));
+        Assert.Equal(!showsArrival, html.Contains("No movies match your search.", StringComparison.Ordinal));
+    }
 }
