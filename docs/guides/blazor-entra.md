@@ -15,4 +15,17 @@ dotnet user-secrets set 'EntraWeb:ClientSecret' '<development-credential>' --pro
 
 Run `dotnet run --project src/MovieApi --launch-profile https` and open `https://localhost:7062/movies`. Choose **Sign in** and verify that the browser returns to the catalog with your account name. Then choose **Sign out** and verify that Entra returns you to the public catalog with the **Sign in** link visible again. Keep the production credential in the deployment secret store.
 
-[Microsoft Learn Entra guide](https://learn.microsoft.com/en-us/aspnet/core/blazor/security/blazor-web-app-with-entra?view=aspnetcore-10.0)
+## Configure API access
+
+1. Register a separate single-tenant **API** application in the same tenant. In the Microsoft Graph app manifest, set `api.requestedAccessTokenVersion` to `2`.
+2. Under **Expose an API**, set its Application ID URI to `api://<api-client-id>` and create the delegated scope `Catalog.Write`. Define the user app role `Catalog.Editor` on this registration and assign it to the editors.
+3. Give your API client application's registration delegated permission to the scope. It must request `api://<api-client-id>/Catalog.Write` on behalf of the signed-in user and supply the resulting access token in the `Authorization: Bearer <access-token>` header.
+
+```powershell
+dotnet user-secrets set 'EntraApi:TenantId' '<tenant-id>' --project src/MovieApi
+dotnet user-secrets set 'EntraApi:ClientId' '<api-client-id>' --project src/MovieApi
+```
+
+Public API reads still work without a token. The API responds with HTTP 401 for a missing or invalid access token and HTTP 403 for a valid token without both the delegated scope and editor role.
+
+[Microsoft Learn Entra guide](https://learn.microsoft.com/en-us/aspnet/core/blazor/security/blazor-web-app-with-entra?view=aspnetcore-10.0) · [Verify scopes and roles in a protected API](https://learn.microsoft.com/en-us/entra/identity-platform/scenario-protected-web-api-verification-scope-app-roles)

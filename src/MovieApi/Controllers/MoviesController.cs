@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
+using MovieApi.Security;
 using MovieApi.Services;
 
 namespace MovieApi.Controllers;
@@ -75,6 +77,7 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the movie summary and a location for the new resource.</returns>
     [HttpPost]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken)
     {
         var movie = new Movie
@@ -97,6 +100,7 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
     [HttpPut("{id:int}")]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken)
     {
         var movie = await context.Movies.FindAsync([id], cancellationToken);
@@ -134,6 +138,7 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken)
     {
         var movie = await context.Movies.FindAsync([id], cancellationToken);

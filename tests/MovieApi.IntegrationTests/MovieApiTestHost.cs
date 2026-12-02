@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +31,7 @@ internal static class MovieApiTestHost
         var app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:MovieApi", testDatabase.ConnectionString);
+            builder.ConfigureTestServices(CatalogTestTokens.ConfigureBearer);
             if (interceptor is not null)
             {
                 builder.ConfigureTestServices(services =>
@@ -52,6 +54,13 @@ internal static class MovieApiTestHost
 
     internal static HttpClient CreateClient(WebApplicationFactory<WeatherForecastController> app) =>
         app.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+
+    internal static HttpClient CreateEditorApiClient(WebApplicationFactory<WeatherForecastController> app)
+    {
+        var client = CreateClient(app);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CatalogTestTokens.Create());
+        return client;
+    }
 
     internal static async Task<Movie> AddMovieWithRelationsAsync(WebApplicationFactory<WeatherForecastController> app)
     {

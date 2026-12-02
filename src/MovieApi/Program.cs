@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
@@ -55,11 +56,36 @@ builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefa
     options.LoginPath = "/account/sign-in";
 });
 
+var entraApi = builder.Configuration.GetSection("EntraApi");
+authentication.AddJwtBearer(options =>
+{
+    // The API trusts only v2 tokens for its own registration in the configured tenant.
+    // Without both IDs there is no authority, audience, or signing key to accept a token.
+    if (Guid.TryParse(entraApi["TenantId"], out var tenantId) && tenantId != Guid.Empty
+        && Guid.TryParse(entraApi["ClientId"], out var clientId) && clientId != Guid.Empty)
+    {
+        options.Authority = $"https://login.microsoftonline.com/{tenantId:D}/v2.0";
+        options.Audience = clientId.ToString("D");
+    }
+
+    options.MapInboundClaims = false;
+    options.TokenValidationParameters.RoleClaimType = "roles";
+});
+
 // A browser editor needs a valid session cookie and an app role assigned in Entra.
-builder.Services.AddAuthorizationBuilder().AddPolicy(CatalogAuthorization.BrowserEditorPolicy, policy => policy
-    .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
-    .RequireAuthenticatedUser()
-    .RequireRole(CatalogAuthorization.EditorRole));
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(CatalogAuthorization.BrowserEditorPolicy, policy => policy
+        .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
+        .RequireAuthenticatedUser()
+        .RequireRole(CatalogAuthorization.EditorRole))
+    .AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
+        .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+        .RequireAuthenticatedUser()
+        .RequireRole(CatalogAuthorization.EditorRole)
+        // Entra can send multiple delegated scopes in a single space-delimited claim.
+        .RequireAssertion(context => context.User.FindAll("scp").Any(claim => claim.Value
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<CastAssignmentService>();

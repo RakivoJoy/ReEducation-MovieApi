@@ -78,7 +78,7 @@ public class MoviesApiTests(WebApplicationFactory<WeatherForecastController> fac
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var request = new MovieCreateDto { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
 
         // Act
@@ -105,7 +105,7 @@ public class MoviesApiTests(WebApplicationFactory<WeatherForecastController> fac
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var uri = method == "POST" ? MoviesRoute : $"{MoviesRoute}/{movie.Id}";
         using var request = new HttpRequestMessage(new HttpMethod(method), uri)
@@ -132,7 +132,7 @@ public class MoviesApiTests(WebApplicationFactory<WeatherForecastController> fac
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var uri = $"{MoviesRoute}/{movie.Id}";
         var request = new MovieUpdateDto { Title = "Updated title", Year = 2017, Genre = "Drama", Duration = 120 };
@@ -160,7 +160,7 @@ public class MoviesApiTests(WebApplicationFactory<WeatherForecastController> fac
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var uri = $"{MoviesRoute}/{movie.Id}";
 
@@ -269,7 +269,7 @@ public class MoviesApiTests(WebApplicationFactory<WeatherForecastController> fac
         using var app = await CreateAppAsync(factory, testDatabase, deleteMovie);
         database.Movies.Add(movie);
         await database.SaveChangesAsync();
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var movieRoute = $"{MoviesRoute}/{movie.Id}";
 
         // Act

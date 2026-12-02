@@ -30,8 +30,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | In progress |
 | BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | In progress |
 | BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Done |
-| BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Ready |
-| BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Later |
+| BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Done |
+| BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Ready |
 | BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Later |
 | BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Later |
 | BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Later |
@@ -165,11 +165,11 @@ Compare a browser session cookie with an API bearer access token.
 
 **Acceptance criteria**
 
-- [ ] Verify movie POST, PUT, and DELETE require both delegated `Catalog.Write` and `Catalog.Editor`. Missing or invalid tokens receive 401, insufficient permissions receive 403, and authorized editor requests succeed.
+- [x] Verify movie POST, PUT, and DELETE require both delegated `Catalog.Write` and `Catalog.Editor`. Missing or invalid tokens receive 401, insufficient permissions receive 403, and authorized editor requests succeed.
 
 **Completion**
 
-Pending.
+All 70 solution tests passed. The bearer handler was exercised with signed test tokens, including a wrong audience and missing role or scope. Live Entra access is tracked in BLAZOR-22.
 
 ### BLAZOR-08 Protect actor and cast API writes
 

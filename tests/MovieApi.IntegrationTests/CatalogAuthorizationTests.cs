@@ -1,0 +1,54 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using MovieApi.Controllers;
+using Xunit;
+using static MovieApi.IntegrationTests.MovieApiTestHost;
+
+namespace MovieApi.IntegrationTests;
+
+public class CatalogAuthorizationTests(WebApplicationFactory<WeatherForecastController> factory)
+    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+{
+    [Theory]
+    [InlineData("POST", "/api/movies")]
+    [InlineData("PUT", "/api/movies/1")]
+    [InlineData("DELETE", "/api/movies/1")]
+    public async Task CatalogWriteRejectsRequestsWithoutABearerToken(string method, string uri)
+    {
+        // Arrange
+        using var client = CreateClient(factory);
+        using var request = new HttpRequestMessage(new HttpMethod(method), uri);
+
+        // Act
+        using var response = await client.SendAsync(request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Contains(response.Headers.WwwAuthenticate, header => header.Scheme == "Bearer");
+    }
+
+    [Theory]
+    [InlineData(null, "Catalog.Editor", false, HttpStatusCode.Forbidden)]
+    [InlineData("Catalog.Read Catalog.Write.All", "Catalog.Editor", false, HttpStatusCode.Forbidden)]
+    [InlineData("Catalog.Write", null, false, HttpStatusCode.Forbidden)]
+    [InlineData("Catalog.Write", "Catalog.Editor", true, HttpStatusCode.Unauthorized)]
+    [InlineData("Catalog.Read Catalog.Write", "Catalog.Editor", false, HttpStatusCode.BadRequest)]
+    public async Task MovieWriteRequiresExpectedAudienceScopeAndRole(
+        string? scope, string? role, bool wrongAudience, HttpStatusCode expectedStatus)
+    {
+        // Arrange. An invalid movie gives 400 only after authorization allows the controller action.
+        using var app = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(CatalogTestTokens.ConfigureBearer));
+        using var client = CreateClient(app);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            CatalogTestTokens.Create(scope, role, wrongAudience));
+
+        // Act
+        using var response = await client.PostAsJsonAsync(MoviesRoute, new { title = "" });
+
+        // Assert
+        Assert.Equal(expectedStatus, response.StatusCode);
+    }
+}
