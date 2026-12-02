@@ -27,9 +27,9 @@ public sealed class MovieCatalog(MovieDbContext context)
     }
 
     internal async Task<List<MovieDto>> ListAsync(
-        string? genre, int? year, string? actor, CancellationToken cancellationToken, string? title = null)
+        string? genre, int? year, string? actor, CancellationToken cancellationToken)
     {
-        var movies = FilterByTitle(context.Movies, title);
+        IQueryable<Movie> movies = context.Movies;
         if (!string.IsNullOrWhiteSpace(genre))
         {
             movies = movies.Where(movie => movie.Genre == genre);

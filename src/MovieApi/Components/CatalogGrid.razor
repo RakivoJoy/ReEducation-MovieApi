@@ -1,0 +1,53 @@
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using MovieApi.Data
+@using MovieApi.Models
+@using MovieApi.Services
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@rendermode InteractiveServer
+@inject IServiceScopeFactory ScopeFactory
+
+@* ItemsProvider lets the grid ask for rows in the selected order. A template column can render a link. *@
+<QuickGrid TGridItem="Movie" ItemsProvider="LoadMoviesAsync" ItemKey="movie => movie.Id">
+    <TemplateColumn Title="Title" SortBy="TitleSort" IsDefaultSortColumn="true">
+        <a href="@($"/movies/{context.Id}")">@context.Title</a>
+    </TemplateColumn>
+    <PropertyColumn Property="movie => movie.Year" Sortable="true" />
+    <PropertyColumn Property="movie => movie.Genre" Sortable="true" />
+    <PropertyColumn Property="movie => movie.Duration" Title="Runtime (minutes)" Sortable="true" />
+    <TemplateColumn Title="Content rating">@(context.ContentRating ?? "Unrated")</TemplateColumn>
+</QuickGrid>
+
+@if (isEmpty)
+{
+    <p>@(string.IsNullOrWhiteSpace(Search) ? "The movie catalog is empty." : "No movies match your search.")</p>
+}
+
+@code {
+    private static readonly GridSort<Movie> TitleSort = GridSort<Movie>.ByAscending(movie => movie.Title);
+    private bool isEmpty;
+
+    [Parameter]
+    public string? Search { get; set; }
+
+    private async ValueTask<GridItemsProviderResult<Movie>> LoadMoviesAsync(GridItemsProviderRequest<Movie> request)
+    {
+        // Each grid request owns a fresh context. A Blazor circuit can outlive many database operations.
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();
+        var query = MovieCatalog.FilterByTitle(database.Movies.AsNoTracking(), Search);
+        var ordered = request.SortByColumn is null
+            ? query.OrderBy(movie => movie.Title)
+            : (IOrderedQueryable<Movie>)request.ApplySorting(query);
+        var items = await ordered.ThenBy(movie => movie.Id).ToListAsync(request.CancellationToken);
+
+        if (isEmpty != (items.Count == 0))
+        {
+            isEmpty = items.Count == 0;
+            // The grid updates its own rows. This refreshes the surrounding empty-state message.
+            await InvokeAsync(StateHasChanged);
+        }
+
+        return GridItemsProviderResult.From(items, items.Count);
+    }
+}

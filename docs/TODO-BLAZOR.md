@@ -43,8 +43,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Done |
 | BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Done |
 | BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Done |
-| BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Ready |
-| BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Later |
+| BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Done |
+| BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Ready |
 | BLAZOR-22 | Walk through and verify the completed app | 8 | 9 | 6 | 432 | Later |
 
 ## Working agreements
@@ -373,11 +373,11 @@ Compare the static page and the server-side interactive component and its event 
 
 **Acceptance criteria**
 
-- [ ] Verify an Interactive Server QuickGrid sorts without a full reload, respects the current title search, and creates a short-lived EF Core context per query.
+- [x] Verify an Interactive Server QuickGrid sorts without a full reload, respects the current title search, and creates a short-lived EF Core context per query.
 
 **Completion**
 
-Pending.
+All eight catalog page tests passed. Headless Chrome verified ascending and descending year sorting while the URL search stayed active and the document did not reload.
 
 ### BLAZOR-21 Page through interactive results
 

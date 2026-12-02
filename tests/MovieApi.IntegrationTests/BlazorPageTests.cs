@@ -43,9 +43,9 @@ public class BlazorPageTests(WebApplicationFactory<WeatherForecastController> fa
         // Assert
         Assert.Contains($"href=\"/movies/{movie.Id}\">{movie.Title}", html, StringComparison.Ordinal);
         Assert.Contains(movie.Genre, html, StringComparison.Ordinal);
-        Assert.Contains("<td>2016</td>", html, StringComparison.Ordinal);
-        Assert.Contains("<td>116</td>", html, StringComparison.Ordinal);
-        Assert.Contains("<td>Unrated</td>", html, StringComparison.Ordinal);
+        Assert.Contains(">2016</td>", html, StringComparison.Ordinal);
+        Assert.Contains(">116</td>", html, StringComparison.Ordinal);
+        Assert.Contains(">Unrated</td>", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class BlazorPageTests(WebApplicationFactory<WeatherForecastController> fa
         var details = await client.GetStringAsync($"/movies/{movie.Id}");
 
         // Assert
-        Assert.Contains("<td>PG-13</td>", list, StringComparison.Ordinal);
+        Assert.Contains(">PG-13</td>", list, StringComparison.Ordinal);
         Assert.Contains("Content rating: PG-13", details, StringComparison.Ordinal);
     }
 

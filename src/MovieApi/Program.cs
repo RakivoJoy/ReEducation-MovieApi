@@ -14,8 +14,8 @@ using MovieApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register Razor components so ASP.NET Core can render them as HTML during a request.
-builder.Services.AddRazorComponents();
+// Register Razor components for static requests and opt-in interactive server components.
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 var entraWeb = builder.Configuration.GetSection("EntraWeb");
 var webSignInConfigured = Guid.TryParse(entraWeb["TenantId"], out var webTenantId)
@@ -146,7 +146,8 @@ app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antifo
     return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, schemes);
 }).RequireAuthorization().ExcludeFromDescription();
 // Discover the component routes in this assembly and render App as their shared HTML document.
-app.MapRazorComponents<App>();
+app.MapStaticAssets();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 // Complete optional development seeding before the application accepts requests.
 app.SeedData();
