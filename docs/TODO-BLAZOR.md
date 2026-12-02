@@ -31,8 +31,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | In progress |
 | BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Done |
 | BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Done |
-| BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Ready |
-| BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Later |
+| BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Done |
+| BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Ready |
 | BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Later |
 | BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Later |
 | BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Later |
@@ -181,11 +181,11 @@ Trace how the same policy protects additional controller actions.
 
 **Acceptance criteria**
 
-- [ ] Verify actor create and update and cast assignment apply the bearer policy. Confirm public reads still work.
+- [x] Verify actor create and update and cast assignment apply the bearer policy. Confirm public reads still work.
 
 **Completion**
 
-Pending.
+All 26 focused actor, cast, error, and authorization tests passed.
 
 ### BLAZOR-09 Protect review API writes
 

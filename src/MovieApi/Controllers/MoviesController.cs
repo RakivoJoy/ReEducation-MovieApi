@@ -58,6 +58,7 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 for a new link, 204 for filling a role, 404 for a missing resource, or 409 for an assigned role.</returns>
     [HttpPost("{movieId:int}/actors/{actorId:int}")]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PostMovieActor(
         int movieId, int actorId, MovieActorCreateDto request, CancellationToken cancellationToken)
     {

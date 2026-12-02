@@ -17,7 +17,7 @@ public class ActorsApiTests(WebApplicationFactory<WeatherForecastController> fac
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         const string actorsRoute = "/api/actors";
 
         // Act
@@ -40,7 +40,7 @@ public class ActorsApiTests(WebApplicationFactory<WeatherForecastController> fac
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var update = new ActorUpdateDto { Name = "Tom Hanks", BirthYear = 1956 };
 
         // Act
