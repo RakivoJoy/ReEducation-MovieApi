@@ -8,18 +8,18 @@ public sealed class MovieCreateDto
     /// <summary>The required title, up to 200 characters.</summary>
     [Required]
     [StringLength(200)]
-    public string Title { get; init; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
 
     /// <summary>The release year, from 1888 through 2100.</summary>
     [Range(1888, 2100)]
-    public int Year { get; init; }
+    public int Year { get; set; }
 
     /// <summary>The required genre, up to 100 characters.</summary>
     [Required]
     [StringLength(100)]
-    public string Genre { get; init; } = string.Empty;
+    public string Genre { get; set; } = string.Empty;
 
     /// <summary>The runtime, from 1 through 1440 minutes.</summary>
     [Range(1, 1440)]
-    public int Duration { get; init; }
+    public int Duration { get; set; }
 }

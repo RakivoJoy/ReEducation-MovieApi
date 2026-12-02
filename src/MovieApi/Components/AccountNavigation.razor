@@ -4,6 +4,11 @@
     @if (RequestContext.User.Identity?.IsAuthenticated == true)
     {
         <span>@RequestContext.User.Identity.Name</span>
+        @* This role check controls the link. The destination independently enforces the editor policy. *@
+        @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
+        {
+            <a href="/movies/create">Add a movie</a>
+        }
         <form method="post" action="/account/sign-out">
             @* AntiforgeryToken emits the hidden field paired with the antiforgery cookie. *@
             <AntiforgeryToken />

@@ -33,8 +33,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Done |
 | BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Done |
 | BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Done |
-| BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Ready |
-| BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Later |
+| BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Done |
+| BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Ready |
 | BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Later |
 | BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Later |
 | BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Later |
@@ -213,11 +213,11 @@ Trace form mapping, server validation, and navigation after a successful POST.
 
 **Acceptance criteria**
 
-- [ ] Verify an editor creates a movie through a named `EditForm` using shared API creation logic. Invalid input and invalid or missing antiforgery tokens cannot persist a movie.
+- [x] Verify an editor creates a movie through a named `EditForm` using shared API creation logic. Invalid input and invalid or missing antiforgery tokens cannot persist a movie.
 
 **Completion**
 
-Pending.
+All 22 focused tests passed. The browser POST exercises the real cookie handler, form mapping, and antiforgery middleware against SQL Server.
 
 ### BLAZOR-11 Edit an existing movie
 

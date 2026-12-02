@@ -81,18 +81,8 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken)
     {
-        var movie = new Movie
-        {
-            Title = request.Title,
-            Year = request.Year,
-            Genre = request.Genre,
-            Duration = request.Duration
-        };
-        context.Movies.Add(movie);
-        await context.SaveChangesAsync(cancellationToken);
-
-        var summary = new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration);
-        return CreatedAtAction(nameof(GetMovie), new { id = movie.Id }, summary);
+        var summary = await catalog.CreateAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetMovie), new { id = summary.Id }, summary);
     }
 
     /// <summary>Replaces the catalog fields of a movie.</summary>

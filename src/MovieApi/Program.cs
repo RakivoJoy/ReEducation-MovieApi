@@ -54,6 +54,12 @@ builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefa
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.Path = "/";
     options.LoginPath = "/account/sign-in";
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        // A signed-in viewer can authenticate successfully and still lack editor access.
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return context.Response.WriteAsync("Editor access is required.");
+    };
 });
 
 var entraApi = builder.Configuration.GetSection("EntraApi");

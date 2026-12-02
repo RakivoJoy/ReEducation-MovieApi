@@ -5,9 +5,23 @@ using MovieApi.Models;
 
 namespace MovieApi.Services;
 
-/// <summary>Reads the movie catalog for API and Razor component requests.</summary>
+/// <summary>Provides movie catalog operations for API and Razor component requests.</summary>
 public sealed class MovieCatalog(MovieDbContext context)
 {
+    internal async Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken)
+    {
+        var movie = new Movie
+        {
+            Title = input.Title,
+            Year = input.Year,
+            Genre = input.Genre,
+            Duration = input.Duration
+        };
+        context.Movies.Add(movie);
+        await context.SaveChangesAsync(cancellationToken);
+        return new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration);
+    }
+
     internal async Task<List<MovieDto>> ListAsync(
         string? genre, int? year, string? actor, CancellationToken cancellationToken)
     {

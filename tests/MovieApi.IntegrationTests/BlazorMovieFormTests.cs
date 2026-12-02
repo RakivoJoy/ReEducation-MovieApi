@@ -1,0 +1,129 @@
+using System.Net;
+using System.Security.Claims;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using MovieApi.Controllers;
+using Xunit;
+using static MovieApi.IntegrationTests.MovieApiTestHost;
+
+namespace MovieApi.IntegrationTests;
+
+public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastController> factory)
+    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+{
+    [Theory]
+    [InlineData("valid", "New film", HttpStatusCode.Redirect)]
+    [InlineData("valid", "", HttpStatusCode.OK)]
+    [InlineData(null, "New film", HttpStatusCode.BadRequest)]
+    [InlineData("invalid", "New film", HttpStatusCode.BadRequest)]
+    public async Task CreateFormRequiresValidValuesAndAntiforgery(
+        string? submittedToken, string title, HttpStatusCode expectedStatus)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateBrowserClient(app, isEditor: true);
+        var token = await GetFormTokenAsync(client, "/movies/create");
+        using var form = MovieForm("create-movie", title, submittedToken == "valid" ? token : submittedToken);
+
+        // Act
+        using var response = await client.PostAsync("/movies/create", form);
+        await using var database = testDatabase.CreateContext();
+        var saved = await database.Movies.SingleOrDefaultAsync();
+
+        // Assert
+        Assert.Equal(expectedStatus, response.StatusCode);
+        if (expectedStatus == HttpStatusCode.Redirect)
+        {
+            Assert.NotNull(saved);
+            Assert.Equal(title, saved.Title);
+            Assert.Equal($"/movies/{saved.Id}", response.Headers.Location?.AbsolutePath);
+        }
+        else
+        {
+            Assert.Null(saved);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, HttpStatusCode.Redirect)]
+    [InlineData(true, HttpStatusCode.Forbidden)]
+    public async Task CreateFormRequiresAnEditorSession(bool signedIn, HttpStatusCode expectedStatus)
+    {
+        // Arrange
+        using var client = CreateBrowserClient(factory, signedIn ? false : null);
+
+        // Act
+        using var response = await client.GetAsync("/movies/create");
+
+        // Assert
+        Assert.Equal(expectedStatus, response.StatusCode);
+    }
+
+    private static HttpClient CreateBrowserClient(WebApplicationFactory<WeatherForecastController> app, bool? isEditor)
+    {
+        var client = app.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = false
+        });
+
+        if (isEditor.HasValue)
+        {
+            var scheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            var options = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(scheme);
+            var claims = new List<Claim> { new("name", "Test User"), new("sub", "catalog-test-user") };
+            if (isEditor.Value)
+            {
+                claims.Add(new Claim("roles", "Catalog.Editor"));
+            }
+
+            var identity = new ClaimsIdentity(claims, scheme, "name", "roles");
+            var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), scheme);
+            client.DefaultRequestHeaders.Add("Cookie", $"{options.Cookie.Name}={options.TicketDataFormat.Protect(ticket)}");
+        }
+
+        return client;
+    }
+
+    private static async Task<string> GetFormTokenAsync(HttpClient client, string path)
+    {
+        using var response = await client.GetAsync(path);
+        response.EnsureSuccessStatusCode();
+        var html = await response.Content.ReadAsStringAsync();
+        var token = AntiforgeryField().Match(html);
+        Assert.True(token.Success, "The rendered form should contain an antiforgery field.");
+        var cookies = client.DefaultRequestHeaders.GetValues("Cookie").ToList();
+        cookies.AddRange(response.Headers.GetValues("Set-Cookie").Select(cookie => cookie.Split(';')[0]));
+        client.DefaultRequestHeaders.Remove("Cookie");
+        client.DefaultRequestHeaders.Add("Cookie", string.Join("; ", cookies));
+        return WebUtility.HtmlDecode(token.Groups[1].Value);
+    }
+
+    private static FormUrlEncodedContent MovieForm(string handler, string title, string? token)
+    {
+        var fields = new Dictionary<string, string>
+        {
+            ["_handler"] = handler,
+            ["Input.Title"] = title,
+            ["Input.Year"] = "2024",
+            ["Input.Genre"] = "Drama",
+            ["Input.Duration"] = "110"
+        };
+        if (token is not null)
+        {
+            fields["__RequestVerificationToken"] = token;
+        }
+
+        return new FormUrlEncodedContent(fields);
+    }
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
+    private static partial Regex AntiforgeryField();
+}
