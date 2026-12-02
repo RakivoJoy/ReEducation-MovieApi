@@ -15,7 +15,7 @@
     <DataAnnotationsValidator />
     <ValidationSummary />
     @* Input components bind to the model and retain attempted values when validation fails. *@
-    <MovieFields @bind-Value="Input" />
+    <MovieFields @bind-Value="Input" ShowContentRating="true" />
     <button type="submit">Create movie</button>
     <a href="/movies">Cancel</a>
 </EditForm>
@@ -28,7 +28,15 @@
     [CascadingParameter]
     private HttpContext RequestContext { get; set; } = default!;
 
-    protected override void OnInitialized() => Input ??= new MovieCreateDto();
+    protected override void OnInitialized()
+    {
+        Input ??= new MovieCreateDto();
+        // A browser posts an empty string for Unrated. Normalize it before validation.
+        if (Input.ContentRating == "")
+        {
+            Input.ContentRating = null;
+        }
+    }
 
     private async Task SaveAsync()
     {

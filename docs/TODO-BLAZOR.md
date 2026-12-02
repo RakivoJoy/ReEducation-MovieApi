@@ -41,8 +41,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Done |
 | BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Done |
 | BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Done |
-| BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Ready |
-| BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Later |
+| BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Done |
+| BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Ready |
 | BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Later |
 | BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Later |
 | BLAZOR-22 | Walk through and verify the completed app | 8 | 9 | 6 | 432 | Later |
@@ -341,11 +341,11 @@ Trace the select input to its form model and movie creation.
 
 **Acceptance criteria**
 
-- [ ] Verify the editor can select an allowed rating or leave a movie unrated. The persisted rating appears on its detail page.
+- [x] Verify the editor can select an allowed rating or leave a movie unrated. The persisted rating appears on its detail page.
 
 **Completion**
 
-Pending.
+All 14 form tests passed. Creating with PG-13 persisted the value, and the Unrated selection saved null.
 
 ### BLAZOR-19 Change or clear content rating on edit
 

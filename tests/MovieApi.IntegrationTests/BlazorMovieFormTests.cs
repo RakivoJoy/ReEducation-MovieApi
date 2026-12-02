@@ -169,6 +169,30 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         }
     }
 
+    [Theory]
+    [InlineData("PG-13", "PG-13")]
+    [InlineData("", null)]
+    public async Task CreateFormPersistsTheSelectedContentRating(string selection, string? expectedRating)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateBrowserClient(app, isEditor: true);
+        var token = await GetFormTokenAsync(client, "/movies/create");
+        using var form = MovieForm("create-movie", "Rated movie", token, selection);
+
+        // Act
+        using var response = await client.PostAsync("/movies/create", form);
+        await using var database = testDatabase.CreateContext();
+        var saved = await database.Movies.SingleAsync();
+        var details = await client.GetStringAsync($"/movies/{saved.Id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(expectedRating, saved.ContentRating);
+        Assert.Contains($"Content rating: {expectedRating ?? "Unrated"}", details, StringComparison.Ordinal);
+    }
+
     private static HttpClient CreateBrowserClient(WebApplicationFactory<WeatherForecastController> app, bool? isEditor)
     {
         var client = app.CreateClient(new WebApplicationFactoryClientOptions
@@ -210,7 +234,7 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         return WebUtility.HtmlDecode(token.Groups[1].Value);
     }
 
-    private static FormUrlEncodedContent MovieForm(string handler, string title, string? token)
+    private static FormUrlEncodedContent MovieForm(string handler, string title, string? token, string? rating = null)
     {
         var fields = new Dictionary<string, string>
         {
@@ -223,6 +247,11 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         if (token is not null)
         {
             fields["__RequestVerificationToken"] = token;
+        }
+
+        if (rating is not null)
+        {
+            fields["Input.ContentRating"] = rating;
         }
 
         return new FormUrlEncodedContent(fields);
