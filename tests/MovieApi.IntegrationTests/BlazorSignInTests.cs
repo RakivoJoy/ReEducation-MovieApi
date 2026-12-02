@@ -1,9 +1,13 @@
 using System.Net;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using MovieApi.Controllers;
@@ -14,6 +18,29 @@ namespace MovieApi.IntegrationTests;
 public class BlazorSignInTests(WebApplicationFactory<WeatherForecastController> factory)
     : IClassFixture<WebApplicationFactory<WeatherForecastController>>
 {
+    [Fact]
+    public async Task SignOutRejectsAnAuthenticatedPostWithoutAntiforgeryToken()
+    {
+        // Arrange. Use a protected test ticket to exercise the real cookie handler.
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+        var scheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        var options = factory.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(scheme);
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "Test Editor")], scheme);
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), scheme);
+        client.DefaultRequestHeaders.Add("Cookie", $"{options.Cookie.Name}={options.TicketDataFormat.Protect(ticket)}");
+
+        // Act
+        using var response = await client.PostAsync("/account/sign-out", content: null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
     [Fact]
     public async Task SignInChallengesWithAuthorizationCodeAndPkce()
     {

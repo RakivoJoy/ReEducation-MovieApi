@@ -28,8 +28,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-02 | List movies from SQL Server | 10 | 9 | 8 | 720 | Done |
 | BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Done |
 | BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | In progress |
-| BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | Ready |
-| BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Later |
+| BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | In progress |
+| BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Ready |
 | BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Later |
 | BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Later |
 | BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Later |
@@ -132,11 +132,12 @@ Trace the two sign-out handlers and the return to the public catalog.
 
 **Acceptance criteria**
 
-- [ ] Submit the sign-out POST with antiforgery protection and verify the app and Entra session are signed out. A POST without an antiforgery token fails.
+- [x] An authenticated POST without an antiforgery token fails.
+- [ ] Submit the sign-out POST with a valid token and verify the app and Entra session are signed out.
 
 **Completion**
 
-Pending.
+The sign-in and missing-antiforgery tests passed. A live sign-out round trip is pending tenant setup.
 
 ### BLAZOR-06 Map the editor role to a browser policy
 

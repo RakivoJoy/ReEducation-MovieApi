@@ -4,6 +4,11 @@
     @if (RequestContext.User.Identity?.IsAuthenticated == true)
     {
         <span>@RequestContext.User.Identity.Name</span>
+        <form method="post" action="/account/sign-out">
+            @* AntiforgeryToken emits the hidden field paired with the antiforgery cookie. *@
+            <AntiforgeryToken />
+            <button type="submit">Sign out</button>
+        </form>
     }
     else
     {

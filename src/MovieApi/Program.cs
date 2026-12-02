@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -85,6 +86,21 @@ app.MapGet("/account/sign-in", () => webSignInConfigured
         [OpenIdConnectDefaults.AuthenticationScheme])
     : Results.Text("Entra sign-in has not been configured.", statusCode: StatusCodes.Status503ServiceUnavailable))
     .ExcludeFromDescription();
+
+// Sign-out changes session state, so it requires a POST with a valid antiforgery token.
+app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antiforgery) =>
+{
+    if (!await antiforgery.IsRequestValidAsync(context))
+    {
+        return Results.BadRequest();
+    }
+
+    // Clear the local cookie first, then end the remote session when Entra is configured.
+    string[] schemes = webSignInConfigured
+        ? [CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme]
+        : [CookieAuthenticationDefaults.AuthenticationScheme];
+    return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, schemes);
+}).RequireAuthorization().ExcludeFromDescription();
 // Discover the component routes in this assembly and render App as their shared HTML document.
 app.MapRazorComponents<App>();
 
