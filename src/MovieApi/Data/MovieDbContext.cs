@@ -16,6 +16,7 @@ public class MovieDbContext(DbContextOptions<MovieDbContext> options) : DbContex
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<MovieDetails>().Property(details => details.Budget).HasPrecision(19, 4);
+        modelBuilder.Entity<Movie>().Property(movie => movie.ContentRating).HasMaxLength(5);
 
         modelBuilder.Entity<Movie>()
             .HasOne(movie => movie.Details)

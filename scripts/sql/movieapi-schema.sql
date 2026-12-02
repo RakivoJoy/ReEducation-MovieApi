@@ -120,3 +120,24 @@ END;
 
 COMMIT;
 GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202104142_AddMovieContentRating'
+)
+BEGIN
+    ALTER TABLE [Movies] ADD [ContentRating] nvarchar(5) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202104142_AddMovieContentRating'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202104142_AddMovieContentRating', N'10.0.15');
+END;
+
+COMMIT;
+GO

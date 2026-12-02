@@ -38,8 +38,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Done |
 | BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Done |
 | BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Done |
-| BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Ready |
-| BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Later |
+| BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Done |
+| BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Ready |
 | BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Later |
 | BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Later |
 | BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Later |
@@ -293,11 +293,11 @@ Compare the EF model, generated migration, snapshot, and SQL.
 
 **Acceptance criteria**
 
-- [ ] Apply the nullable `ContentRating` migration to a populated local test database and verify the rows are preserved and start unrated. Regenerate the tracked idempotent SQL script.
+- [x] Apply the nullable `ContentRating` migration to a populated local test database and verify the rows are preserved and start unrated. Regenerate the tracked idempotent SQL script.
 
 **Completion**
 
-Pending.
+All five database tests passed. An existing row survived the migration with its original values and a null content rating. Regenerated the idempotent SQL script.
 
 ### BLAZOR-16 Expose content rating in the API
 
