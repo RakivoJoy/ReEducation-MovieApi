@@ -45,7 +45,7 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Done |
 | BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Done |
 | BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Done |
-| BLAZOR-22 | Walk through and verify the completed app | 8 | 9 | 6 | 432 | Ready |
+| BLAZOR-22 | Walk through and verify the completed app | 8 | 9 | 6 | 432 | In progress |
 
 ## Working agreements
 
@@ -405,8 +405,10 @@ Follow a full request from `Program.cs` through routing, rendering, form submiss
 
 **Acceptance criteria**
 
-- [ ] Publish the contributor walkthrough in the DocFX guide navigation. Run the full solution suite and verify browser sign-in, sign-out, editor access, bearer API writes, and interactive search, sort, and paging. Record evidence or identify pending external checks.
+- [x] Add the contributor walkthrough to the DocFX guide navigation and verify the generated page and API reference link.
+- [x] Run the full solution suite and verify interactive search, sorting, and paging in a browser.
+- [ ] Verify live browser sign-in, sign-out, editor role assignment, and API access with tokens issued by the configured Entra tenant.
 
 **Completion**
 
-Pending.
+The Release verification passed all 100 tests with zero build warnings. Headless Chrome verified sorting and paging with search active. DocFX built without warnings from the compiled assembly and XML documentation. Live Entra checks remain pending because the workspace has no tenant registrations configured.

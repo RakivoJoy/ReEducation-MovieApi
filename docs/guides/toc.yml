@@ -6,3 +6,5 @@
   href: mermaid.md
 - name: Configure Entra sign-in
   href: blazor-entra.md
+- name: Blazor movie catalog walkthrough
+  href: blazor-walkthrough.md

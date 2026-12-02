@@ -40,6 +40,8 @@ Starting the API with the `http` or `https` launch profile applies pending migra
 
 The public Blazor catalog is at `/movies`. For optional editor sign-in on your development machine, see [Configure Entra sign-in](docs/guides/blazor-entra.md).
 
+Follow the [Blazor walkthrough](docs/guides/blazor-walkthrough.md) alongside the [22-ticket learning backlog](docs/TODO-BLAZOR.md).
+
 ## Database integration tests
 
 Run `dotnet test MovieApi.slnx`. Database tests create and remove temporary databases named `MovieApiIntegrationTests_<id>` on the local default instance on Windows. For another server, set `MOVIEAPI_TEST_SQLSERVER` to a connection string for a login with permission to create and drop those databases. Use a development or test instance. GitHub Actions starts a disposable SQL Server container for these tests.

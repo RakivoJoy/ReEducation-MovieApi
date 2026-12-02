@@ -1,6 +1,6 @@
 {
   "metadata": [{
-    "src": [{ "src": "../src/MovieApi", "files": ["MovieApi.csproj"] }],
+    "src": [{ "src": "../src/MovieApi/bin/Release/net10.0", "files": ["MovieApi.dll"] }],
     "dest": "api",
     "filter": "api-filter.yml"
   }],
