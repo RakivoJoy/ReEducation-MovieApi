@@ -65,6 +65,38 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         Assert.Equal(expectedStatus, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData(false, HttpStatusCode.Redirect)]
+    [InlineData(true, HttpStatusCode.NotFound)]
+    public async Task EditFormLoadsCurrentValuesAndHandlesAnUnavailableMovie(
+        bool removeBeforePost, HttpStatusCode expectedStatus)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        var movie = await AddMovieWithRelationsAsync(app);
+        using var client = CreateBrowserClient(app, isEditor: true);
+        var path = $"/movies/{movie.Id}/edit";
+        var html = await client.GetStringAsync(path);
+        var token = await GetFormTokenAsync(client, path);
+        using var form = MovieForm("edit-movie", "Updated film", token);
+        await using var database = testDatabase.CreateContext();
+        if (removeBeforePost)
+        {
+            await database.Movies.ExecuteDeleteAsync();
+        }
+
+        // Act
+        using var response = await client.PostAsync(path, form);
+        var saved = await database.Movies.SingleOrDefaultAsync();
+
+        // Assert
+        Assert.Contains("name=\"Input.Title\"", html, StringComparison.Ordinal);
+        Assert.Contains("value=\"Arrival\"", html, StringComparison.Ordinal);
+        Assert.Equal(expectedStatus, response.StatusCode);
+        Assert.Equal(removeBeforePost ? null : "Updated film", saved?.Title);
+    }
+
     private static HttpClient CreateBrowserClient(WebApplicationFactory<WeatherForecastController> app, bool? isEditor)
     {
         var client = app.CreateClient(new WebApplicationFactoryClientOptions

@@ -17,6 +17,10 @@ else
 {
     <h1>@movie.Title</h1>
     <p>@movie.Year · @movie.Genre · @movie.Duration minutes</p>
+    @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
+    {
+        <p><a href="@($"/movies/{movie.Id}/edit")">Edit movie</a></p>
+    }
 
     @if (movie.Details is { } details)
     {

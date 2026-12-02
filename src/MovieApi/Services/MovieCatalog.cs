@@ -84,4 +84,41 @@ public sealed class MovieCatalog(MovieDbContext context)
             .SingleOrDefaultAsync(cancellationToken);
         return movieDetail;
     }
+
+    internal Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken) =>
+        context.Movies.Where(movie => movie.Id == id)
+            .Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration))
+            .SingleOrDefaultAsync(cancellationToken);
+
+    internal async Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken)
+    {
+        var movie = await context.Movies.FindAsync([id], cancellationToken);
+        if (movie is null)
+        {
+            return false;
+        }
+
+        movie.Title = request.Title;
+        movie.Year = request.Year;
+        movie.Genre = request.Genre;
+        movie.Duration = request.Duration;
+
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // A concurrent delete makes the resource missing. Other concurrency failures still surface.
+            var movieStillExists = await context.Movies.AnyAsync(candidate => candidate.Id == id, cancellationToken);
+            if (movieStillExists)
+            {
+                throw;
+            }
+
+            return false;
+        }
+
+        return true;
+    }
 }

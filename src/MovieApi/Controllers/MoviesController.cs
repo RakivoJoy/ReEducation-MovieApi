@@ -92,37 +92,8 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
-    public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken)
-    {
-        var movie = await context.Movies.FindAsync([id], cancellationToken);
-        if (movie is null)
-        {
-            return NotFound();
-        }
-
-        movie.Title = request.Title;
-        movie.Year = request.Year;
-        movie.Genre = request.Genre;
-        movie.Duration = request.Duration;
-
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // A concurrent delete makes the resource missing. Other concurrency failures still surface.
-            var movieStillExists = await context.Movies.AnyAsync(candidate => candidate.Id == id, cancellationToken);
-            if (movieStillExists)
-            {
-                throw;
-            }
-
-            return NotFound();
-        }
-
-        return NoContent();
-    }
+    public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken) =>
+        await catalog.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();
 
     /// <summary>Deletes a movie.</summary>
     /// <param name="id">The movie identifier.</param>

@@ -1,0 +1,8 @@
+@using MovieApi.DTOs
+@* Editor carries the parent binding's field prefix into this reusable group of inputs. *@
+@inherits Editor<MovieCreateDto>
+
+<p><label for="title">Title</label> <InputText id="title" @bind-Value="Value.Title" /></p>
+<p><label for="year">Year</label> <InputNumber id="year" @bind-Value="Value.Year" /></p>
+<p><label for="genre">Genre</label> <InputText id="genre" @bind-Value="Value.Genre" /></p>
+<p><label for="duration">Runtime (minutes)</label> <InputNumber id="duration" @bind-Value="Value.Duration" /></p>

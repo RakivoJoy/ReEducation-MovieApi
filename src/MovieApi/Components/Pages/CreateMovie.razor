@@ -15,10 +15,7 @@
     <DataAnnotationsValidator />
     <ValidationSummary />
     @* Input components bind to the model and retain attempted values when validation fails. *@
-    <p><label for="title">Title</label> <InputText id="title" @bind-Value="Input.Title" /></p>
-    <p><label for="year">Year</label> <InputNumber id="year" @bind-Value="Input.Year" /></p>
-    <p><label for="genre">Genre</label> <InputText id="genre" @bind-Value="Input.Genre" /></p>
-    <p><label for="duration">Runtime (minutes)</label> <InputNumber id="duration" @bind-Value="Input.Duration" /></p>
+    <MovieFields @bind-Value="Input" />
     <button type="submit">Create movie</button>
     <a href="/movies">Cancel</a>
 </EditForm>

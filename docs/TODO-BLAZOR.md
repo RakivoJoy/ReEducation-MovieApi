@@ -34,8 +34,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Done |
 | BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Done |
 | BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Done |
-| BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Ready |
-| BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Later |
+| BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Done |
+| BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Ready |
 | BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Later |
 | BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Later |
 | BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Later |
@@ -229,11 +229,11 @@ Compare initial database values with the values posted by the form.
 
 **Acceptance criteria**
 
-- [ ] Verify the static edit form is prefilled and changes persist via shared update logic. A movie deleted before submission yields a missing-record response.
+- [x] Verify the static edit form is prefilled and changes persist via shared update logic. A movie deleted before submission yields a missing-record response.
 
 **Completion**
 
-Pending.
+All 24 focused tests passed, including form prefilling, a successful update, and the 404 response when the movie disappeared before submission.
 
 ### BLAZOR-12 Confirm and delete a movie
 
