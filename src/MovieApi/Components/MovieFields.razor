@@ -24,25 +24,20 @@
     <div id="duration-error"><ValidationMessage For="() => Value.Duration" /></div>
 </div>
 
-@if (ShowContentRating)
-{
-    <div>
-        <label for="content-rating">Content rating</label>
-        @* The empty option maps to an unrated movie. Static form mapping supplies the selected value on POST. *@
-        <InputSelect id="content-rating" @bind-Value="Value.ContentRating" aria-describedby="content-rating-error">
-            <option value="">Unrated</option>
-            <option value="G">G</option>
-            <option value="PG">PG</option>
-            <option value="PG-13">PG-13</option>
-            <option value="R">R</option>
-            <option value="NC-17">NC-17</option>
-        </InputSelect>
-        <div id="content-rating-error"><ValidationMessage For="() => Value.ContentRating" /></div>
-    </div>
-}
+<div>
+    <label for="content-rating">Content rating</label>
+    @* The empty option maps to an unrated movie. Static form mapping supplies the selected value on POST. *@
+    <InputSelect id="content-rating" @bind-Value="Value.ContentRating" aria-describedby="content-rating-error">
+        @* The selected attribute tells the browser which option to show in the initial server-rendered HTML. *@
+        <option value="" selected="@(Value.ContentRating is null)">Unrated</option>
+        @foreach (var rating in Ratings)
+        {
+            <option value="@rating" selected="@(Value.ContentRating == rating)">@rating</option>
+        }
+    </InputSelect>
+    <div id="content-rating-error"><ValidationMessage For="() => Value.ContentRating" /></div>
+</div>
 
 @code {
-    // The parent page opts in when it supports saving a selection.
-    [Parameter]
-    public bool ShowContentRating { get; set; }
+    private static readonly string[] Ratings = ["G", "PG", "PG-13", "R", "NC-17"];
 }

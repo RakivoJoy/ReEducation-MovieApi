@@ -193,6 +193,33 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         Assert.Contains($"Content rating: {expectedRating ?? "Unrated"}", details, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("PG-13", "PG-13")]
+    [InlineData("", null)]
+    public async Task EditFormPreselectsAndReplacesOrClearsContentRating(string selection, string? expectedRating)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        var movie = await AddMovieWithRelationsAsync(app);
+        await using var database = testDatabase.CreateContext();
+        await database.Movies.ExecuteUpdateAsync(items => items.SetProperty(item => item.ContentRating, "PG"));
+        using var client = CreateBrowserClient(app, isEditor: true);
+        var path = $"/movies/{movie.Id}/edit";
+        var initial = await client.GetStringAsync(path);
+        var token = await GetFormTokenAsync(client, path);
+        using var form = MovieForm("edit-movie", movie.Title, token, selection);
+
+        // Act
+        using var response = await client.PostAsync(path, form);
+        var saved = await database.Movies.SingleAsync();
+
+        // Assert
+        Assert.Contains("<option value=\"PG\" selected", initial, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(expectedRating, saved.ContentRating);
+    }
+
     private static HttpClient CreateBrowserClient(WebApplicationFactory<WeatherForecastController> app, bool? isEditor)
     {
         var client = app.CreateClient(new WebApplicationFactoryClientOptions

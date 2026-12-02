@@ -42,8 +42,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Done |
 | BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Done |
 | BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Done |
-| BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Ready |
-| BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Later |
+| BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Done |
+| BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Ready |
 | BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Later |
 | BLAZOR-22 | Walk through and verify the completed app | 8 | 9 | 6 | 432 | Later |
 
@@ -357,11 +357,11 @@ Compare an initial selection, a changed value, and an explicitly cleared value.
 
 **Acceptance criteria**
 
-- [ ] Verify edit preselects the current rating and persists either a replacement or a cleared rating.
+- [x] Verify edit preselects the current rating and persists either a replacement or a cleared rating.
 
 **Completion**
 
-Pending.
+All 16 form tests passed, including preselection, replacement, and clearing of the stored rating.
 
 ### BLAZOR-20 Sort the catalog interactively
 

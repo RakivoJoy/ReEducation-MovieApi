@@ -44,8 +44,14 @@
             Title = movie.Title,
             Year = movie.Year,
             Genre = movie.Genre,
-            Duration = movie.Duration
+            Duration = movie.Duration,
+            ContentRating = movie.ContentRating
         };
+
+        if (Input.ContentRating == "")
+        {
+            Input.ContentRating = null;
+        }
     }
 
     private async Task SaveAsync()
@@ -56,7 +62,9 @@
             Title = input.Title,
             Year = input.Year,
             Genre = input.Genre,
-            Duration = input.Duration
+            Duration = input.Duration,
+            // The browser always submits a selection. Null explicitly clears the rating.
+            ContentRating = input.ContentRating
         };
 
         if (await Catalog.UpdateAsync(Id, update, RequestContext.RequestAborted))
