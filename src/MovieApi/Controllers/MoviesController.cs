@@ -45,38 +45,7 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
 
     private async Task<ActionResult<MovieDetailDto>> FindMovieDetailAsync(int id, CancellationToken cancellationToken)
     {
-        // Separate collection queries avoid returning a row for every review and cast entry combination.
-        var movieDetail = await context.Movies
-            .Where(movie => movie.Id == id)
-            .AsSplitQuery()
-            .Select(movie => new MovieDetailDto(
-                movie.Id,
-                movie.Title,
-                movie.Year,
-                movie.Genre,
-                movie.Duration,
-                movie.Details == null
-                    ? null
-                    : new MovieDetailsDto(
-                        movie.Details.Id,
-                        movie.Details.Synopsis,
-                        movie.Details.Language,
-                        movie.Details.Budget),
-                movie.Reviews
-                    .OrderBy(review => review.Id)
-                    .Select(review => new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating))
-                    .ToList(),
-                movie.Cast
-                    .OrderBy(castMember => castMember.ActorId)
-                    .Select(castMember => new MovieCastMemberDto(
-                        castMember.ActorId,
-                        castMember.Actor.Name,
-                        castMember.Actor.BirthYear)
-                    {
-                        Role = castMember.Role
-                    })
-                    .ToList()))
-            .SingleOrDefaultAsync(cancellationToken);
+        var movieDetail = await catalog.FindDetailAsync(id, cancellationToken);
         return movieDetail is null ? NotFound() : movieDetail;
     }
 

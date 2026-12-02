@@ -28,7 +28,7 @@ else
             @foreach (var movie in movies)
             {
                 <tr>
-                    <td>@movie.Title</td>
+                    <td><a href="@($"/movies/{movie.Id}")">@movie.Title</a></td>
                     <td>@movie.Year</td>
                     <td>@movie.Genre</td>
                     <td>@movie.Duration</td>

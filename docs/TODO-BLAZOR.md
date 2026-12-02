@@ -26,8 +26,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | BLAZOR-01 | Render the first Razor page | 9 | 10 | 9 | 810 | Done |
 | BLAZOR-02 | List movies from SQL Server | 10 | 9 | 8 | 720 | Done |
-| BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Ready |
-| BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | Later |
+| BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Done |
+| BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | Ready |
 | BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | Later |
 | BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Later |
 | BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Later |
@@ -99,11 +99,11 @@ Follow a route parameter from the URL to the shared detail query.
 
 **Acceptance criteria**
 
-- [ ] Follow a movie link to `/movies/{id:int}` and inspect its synopsis, cast, and reviews. Verify a missing ID returns HTTP 404.
+- [x] Follow a movie link to `/movies/{id:int}` and inspect its synopsis, cast, and reviews. Verify a missing ID returns HTTP 404.
 
 **Completion**
 
-Pending.
+The full solution passed 57 tests, including detail HTML and the 404 response for a missing movie.
 
 ### BLAZOR-04 Sign in with Microsoft Entra ID
 
