@@ -1,0 +1,18 @@
+@* Static navigation uses the authenticated principal for the current HTTP request. *@
+<nav aria-label="Main navigation">
+    <a href="/movies">Movies</a>
+    @if (RequestContext.User.Identity?.IsAuthenticated == true)
+    {
+        <span>@RequestContext.User.Identity.Name</span>
+    }
+    else
+    {
+        <a href="/account/sign-in">Sign in</a>
+    }
+</nav>
+
+@code {
+    // The renderer passes the current HTTP request down to child components.
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+}

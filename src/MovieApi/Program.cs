@@ -1,4 +1,9 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Web;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using MovieApi.Components;
 using MovieApi.Data;
 using MovieApi.Extensions;
@@ -9,11 +14,44 @@ var builder = WebApplication.CreateBuilder(args);
 // Register Razor components so ASP.NET Core can render them as HTML during a request.
 builder.Services.AddRazorComponents();
 
-// Use the application's configured SQL Server database for each scoped context.
+var entraWeb = builder.Configuration.GetSection("EntraWeb");
+var webSignInConfigured = Guid.TryParse(entraWeb["TenantId"], out var webTenantId)
+    && webTenantId != Guid.Empty
+    && Guid.TryParse(entraWeb["ClientId"], out var webClientId)
+    && webClientId != Guid.Empty;
+var authentication = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme);
+if (webSignInConfigured)
+{
+    // OIDC validates the identity at sign-in. A protected cookie carries the session on later requests.
+    authentication.AddMicrosoftIdentityWebApp(entraWeb);
+    builder.Services.Configure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme, options =>
+    {
+        options.ResponseType = OpenIdConnectResponseType.Code;
+        // PKCE ties the authorization code to the browser's original sign-in challenge.
+        options.UsePkce = true;
+        options.SaveTokens = false;
+        options.RequireHttpsMetadata = true;
+    });
+}
+else
+{
+    // The catalog can run locally before a tenant is configured. No local identities are issued.
+    authentication.AddCookie();
+}
+
+builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+{
+    options.Cookie.Name = "__Host-MovieApi";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.Path = "/";
+});
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<CastAssignmentService>();
 builder.Services.AddScoped<MovieCatalog>();
+// Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("MovieApi")
@@ -35,11 +73,18 @@ if (app.Environment.IsDevelopment())
     app.MapGet("/", () => Results.Redirect("/swagger/index.html")).ExcludeFromDescription();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 // Razor component endpoints use antiforgery middleware to validate browser form submissions.
 app.UseAntiforgery();
 
 app.MapControllers();
+// The return URL is fixed by the app so a sign-in request cannot redirect to an external site.
+app.MapGet("/account/sign-in", () => webSignInConfigured
+    ? Results.Challenge(new AuthenticationProperties { RedirectUri = "/movies" },
+        [OpenIdConnectDefaults.AuthenticationScheme])
+    : Results.Text("Entra sign-in has not been configured.", statusCode: StatusCodes.Status503ServiceUnavailable))
+    .ExcludeFromDescription();
 // Discover the component routes in this assembly and render App as their shared HTML document.
 app.MapRazorComponents<App>();
 

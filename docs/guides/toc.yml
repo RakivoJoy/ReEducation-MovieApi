@@ -4,3 +4,5 @@
   href: csharp-comments.md
 - name: Mermaid
   href: mermaid.md
+- name: Configure Entra sign-in
+  href: blazor-entra.md

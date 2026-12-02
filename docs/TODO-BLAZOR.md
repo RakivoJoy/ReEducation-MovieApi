@@ -27,8 +27,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-01 | Render the first Razor page | 9 | 10 | 9 | 810 | Done |
 | BLAZOR-02 | List movies from SQL Server | 10 | 9 | 8 | 720 | Done |
 | BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Done |
-| BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | Ready |
-| BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | Later |
+| BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | In progress |
+| BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | Ready |
 | BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Later |
 | BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Later |
 | BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Later |
@@ -115,11 +115,12 @@ Distinguish the OpenID Connect challenge, callback, and local cookie.
 
 **Acceptance criteria**
 
-- [ ] Sign in through the configured single tenant and return to `/movies` with a secure session cookie. Verify anonymous browsing still works.
+- [x] Verify anonymous browsing works and the sign-in endpoint challenges with authorization code and PKCE.
+- [ ] Sign in through the configured single tenant and return to `/movies` with a secure session cookie.
 
 **Completion**
 
-Pending.
+Five focused integration tests passed. A live round trip is pending until a development tenant and app registration are configured.
 
 ### BLAZOR-05 Sign out securely
 
