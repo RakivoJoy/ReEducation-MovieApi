@@ -132,6 +132,43 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         Assert.Equal(!includeToken, remainedAfterPost);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EditorFormsRetainValuesAndShowErrorsByField(bool editing)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        var movie = editing ? await AddMovieWithRelationsAsync(app) : null;
+        using var client = CreateBrowserClient(app, isEditor: true);
+        var path = editing ? $"/movies/{movie!.Id}/edit" : "/movies/create";
+        var token = await GetFormTokenAsync(client, path);
+        var title = new string('A', 201);
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["_handler"] = editing ? "edit-movie" : "create-movie",
+            ["Input.Title"] = title,
+            ["Input.Year"] = "1700",
+            ["Input.Genre"] = "",
+            ["Input.Duration"] = "0",
+            ["__RequestVerificationToken"] = token
+        });
+
+        // Act
+        using var response = await client.PostAsync(path, form);
+        var html = await response.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains($"value=\"{title}\"", html, StringComparison.Ordinal);
+        Assert.Contains("value=\"1700\"", html, StringComparison.Ordinal);
+        foreach (var field in new[] { "title", "genre", "year", "duration" })
+        {
+            Assert.Contains($"id=\"{field}-error\"><div class=\"validation-message\"", html, StringComparison.Ordinal);
+        }
+    }
+
     private static HttpClient CreateBrowserClient(WebApplicationFactory<WeatherForecastController> app, bool? isEditor)
     {
         var client = app.CreateClient(new WebApplicationFactoryClientOptions

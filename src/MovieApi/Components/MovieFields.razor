@@ -2,7 +2,24 @@
 @* Editor carries the parent binding's field prefix into this reusable group of inputs. *@
 @inherits Editor<MovieCreateDto>
 
-<p><label for="title">Title</label> <InputText id="title" @bind-Value="Value.Title" /></p>
-<p><label for="year">Year</label> <InputNumber id="year" @bind-Value="Value.Year" /></p>
-<p><label for="genre">Genre</label> <InputText id="genre" @bind-Value="Value.Genre" /></p>
-<p><label for="duration">Runtime (minutes)</label> <InputNumber id="duration" @bind-Value="Value.Duration" /></p>
+@* ValidationMessage reads the EditForm's errors for the named property. The description links it to the input. *@
+<div>
+    <label for="title">Title</label>
+    <InputText id="title" @bind-Value="Value.Title" aria-describedby="title-error" />
+    <div id="title-error"><ValidationMessage For="() => Value.Title" /></div>
+</div>
+<div>
+    <label for="year">Year</label>
+    <InputNumber id="year" @bind-Value="Value.Year" aria-describedby="year-error" />
+    <div id="year-error"><ValidationMessage For="() => Value.Year" /></div>
+</div>
+<div>
+    <label for="genre">Genre</label>
+    <InputText id="genre" @bind-Value="Value.Genre" aria-describedby="genre-error" />
+    <div id="genre-error"><ValidationMessage For="() => Value.Genre" /></div>
+</div>
+<div>
+    <label for="duration">Runtime (minutes)</label>
+    <InputNumber id="duration" @bind-Value="Value.Duration" aria-describedby="duration-error" />
+    <div id="duration-error"><ValidationMessage For="() => Value.Duration" /></div>
+</div>

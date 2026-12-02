@@ -36,8 +36,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Done |
 | BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Done |
 | BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Done |
-| BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Ready |
-| BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Later |
+| BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Done |
+| BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Ready |
 | BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Later |
 | BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Later |
 | BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Later |
@@ -261,11 +261,11 @@ Trace a data annotation to the error shown beside its input.
 
 **Acceptance criteria**
 
-- [ ] Verify create and edit retain submitted values and show inline errors under the existing title, genre, year, and runtime rules.
+- [x] Verify create and edit retain submitted values and show inline errors under the existing title, genre, year, and runtime rules.
 
 **Completion**
 
-Pending.
+All 12 browser form tests passed, including field-level errors and retained form values on create and edit.
 
 ### BLAZOR-14 Search by title
 
