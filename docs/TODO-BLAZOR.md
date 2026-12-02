@@ -29,8 +29,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Done |
 | BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | In progress |
 | BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | In progress |
-| BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Ready |
-| BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Later |
+| BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Done |
+| BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Ready |
 | BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Later |
 | BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Later |
 | BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Later |
@@ -149,11 +149,11 @@ Inspect how an Entra app role is mapped to a server-side authorization policy.
 
 **Acceptance criteria**
 
-- [ ] Verify that an authenticated `Catalog.Editor` passes the server policy and that an anonymous user and signed-in viewer fail it.
+- [x] Verify that an authenticated `Catalog.Editor` passes the server policy and that an anonymous user and signed-in viewer fail it.
 
 **Completion**
 
-Pending.
+All five sign-in, sign-out antiforgery, and browser policy tests passed.
 
 ### BLAZOR-07 Protect movie API writes with bearer tokens
 

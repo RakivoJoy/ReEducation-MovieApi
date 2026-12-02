@@ -3,7 +3,7 @@
 MovieAPI uses an Entra workforce tenant for OpenID Connect sign-in. ASP.NET Core stores the resulting session in an HTTP-only cookie sent over HTTPS. Public catalog pages work before you set up the tenant.
 
 1. In the Entra admin center, register a single-tenant **Web** application. Add `https://localhost:7062/signin-oidc` and `https://localhost:7062/signout-callback-oidc` as Web redirect URIs.
-2. Record the tenant ID and web application client ID. Create a test credential for this registration.
+2. Record the tenant ID and web application client ID. Create a test credential for this registration. Under **App roles**, create a user role with value `Catalog.Editor`. Assign it to each editor under the application's **Enterprise applications** entry.
 3. Store the development settings in ASP.NET Core User Secrets from the repository root.
 
 ```powershell

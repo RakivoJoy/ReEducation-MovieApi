@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
@@ -18,6 +19,26 @@ namespace MovieApi.IntegrationTests;
 public class BlazorSignInTests(WebApplicationFactory<WeatherForecastController> factory)
     : IClassFixture<WebApplicationFactory<WeatherForecastController>>
 {
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public async Task BrowserEditorPolicyRequiresAnAuthenticatedUserWithTheEditorRole(
+        bool authenticated, bool editor, bool allowed)
+    {
+        // Arrange
+        using var scope = factory.Services.CreateScope();
+        var authorization = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
+        Claim[] claims = editor ? [new Claim("roles", "Catalog.Editor")] : [];
+        var identity = new ClaimsIdentity(claims, authenticated ? "Cookies" : null, "name", "roles");
+
+        // Act
+        var result = await authorization.AuthorizeAsync(new ClaimsPrincipal(identity), "BrowserCatalogEditor");
+
+        // Assert
+        Assert.Equal(allowed, result.Succeeded);
+    }
+
     [Fact]
     public async Task SignOutRejectsAnAuthenticatedPostWithoutAntiforgeryToken()
     {

@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using MovieApi.Components;
 using MovieApi.Data;
 using MovieApi.Extensions;
+using MovieApi.Security;
 using MovieApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,10 @@ if (webSignInConfigured)
         options.UsePkce = true;
         options.SaveTokens = false;
         options.RequireHttpsMetadata = true;
+        // Keep Entra's claim names visible and tell ASP.NET Core which ones represent name and role.
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters.NameClaimType = "name";
+        options.TokenValidationParameters.RoleClaimType = "roles";
     });
 }
 else
@@ -47,7 +52,14 @@ builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefa
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.Path = "/";
+    options.LoginPath = "/account/sign-in";
 });
+
+// A browser editor needs a valid session cookie and an app role assigned in Entra.
+builder.Services.AddAuthorizationBuilder().AddPolicy(CatalogAuthorization.BrowserEditorPolicy, policy => policy
+    .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
+    .RequireAuthenticatedUser()
+    .RequireRole(CatalogAuthorization.EditorRole));
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<CastAssignmentService>();
