@@ -33,6 +33,7 @@ else
                 <th scope="col">Year</th>
                 <th scope="col">Genre</th>
                 <th scope="col">Runtime (minutes)</th>
+                <th scope="col">Content rating</th>
             </tr>
         </thead>
         <tbody>
@@ -43,6 +44,7 @@ else
                     <td>@movie.Year</td>
                     <td>@movie.Genre</td>
                     <td>@movie.Duration</td>
+                    <td>@(movie.ContentRating ?? "Unrated")</td>
                 </tr>
             }
         </tbody>

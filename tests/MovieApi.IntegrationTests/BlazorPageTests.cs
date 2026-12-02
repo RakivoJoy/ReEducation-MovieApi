@@ -45,6 +45,31 @@ public class BlazorPageTests(WebApplicationFactory<WeatherForecastController> fa
         Assert.Contains(movie.Genre, html, StringComparison.Ordinal);
         Assert.Contains("<td>2016</td>", html, StringComparison.Ordinal);
         Assert.Contains("<td>116</td>", html, StringComparison.Ordinal);
+        Assert.Contains("<td>Unrated</td>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CatalogAndDetailsShowAStoredContentRating()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        await using var database = testDatabase.CreateContext();
+        var movie = new Models.Movie
+        {
+            Title = "Rated film", Genre = "Drama", Year = 2024, Duration = 100, ContentRating = "PG-13"
+        };
+        database.Movies.Add(movie);
+        await database.SaveChangesAsync();
+
+        // Act
+        var list = await client.GetStringAsync("/movies");
+        var details = await client.GetStringAsync($"/movies/{movie.Id}");
+
+        // Assert
+        Assert.Contains("<td>PG-13</td>", list, StringComparison.Ordinal);
+        Assert.Contains("Content rating: PG-13", details, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -17,6 +17,7 @@ else
 {
     <h1>@movie.Title</h1>
     <p>@movie.Year · @movie.Genre · @movie.Duration minutes</p>
+    <p>Content rating: @(movie.ContentRating ?? "Unrated")</p>
     @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
     {
         <p>

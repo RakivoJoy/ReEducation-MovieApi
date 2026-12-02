@@ -40,8 +40,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Done |
 | BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Done |
 | BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Done |
-| BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Ready |
-| BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Later |
+| BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Done |
+| BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Ready |
 | BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Later |
 | BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Later |
 | BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Later |
@@ -325,11 +325,11 @@ Compare formatting the same data in a list and on a detail page.
 
 **Acceptance criteria**
 
-- [ ] Verify the list and details show the stored rating or “Unrated”.
+- [x] Verify the list and details show the stored rating or “Unrated”.
 
 **Completion**
 
-Pending.
+All eight catalog page tests passed, including display of a stored rating and the Unrated fallback.
 
 ### BLAZOR-18 Set content rating on create
 
