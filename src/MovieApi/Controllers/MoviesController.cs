@@ -13,7 +13,7 @@ namespace MovieApi.Controllers;
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
-public class MoviesController(MovieDbContext context, CastAssignmentService castAssignment) : ControllerBase
+public class MoviesController(MovieDbContext context, CastAssignmentService castAssignment, MovieCatalog catalog) : ControllerBase
 {
     /// <summary>Lists movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
@@ -24,28 +24,8 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
-        CancellationToken cancellationToken)
-    {
-        IQueryable<Movie> movieQuery = context.Movies;
-        if (!string.IsNullOrWhiteSpace(genre))
-        {
-            movieQuery = movieQuery.Where(movie => movie.Genre == genre);
-        }
-
-        if (year.HasValue)
-        {
-            movieQuery = movieQuery.Where(movie => movie.Year == year.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(actor))
-        {
-            movieQuery = movieQuery.Where(movie => movie.Actors.Any(castActor => castActor.Name == actor));
-        }
-
-        return await movieQuery
-            .Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration))
-            .ToListAsync(cancellationToken);
-    }
+        CancellationToken cancellationToken) =>
+        Ok(await catalog.ListAsync(genre, year, actor, cancellationToken));
 
     /// <summary>Reads a movie's detailed representation through the details route.</summary>
     /// <param name="id">The movie identifier.</param>

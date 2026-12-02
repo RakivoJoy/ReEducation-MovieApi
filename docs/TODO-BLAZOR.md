@@ -25,8 +25,8 @@ Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, an
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | BLAZOR-01 | Render the first Razor page | 9 | 10 | 9 | 810 | Done |
-| BLAZOR-02 | List movies from SQL Server | 10 | 9 | 8 | 720 | Ready |
-| BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Later |
+| BLAZOR-02 | List movies from SQL Server | 10 | 9 | 8 | 720 | Done |
+| BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Ready |
 | BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | Later |
 | BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | Later |
 | BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Later |
@@ -83,11 +83,11 @@ Compare a controller action and a component lifecycle hook consuming the same qu
 
 **Acceptance criteria**
 
-- [ ] Verify the list shows title, year, genre, and runtime from the shared API query. An empty database shows an empty catalog message.
+- [x] Verify the list shows title, year, genre, and runtime from the shared API query. An empty database shows an empty catalog message.
 
 **Completion**
 
-Pending.
+All 19 focused catalog and API integration tests passed against disposable SQL Server databases.
 
 ### BLAZOR-03 Open a movie detail page
 

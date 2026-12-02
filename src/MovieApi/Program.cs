@@ -13,6 +13,7 @@ builder.Services.AddRazorComponents();
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<CastAssignmentService>();
+builder.Services.AddScoped<MovieCatalog>();
 builder.Services.AddDbContext<MovieDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("MovieApi")

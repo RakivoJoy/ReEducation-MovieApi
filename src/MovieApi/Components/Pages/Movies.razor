@@ -1,5 +1,53 @@
 @* The page directive gives this component a browser URL. Its markup is rendered on the server. *@
 @page "/movies"
+@using MovieApi.DTOs
+@using MovieApi.Services
+@* Injection gives the component the same request-scoped catalog as the controller. *@
+@inject MovieCatalog Catalog
 
 <PageTitle>Movie catalog</PageTitle>
 <h1>Movie catalog</h1>
+
+@* Razor mixes C# conditionals and loops with the HTML they produce. *@
+@if (movies.Count == 0)
+{
+    <p>The movie catalog is empty.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Year</th>
+                <th scope="col">Genre</th>
+                <th scope="col">Runtime (minutes)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movie in movies)
+            {
+                <tr>
+                    <td>@movie.Title</td>
+                    <td>@movie.Year</td>
+                    <td>@movie.Genre</td>
+                    <td>@movie.Duration</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<MovieDto> movies = [];
+
+    // Static Razor pages receive the HTTP context as a cascading value from the host.
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+
+    // Static rendering awaits this lifecycle method before sending the finished HTML.
+    protected override async Task OnInitializedAsync()
+    {
+        movies = await Catalog.ListAsync(null, null, null, RequestContext.RequestAborted);
+    }
+}
