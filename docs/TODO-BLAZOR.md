@@ -1,0 +1,410 @@
+# Blazor learning backlog
+
+Build a public movie catalog and secure editor workflow in the existing .NET 10 MovieAPI application. Use the existing SQL Server database and keep the work on `feature/blazor-ui`. The tutorial begins with static server rendering and adds Interactive Server to the catalog at the end. API clients keep their existing routes and need Entra bearer tokens for catalog writes once the authorization work is in place.
+
+## Sources
+
+The exercise PDF links to these Microsoft Learn guides.
+
+- [Part 1](<https://learn.microsoft.com/en-us/aspnet/core/blazor/tutorials/movie-database-app/part-1?view=aspnetcore-10.0>)
+- [Part 2](<https://learn.microsoft.com/en-us/aspnet/core/blazor/tutorials/movie-database-app/part-2?view=aspnetcore-10.0>)
+- [Part 3](<https://learn.microsoft.com/en-us/aspnet/core/blazor/tutorials/movie-database-app/part-3?view=aspnetcore-10.0>)
+- [Part 4](<https://learn.microsoft.com/en-us/aspnet/core/blazor/tutorials/movie-database-app/part-4?view=aspnetcore-10.0>)
+- [Part 5](<https://learn.microsoft.com/en-us/aspnet/core/blazor/tutorials/movie-database-app/part-5?view=aspnetcore-10.0>)
+- [Part 6](<https://learn.microsoft.com/en-us/aspnet/core/blazor/tutorials/movie-database-app/part-6?view=aspnetcore-10.0>)
+- [Part 7](<https://learn.microsoft.com/en-us/aspnet/core/blazor/tutorials/movie-database-app/part-7?view=aspnetcore-10.0>)
+- [Part 8](<https://learn.microsoft.com/en-us/aspnet/core/blazor/tutorials/movie-database-app/part-8?view=aspnetcore-10.0>)
+- [Blazor authentication and authorization](https://learn.microsoft.com/en-us/aspnet/core/blazor/security/?view=aspnetcore-10.0)
+- [Secure a Blazor Web App with OpenID Connect](https://learn.microsoft.com/en-us/aspnet/core/blazor/security/blazor-web-app-with-oidc?view=aspnetcore-10.0)
+- [Secure a Blazor Web App with Microsoft Entra ID](https://learn.microsoft.com/en-us/aspnet/core/blazor/security/blazor-web-app-with-entra?view=aspnetcore-10.0)
+
+## Prioritization
+
+Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, and ease from 1 to 10. ICE is their product. Work in table order so each commit introduces a small concept on top of the previous one. Ready means the item can start. Later means it is waiting its turn or a prerequisite. Mark an active item In progress and mark it Done only after verifying its acceptance criteria.
+
+| ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| BLAZOR-01 | Render the first Razor page | 9 | 10 | 9 | 810 | Ready |
+| BLAZOR-02 | List movies from SQL Server | 10 | 9 | 8 | 720 | Later |
+| BLAZOR-03 | Open a movie detail page | 9 | 9 | 7 | 567 | Later |
+| BLAZOR-04 | Sign in with Microsoft Entra ID | 10 | 8 | 5 | 400 | Later |
+| BLAZOR-05 | Sign out securely | 7 | 9 | 6 | 378 | Later |
+| BLAZOR-06 | Map the editor role to a browser policy | 10 | 9 | 6 | 540 | Later |
+| BLAZOR-07 | Protect movie API writes with bearer tokens | 10 | 8 | 5 | 400 | Later |
+| BLAZOR-08 | Protect actor and cast API writes | 9 | 8 | 7 | 504 | Later |
+| BLAZOR-09 | Protect review API writes | 9 | 8 | 7 | 504 | Later |
+| BLAZOR-10 | Create a movie with a static form | 9 | 9 | 6 | 486 | Later |
+| BLAZOR-11 | Edit an existing movie | 9 | 9 | 6 | 486 | Later |
+| BLAZOR-12 | Confirm and delete a movie | 8 | 8 | 7 | 448 | Later |
+| BLAZOR-13 | Show field-level validation feedback | 8 | 8 | 8 | 512 | Later |
+| BLAZOR-14 | Search by title | 7 | 9 | 8 | 504 | Later |
+| BLAZOR-15 | Add the content-rating column | 7 | 9 | 6 | 378 | Later |
+| BLAZOR-16 | Expose content rating in the API | 7 | 9 | 6 | 378 | Later |
+| BLAZOR-17 | Display content rating in the UI | 6 | 9 | 9 | 486 | Later |
+| BLAZOR-18 | Set content rating on create | 6 | 9 | 8 | 432 | Later |
+| BLAZOR-19 | Change or clear content rating on edit | 6 | 9 | 8 | 432 | Later |
+| BLAZOR-20 | Sort the catalog interactively | 7 | 9 | 5 | 315 | Later |
+| BLAZOR-21 | Page through interactive results | 7 | 8 | 6 | 336 | Later |
+| BLAZOR-22 | Walk through and verify the completed app | 8 | 9 | 6 | 432 | Later |
+
+## Working agreements
+
+- Review the staged diff and commit one ticket at a time. Include its ID in the commit message and its code, focused tests, documentation, and backlog update in the same commit.
+- If a check is pending, record the evidence and blocker under Completion, keep the ticket In progress, and update it in a later verification commit with the same ID.
+- Add a comment where each Razor directive, class or component lifecycle concept, form binding, render mode, or authorization boundary first appears. Explain when it runs and why it is there.
+- Use Microsoft Identity Web and single-tenant Entra web and API registrations. Keep credentials outside the repository. Finish the three API authorization tickets before release.
+- Run focused checks at each step and the full solution suite before reporting implementation complete.
+
+## Backlog items
+
+### BLAZOR-01 Render the first Razor page
+
+**Prerequisites** —
+
+**Tutorial** part 1
+
+Trace `AddRazorComponents`, `MapRazorComponents`, the root component, and `@page`.
+
+**Acceptance criteria**
+
+- [ ] Open `/movies` and see its heading rendered as HTML. Verify the development root and Swagger still open.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-02 List movies from SQL Server
+
+**Prerequisites** BLAZOR-01
+
+**Tutorial** part 2, part 3
+
+Compare a controller action and a component lifecycle hook consuming the same query.
+
+**Acceptance criteria**
+
+- [ ] Verify the list shows title, year, genre, and runtime from the shared API query. An empty database shows an empty catalog message.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-03 Open a movie detail page
+
+**Prerequisites** BLAZOR-02
+
+**Tutorial** part 3
+
+Follow a route parameter from the URL to the shared detail query.
+
+**Acceptance criteria**
+
+- [ ] Follow a movie link to `/movies/{id:int}` and inspect its synopsis, cast, and reviews. Verify a missing ID returns HTTP 404.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-04 Sign in with Microsoft Entra ID
+
+**Prerequisites** BLAZOR-01
+
+**Tutorial** Security guides
+
+Distinguish the OpenID Connect challenge, callback, and local cookie.
+
+**Acceptance criteria**
+
+- [ ] Sign in through the configured single tenant and return to `/movies` with a secure session cookie. Verify anonymous browsing still works.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-05 Sign out securely
+
+**Prerequisites** BLAZOR-04
+
+**Tutorial** Security guides
+
+Trace the two sign-out handlers and the return to the public catalog.
+
+**Acceptance criteria**
+
+- [ ] Submit the sign-out POST with antiforgery protection and verify the app and Entra session are signed out. A POST without an antiforgery token fails.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-06 Map the editor role to a browser policy
+
+**Prerequisites** BLAZOR-04
+
+**Tutorial** Security guides
+
+Inspect how an Entra app role is mapped to a server-side authorization policy.
+
+**Acceptance criteria**
+
+- [ ] Verify that an authenticated `Catalog.Editor` passes the server policy and that an anonymous user and signed-in viewer fail it.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-07 Protect movie API writes with bearer tokens
+
+**Prerequisites** BLAZOR-06
+
+**Tutorial** Security guides
+
+Compare a browser session cookie with an API bearer access token.
+
+**Acceptance criteria**
+
+- [ ] Verify movie POST, PUT, and DELETE require both delegated `Catalog.Write` and `Catalog.Editor`. Missing or invalid tokens receive 401, insufficient permissions receive 403, and authorized editor requests succeed.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-08 Protect actor and cast API writes
+
+**Prerequisites** BLAZOR-07
+
+**Tutorial** Security guides
+
+Trace how the same policy protects additional controller actions.
+
+**Acceptance criteria**
+
+- [ ] Verify actor create and update and cast assignment apply the bearer policy. Confirm public reads still work.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-09 Protect review API writes
+
+**Prerequisites** BLAZOR-07
+
+**Tutorial** Security guides
+
+Inspect where authorization runs relative to controller logic.
+
+**Acceptance criteria**
+
+- [ ] Verify review create and delete apply the bearer policy and review reads remain public. Check that the tests cover every existing catalog mutation.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-10 Create a movie with a static form
+
+**Prerequisites** BLAZOR-03, BLAZOR-05, BLAZOR-06, BLAZOR-08, BLAZOR-09
+
+**Tutorial** part 2, part 4, part 5
+
+Trace form mapping, server validation, and navigation after a successful POST.
+
+**Acceptance criteria**
+
+- [ ] Verify an editor creates a movie through a named `EditForm` using shared API creation logic. Invalid input and invalid or missing antiforgery tokens cannot persist a movie.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-11 Edit an existing movie
+
+**Prerequisites** BLAZOR-10
+
+**Tutorial** part 2, part 4
+
+Compare initial database values with the values posted by the form.
+
+**Acceptance criteria**
+
+- [ ] Verify the static edit form is prefilled and changes persist via shared update logic. A movie deleted before submission yields a missing-record response.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-12 Confirm and delete a movie
+
+**Prerequisites** BLAZOR-11
+
+**Tutorial** part 2, part 4
+
+Compare the safe confirmation request and the state-changing form post.
+
+**Acceptance criteria**
+
+- [ ] Verify GET shows confirmation, Cancel returns to the catalog, and an authorized antiforgery-protected POST deletes the movie via shared delete logic.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-13 Show field-level validation feedback
+
+**Prerequisites** BLAZOR-11
+
+**Tutorial** part 5
+
+Trace a data annotation to the error shown beside its input.
+
+**Acceptance criteria**
+
+- [ ] Verify create and edit retain submitted values and show inline errors under the existing title, genre, year, and runtime rules.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-14 Search by title
+
+**Prerequisites** BLAZOR-02
+
+**Tutorial** part 6
+
+Follow a GET form value from the URL to a database predicate.
+
+**Acceptance criteria**
+
+- [ ] Verify `/movies?q=...` is bookmarkable and filters in SQL Server. Cover partial matches, whitespace-only input, and zero results.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-15 Add the content-rating column
+
+**Prerequisites** BLAZOR-12
+
+**Tutorial** part 7
+
+Compare the EF model, generated migration, snapshot, and SQL.
+
+**Acceptance criteria**
+
+- [ ] Apply the nullable `ContentRating` migration to a populated local test database and verify the rows are preserved and start unrated. Regenerate the tracked idempotent SQL script.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-16 Expose content rating in the API
+
+**Prerequisites** BLAZOR-15
+
+**Tutorial** part 7
+
+Inspect how a JSON contract represents the difference between omission and null.
+
+**Acceptance criteria**
+
+- [ ] Verify reads expose the optional rating and writes accept G, PG, PG-13, R, NC-17, or null. Omitting the field on update preserves it. Explicit null clears it.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-17 Display content rating in the UI
+
+**Prerequisites** BLAZOR-16
+
+**Tutorial** part 7
+
+Compare formatting the same data in a list and on a detail page.
+
+**Acceptance criteria**
+
+- [ ] Verify the list and details show the stored rating or “Unrated”.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-18 Set content rating on create
+
+**Prerequisites** BLAZOR-13, BLAZOR-17
+
+**Tutorial** part 7
+
+Trace the select input to its form model and movie creation.
+
+**Acceptance criteria**
+
+- [ ] Verify the editor can select an allowed rating or leave a movie unrated. The persisted rating appears on its detail page.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-19 Change or clear content rating on edit
+
+**Prerequisites** BLAZOR-18
+
+**Tutorial** part 7
+
+Compare an initial selection, a changed value, and an explicitly cleared value.
+
+**Acceptance criteria**
+
+- [ ] Verify edit preselects the current rating and persists either a replacement or a cleared rating.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-20 Sort the catalog interactively
+
+**Prerequisites** BLAZOR-14, BLAZOR-17
+
+**Tutorial** part 8
+
+Compare the static page and the server-side interactive component and its event handling.
+
+**Acceptance criteria**
+
+- [ ] Verify an Interactive Server QuickGrid sorts without a full reload, respects the current title search, and creates a short-lived EF Core context per query.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-21 Page through interactive results
+
+**Prerequisites** BLAZOR-20
+
+**Tutorial** part 8
+
+Inspect the relationship between the grid, its pagination state, and the query.
+
+**Acceptance criteria**
+
+- [ ] Verify QuickGrid pages through filtered, sorted results across multiple pages and that a new search starts on the first page.
+
+**Completion**
+
+Pending.
+
+### BLAZOR-22 Walk through and verify the completed app
+
+**Prerequisites** BLAZOR-19, BLAZOR-21
+
+**Tutorial** part 1, part 8, security guides
+
+Follow a full request from `Program.cs` through routing, rendering, form submission, and authorization.
+
+**Acceptance criteria**
+
+- [ ] Publish the contributor walkthrough in the DocFX guide navigation. Run the full solution suite and verify browser sign-in, sign-out, editor access, bearer API writes, and interactive search, sort, and paging. Record evidence or identify pending external checks.
+
+**Completion**
+
+Pending.
