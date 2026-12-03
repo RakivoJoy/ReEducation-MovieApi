@@ -4,7 +4,7 @@
 classDiagram
     MoviesController ..> MovieQueries
     MoviesController ..> MovieCatalog
-    MoviesController ..> CastAssignmentService
+    MoviesController ..> CastAssignmentRepository
     MoviesController ..> MovieActorCreateDto
     MoviesController ..> MovieDto
     MoviesController ..> MovieDetailDto
@@ -12,7 +12,7 @@ classDiagram
     ActorsController ..> ActorDto
     ReviewsController ..> MovieDbContext
     ReviewsController ..> ReviewDto
-    CastAssignmentService ..> MovieDbContext
+    CastAssignmentRepository ..> MovieDbContext
     MovieQueries ..> MovieDbContext
     MovieCatalog ..> MovieDbContext
     MovieDetailDto --> MovieDetailsDto

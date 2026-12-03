@@ -3,26 +3,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Data;
+using MovieApi.Repositories;
 using MovieApi.Models;
 
-namespace MovieApi.Services;
-
-/// <summary>Describes the outcome of assigning a role to a movie cast member.</summary>
-public enum CastAssignmentResult
-{
-    /// <summary>A new movie-actor link was created with the requested role.</summary>
-    Created,
-    /// <summary>The role was set on an existing link whose role was null.</summary>
-    Updated,
-    /// <summary>The movie, actor, or previously observed link no longer exists.</summary>
-    ResourceMissing,
-    /// <summary>The link already has a role, including when another request assigns it first.</summary>
-    RoleAlreadyAssigned
-}
+namespace MovieApi.Data;
 
 /// <summary>Assigns roles to movie cast members while preserving roles already assigned.</summary>
-public sealed class CastAssignmentService(MovieDbContext context)
+public sealed class CastAssignmentRepository(MovieDbContext context) : ICastAssignmentRepository
 {
     private const int SqlServerConstraintViolation = 547;
     private const int SqlServerPrimaryKeyViolation = 2627;

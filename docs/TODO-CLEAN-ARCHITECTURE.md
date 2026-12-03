@@ -44,14 +44,14 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-05 | 1 | 1 | Relocate SQL Server migrations and design-time commands | 10 | 9 | 6 | 540 | Done |
 | CA-06 | 1 | 1 | Move database seeding into Data | 8 | 9 | 7 | 504 | Done |
 | CA-07 | 1 | 1 | Update tooling for the new assembly locations | 7 | 8 | 7 | 392 | Done |
-| CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Later |
-| CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Later |
-| CA-10 | 2 | 2 | Define and implement the review repository | 8 | 9 | 7 | 504 | Later |
-| CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Later |
-| CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Later |
-| CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Later |
-| CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Later |
-| CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Later |
+| CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Done |
+| CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Done |
+| CA-10 | 2 | 2 | Define and implement the review repository | 8 | 9 | 7 | 504 | Done |
+| CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Done |
+| CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Done |
+| CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Done |
+| CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Done |
+| CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Done |
 | CA-16 | 2 | 4 services, 8 | Create service contracts and ServiceManager | 10 | 9 | 7 | 630 | Later |
 | CA-17 | 2 | 4 services, 8 | Route movie and cast actions through services | 10 | 9 | 6 | 540 | Later |
 | CA-18 | 2 | 4 services, 8 | Route actor actions through services | 8 | 9 | 8 | 576 | Later |
@@ -146,51 +146,51 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-08 Define and implement the movie repository
 
-- [ ] Core owns IMovieRepository. The Data implementation supports get, list, existence, add, update and remove through an injected scoped context. SQL filtering and detail projections are preserved.
+- [x] Core owns IMovieRepository. The Data implementation supports get, list, existence, add, update and remove through an injected scoped context. SQL filtering and detail projections are preserved.
 
-**Completion** Pending.
+**Completion** The scoped Data repository owns the SQL queries and tracked movie operations. All 107 Release tests passed.
 
 ### CA-09 Define and implement the actor repository
 
-- [ ] Core owns IActorRepository and SQL Server tests confirm the existing actor list, lookup, create and update behavior.
+- [x] Core owns IActorRepository and SQL Server tests confirm the existing actor list, lookup, create and update behavior.
 
-**Completion** Pending.
+**Completion** The actor API exercises the scoped repository in SQL Server. All 107 Release tests passed.
 
 ### CA-10 Define and implement the review repository
 
-- [ ] Core owns IReviewRepository. Data preserves review listing, creation, deletion, and database constraint handling.
+- [x] Core owns IReviewRepository. Data preserves review listing, creation, deletion, and database constraint handling.
 
-**Completion** Pending.
+**Completion** The review API uses the scoped Data repository, and SQL constraint and concurrent-write tests passed with all 107 Release tests.
 
 ### CA-11 Encapsulate cast assignment persistence
 
-- [ ] Move join-row access behind a focused contract. Existing tests prove an empty role can be filled and competing assignments cannot overwrite it.
+- [x] Move join-row access behind a focused contract. Existing tests prove an empty role can be filled and competing assignments cannot overwrite it.
 
-**Completion** Pending.
+**Completion** The Core contract and scoped Data repository retain the conditional role update and SQL Server race handling. All 107 Release tests passed.
 
 ### CA-12 Add the scoped Unit of Work
 
-- [ ] Define IUnitOfWork in Core, implement it in Data and register it with AddScoped. Repositories share the same MovieDbContext per scope. CompleteAsync saves changes and a test demonstrates the scope boundary.
+- [x] Define IUnitOfWork in Core, implement it in Data and register it with AddScoped. Repositories share the same MovieDbContext per scope. CompleteAsync saves changes and a test demonstrates the scope boundary.
 
-**Completion** Pending.
+**Completion** A SQL Server test verified that CompleteAsync saves changes staged through two repositories in the same scope and that other scopes only read the committed changes. All 108 Release tests passed.
 
 ### CA-13 Integrate Unit of Work through the movie controller
 
-- [ ] Verify movie reads and writes through the temporary Del 3 wiring, including 201 Location, 404, and concurrent-delete behavior.
+- [x] Verify movie reads and writes through the temporary Del 3 wiring, including 201 Location, 404, and concurrent-delete behavior.
 
-**Completion** Pending.
+**Completion** Movie and cast reads and writes go through the scoped Unit of Work. The existing HTTP tests verified 201 Location, missing resources and concurrent deletes. All 108 Release tests passed.
 
 ### CA-14 Integrate Unit of Work through the actor controller
 
-- [ ] The actor HTTP scenarios keep their current statuses and payloads while using IUnitOfWork.
+- [x] The actor HTTP scenarios keep their current statuses and payloads while using IUnitOfWork.
 
-**Completion** Pending.
+**Completion** The actor controller accesses its repository through IUnitOfWork and saves new actors through CompleteAsync. Existing actor status and payload tests passed with all 108 Release tests.
 
 ### CA-15 Integrate Unit of Work through the review controller
 
-- [ ] The review HTTP scenarios keep their current statuses and payloads while using IUnitOfWork.
+- [x] The review HTTP scenarios keep their current statuses and payloads while using IUnitOfWork.
 
-**Completion** Pending.
+**Completion** The review controller accesses its repository through IUnitOfWork. Existing HTTP status and payload tests and SQL constraint tests passed with all 108 Release tests.
 
 ### CA-16 Create service contracts and ServiceManager
 

@@ -1,9 +1,10 @@
 @page "/movies/{Id:int}/delete"
 @attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
 @using MovieApi.DTOs
+@using MovieApi.Repositories
 @using MovieApi.Services
 @inject MovieCatalog Catalog
-@inject MovieQueries Queries
+@inject IMovieRepository Queries
 @inject NavigationManager Navigation
 
 <PageTitle>Delete movie</PageTitle>

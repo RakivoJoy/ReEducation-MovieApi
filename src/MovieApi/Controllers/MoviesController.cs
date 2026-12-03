@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
+using MovieApi.Repositories;
 using MovieApi.Security;
 using MovieApi.Services;
 
@@ -13,11 +14,11 @@ namespace MovieApi.Controllers;
 
 // ASP.NET Core replaces [controller] with the class name minus the Controller suffix.
 // ApiController enables automatic request binding and returns HTTP 400 for invalid model state.
-// Dependency injection supplies the scoped catalog and cast services through the primary constructor.
+// Dependency injection supplies the scoped unit of work and movie catalog through the primary constructor.
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
-public class MoviesController(CastAssignmentService castAssignment, MovieCatalog catalog, MovieQueries queries) : ControllerBase
+public class MoviesController(IUnitOfWork work, MovieCatalog catalog) : ControllerBase
 {
     /// <summary>Lists movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
@@ -29,7 +30,7 @@ public class MoviesController(CastAssignmentService castAssignment, MovieCatalog
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
         CancellationToken cancellationToken) =>
-        Ok(await queries.ListAsync(genre, year, actor, cancellationToken));
+        Ok(await work.Movies.ListAsync(genre, year, actor, cancellationToken));
 
     /// <summary>Reads a movie's detailed representation through the details route.</summary>
     /// <param name="id">The movie identifier.</param>
@@ -49,7 +50,7 @@ public class MoviesController(CastAssignmentService castAssignment, MovieCatalog
 
     private async Task<ActionResult<MovieDetailDto>> FindMovieDetailAsync(int id, CancellationToken cancellationToken)
     {
-        var movieDetail = await queries.FindDetailAsync(id, cancellationToken);
+        var movieDetail = await work.Movies.FindDetailAsync(id, cancellationToken);
         return movieDetail is null ? NotFound() : movieDetail;
     }
 
@@ -64,7 +65,7 @@ public class MoviesController(CastAssignmentService castAssignment, MovieCatalog
     public async Task<IActionResult> PostMovieActor(
         int movieId, int actorId, MovieActorCreateDto request, CancellationToken cancellationToken)
     {
-        var result = await castAssignment.AssignRoleAsync(movieId, actorId, request.Role, cancellationToken);
+        var result = await work.CastAssignments.AssignRoleAsync(movieId, actorId, request.Role, cancellationToken);
         return result switch
         {
             CastAssignmentResult.Created => StatusCode(StatusCodes.Status201Created),

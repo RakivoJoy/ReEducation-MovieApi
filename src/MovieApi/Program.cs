@@ -16,6 +16,7 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using MovieApi.Components;
 using MovieApi.Data;
 using MovieApi.Extensions;
+using MovieApi.Repositories;
 using MovieApi.Security;
 using MovieApi.Services;
 
@@ -101,9 +102,12 @@ builder.Services.AddAuthorizationBuilder()
             .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
 
 builder.Services.AddControllers();
-builder.Services.AddScoped<CastAssignmentService>();
+builder.Services.AddScoped<ICastAssignmentRepository, CastAssignmentRepository>();
 builder.Services.AddScoped<MovieCatalog>();
-builder.Services.AddScoped<MovieQueries>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IActorRepository, ActorRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 // Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
 {
