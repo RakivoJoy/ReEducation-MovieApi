@@ -152,7 +152,7 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-09 Define and implement the actor repository
 
-- [ ] Core owns IActorRepository and SQL Server tests confirm the existing actor list, lookup, create and update behavior.
+- [x] Core owns IActorRepository and SQL Server tests confirm the existing actor list, lookup, create and update behavior.
 
 **Completion** The actor API exercises the scoped repository in SQL Server. All 107 Release tests passed.
 
