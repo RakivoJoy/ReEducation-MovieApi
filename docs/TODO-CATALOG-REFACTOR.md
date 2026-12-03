@@ -9,7 +9,7 @@ Use the [ICE backlog template](templates/ICE-BACKLOG.md). Score impact, confiden
 | ID | Backlog item | Principle | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | REF-01 | Verify that viewers cannot submit movie edits | Behavior-based testing | 9 | 9 | 8 | 648 | Done |
-| REF-02 | Verify grid ordering when movies share a title | Behavior-based testing | 8 | 9 | 8 | 576 | Ready |
+| REF-02 | Verify grid ordering when movies share a title | Behavior-based testing | 8 | 9 | 8 | 576 | Done |
 | REF-03 | Separate movie reads from writes | Single Responsibility | 9 | 9 | 7 | 567 | Ready |
 | REF-04 | Move grid data loading out of Razor markup | Single Responsibility | 8 | 8 | 6 | 384 | Later |
 | REF-05 | Share movie validation limits | DRY | 6 | 9 | 8 | 432 | Ready |
@@ -35,12 +35,12 @@ Pin the grid’s existing order with duplicate titles near a page boundary. A *t
 
 **Acceptance criteria**
 
-- [ ] With an active title search and more than ten matching movies, the initial page contains the expected movie IDs in title-then-ID order.
-- [ ] A matching movie beyond the first page and a movie outside the search are both absent from the initial results.
+- [x] With an active title search and more than ten matching movies, the initial page contains the expected movie IDs in title-then-ID order.
+- [x] A matching movie beyond the first page and a movie outside the search are both absent from the initial results.
 
 **Completion**
 
-Pending.
+The catalog tests passed. Duplicate titles were ordered by movie ID with search active, and out-of-page and unmatched rows were absent.
 
 ### REF-03 Separate movie reads from writes
 

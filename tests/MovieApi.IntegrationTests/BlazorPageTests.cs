@@ -132,6 +132,39 @@ public class BlazorPageTests(WebApplicationFactory<WeatherForecastController> fa
         Assert.DoesNotContain(">Arrival</a>", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task CatalogOrdersDuplicateTitlesByIdAtThePageBoundary()
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        await using var database = testDatabase.CreateContext();
+        var movies = Enumerable.Range(1, 12).Select(index => new Models.Movie
+        {
+            Title = index == 1 ? "Practice A" : "Practice Z",
+            Genre = "Drama", Year = 2024, Duration = 100
+        }).ToArray();
+        var excluded = new Models.Movie { Title = "Other film", Genre = "Drama", Year = 2024, Duration = 100 };
+        database.Movies.AddRange(movies);
+        database.Movies.Add(excluded);
+        await database.SaveChangesAsync();
+
+        var html = await client.GetStringAsync("/movies?q=Practice");
+
+        var previousIndex = -1;
+        foreach (var movie in movies.OrderBy(movie => movie.Title, StringComparer.Ordinal).ThenBy(movie => movie.Id).Take(10))
+        {
+            var index = html.IndexOf($"href=\"/movies/{movie.Id}\"", StringComparison.Ordinal);
+            Assert.True(index > previousIndex, $"Movie {movie.Id} should appear in title then ID order.");
+            previousIndex = index;
+        }
+
+        foreach (var movie in movies.OrderBy(movie => movie.Id).Skip(10).Append(excluded))
+        {
+            Assert.DoesNotContain($"href=\"/movies/{movie.Id}\"", html, StringComparison.Ordinal);
+        }
+    }
+
     [Theory]
     [InlineData("riva", true, false)]
     [InlineData("  ", true, true)]
