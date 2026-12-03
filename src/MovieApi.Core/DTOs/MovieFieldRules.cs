@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace MovieApi.DTOs;
 
 /// <summary>Defines shared movie field validation and display choices.</summary>

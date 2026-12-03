@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MovieApi.Models;
 
 /// <summary>An actor profile that can appear in multiple movies.</summary>

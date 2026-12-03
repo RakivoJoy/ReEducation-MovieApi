@@ -54,6 +54,7 @@ Do not introduce additional frameworks, libraries or dependencies unless they pr
 Follow modern C# and .NET conventions.
 
 ### C#
+- Keep implicit usings disabled. Inherit the setting from Directory.Build.props and declare the imports each file needs.
 - Use meaningful, descriptive names.
 - Follow standard .NET naming conventions.
 - Prefer explicit and readable code over clever shortcuts.

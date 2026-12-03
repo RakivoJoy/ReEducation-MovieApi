@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MovieApi.DTOs;
 
 /// <summary>A movie with its optional details, reviews, and cast.</summary>
