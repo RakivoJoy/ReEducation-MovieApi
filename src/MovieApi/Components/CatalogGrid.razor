@@ -1,6 +1,4 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
-@using Microsoft.EntityFrameworkCore
-@using MovieApi.Data
 @using MovieApi.Models
 @using MovieApi.Services
 @using static Microsoft.AspNetCore.Components.Web.RenderMode
@@ -41,20 +39,13 @@ else
     {
         // Each grid request owns a fresh context. A Blazor circuit can outlive many database operations.
         await using var scope = ScopeFactory.CreateAsyncScope();
-        var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();
-        var query = MovieCatalog.FilterByTitle(database.Movies.AsNoTracking(), Search);
-        var ordered = request.SortByColumn is null
-            ? query.OrderBy(movie => movie.Title)
-            : (IOrderedQueryable<Movie>)request.ApplySorting(query);
-        var total = await query.CountAsync(request.CancellationToken);
-        // The ID breaks ties so equally sorted movies have a stable order across pages.
-        var page = ordered.ThenBy(movie => movie.Id).Skip(request.StartIndex);
-        if (request.Count is int count)
-        {
-            page = page.Take(count);
-        }
-
-        var items = await page.ToListAsync(request.CancellationToken);
+        var queries = scope.ServiceProvider.GetRequiredService<MovieQueries>();
+        // QuickGrid defines the sort. MovieQueries applies it in SQL Server.
+        var (items, total) = await queries.ReadPageAsync(Search, request.StartIndex, request.Count,
+            query => request.SortByColumn is null
+                ? query.OrderBy(movie => movie.Title)
+                : (IOrderedQueryable<Movie>)request.ApplySorting(query),
+            request.CancellationToken);
 
         if (isEmpty != (total == 0))
         {

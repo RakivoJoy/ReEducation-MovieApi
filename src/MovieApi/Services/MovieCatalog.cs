@@ -26,13 +26,6 @@ public sealed class MovieCatalog(MovieDbContext context)
         };
     }
 
-    internal static IQueryable<Movie> FilterByTitle(IQueryable<Movie> movies, string? title)
-    {
-        var term = title?.Trim();
-        // Keep the predicate in the query so SQL Server applies it before returning rows.
-        return string.IsNullOrEmpty(term) ? movies : movies.Where(movie => movie.Title.Contains(term));
-    }
-
     internal async Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken)
     {
         var movie = await context.Movies.FindAsync([id], cancellationToken);

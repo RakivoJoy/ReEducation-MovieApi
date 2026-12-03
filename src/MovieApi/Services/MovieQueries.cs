@@ -80,4 +80,27 @@ public sealed class MovieQueries(MovieDbContext context)
             .SingleOrDefaultAsync(cancellationToken);
         return movieDetail;
     }
+
+    internal async Task<(List<Movie> Items, int Total)> ReadPageAsync(
+        string? title, int startIndex, int? count,
+        Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken)
+    {
+        var query = FilterByTitle(context.Movies.AsNoTracking(), title);
+        var total = await query.CountAsync(cancellationToken);
+        // Keep movies with equal sort values in a stable order across pages.
+        var page = sort(query).ThenBy(movie => movie.Id).Skip(startIndex);
+        if (count.HasValue)
+        {
+            page = page.Take(count.Value);
+        }
+
+        return (await page.ToListAsync(cancellationToken), total);
+    }
+
+    private static IQueryable<Movie> FilterByTitle(IQueryable<Movie> movies, string? title)
+    {
+        var term = title?.Trim();
+        // Keep the predicate in the query so SQL Server applies it before returning rows.
+        return string.IsNullOrEmpty(term) ? movies : movies.Where(movie => movie.Title.Contains(term));
+    }
 }

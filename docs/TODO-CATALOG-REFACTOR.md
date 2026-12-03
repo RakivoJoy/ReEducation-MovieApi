@@ -11,7 +11,7 @@ Use the [ICE backlog template](templates/ICE-BACKLOG.md). Score impact, confiden
 | REF-01 | Verify that viewers cannot submit movie edits | Behavior-based testing | 9 | 9 | 8 | 648 | Done |
 | REF-02 | Verify grid ordering when movies share a title | Behavior-based testing | 8 | 9 | 8 | 576 | Done |
 | REF-03 | Separate movie reads from writes | Single Responsibility | 9 | 9 | 7 | 567 | Done |
-| REF-04 | Move grid data loading out of Razor markup | Single Responsibility | 8 | 8 | 6 | 384 | Later |
+| REF-04 | Move grid data loading out of Razor markup | Single Responsibility | 8 | 8 | 6 | 384 | Done |
 | REF-05 | Share movie validation limits | DRY | 6 | 9 | 8 | 432 | Ready |
 
 ## Backlog items
@@ -63,12 +63,12 @@ After REF-02 and REF-03, move the EF Core filter, count, sort, and page query in
 
 **Acceptance criteria**
 
-- [ ] The catalog still shows the same filtered first page, stable order for duplicate titles, and empty-state messages.
-- [ ] In a browser, sorting and paging still work with a search active, and a new search starts on page one.
+- [x] The catalog still shows the same filtered first page, stable order for duplicate titles, and empty-state messages.
+- [x] In a browser, sorting and paging still work with a search active, and a new search starts on page one.
 
 **Completion**
 
-Pending.
+Catalog page tests passed. Headless Chrome verified ascending and descending year sorting, paging with the filter active, and search resetting the page.
 
 ### REF-05 Share movie validation limits
 
