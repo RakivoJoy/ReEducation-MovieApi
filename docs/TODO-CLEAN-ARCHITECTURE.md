@@ -38,7 +38,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | ID | Phase | Del | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | CA-01 | 1 | 1 | Record the pre-refactor baseline | 9 | 10 | 9 | 810 | Done |
-| CA-02 | 1 | 1 | Move entities into Core | 9 | 9 | 8 | 648 | Later |
+| CA-02 | 1 | 1 | Move entities into Core | 9 | 9 | 8 | 648 | Done |
 | CA-03 | 1 | 1 | Move request and response DTOs into Core | 8 | 9 | 8 | 576 | Later |
 | CA-04 | 1 | 1 | Move EF Core context and mappings into Data | 10 | 9 | 7 | 630 | Later |
 | CA-05 | 1 | 1 | Relocate SQL Server migrations and design-time commands | 10 | 9 | 6 | 540 | Later |
@@ -96,9 +96,11 @@ On bf84277, the Release build passed with zero warnings and all 102 tests passed
 
 ### CA-02 Move entities into Core
 
-- [ ] Build with all five entities in MovieApi.Core and no EF Core or ASP.NET Core project dependency from Core. Preserve existing entity names and relationship behavior.
+- [x] Build with all five entities in MovieApi.Core and no EF Core or ASP.NET Core project dependency from Core. Preserve existing entity names and relationship behavior.
 
-**Completion** Pending.
+**Completion**
+
+The architecture test verified all five entities now live in Core without ASP.NET Core or EF Core references. The SQL Server relationship and migration tests passed.
 
 ### CA-03 Move request and response DTOs into Core
 
