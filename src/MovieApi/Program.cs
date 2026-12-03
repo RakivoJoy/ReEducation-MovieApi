@@ -106,6 +106,7 @@ builder.Services.AddScoped<CastAssignmentService>();
 builder.Services.AddScoped<MovieCatalog>();
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IActorRepository, ActorRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 // Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
 {

@@ -1,24 +1,18 @@
-using System.Linq;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
-using MovieApi.Data;
 using MovieApi.DTOs;
-using MovieApi.Models;
+using MovieApi.Repositories;
 using MovieApi.Security;
 
 namespace MovieApi.Controllers;
 
 /// <summary>Exposes movie-scoped review collections and individual review resources.</summary>
 [ApiController]
-public class ReviewsController(MovieDbContext context) : ControllerBase
+public class ReviewsController(IReviewRepository repository) : ControllerBase
 {
-    private const int SqlServerConstraintViolation = 547;
-
     /// <summary>Lists reviews for a movie ordered by review identifier.</summary>
     /// <param name="movieId">The parent movie identifier.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
@@ -26,14 +20,7 @@ public class ReviewsController(MovieDbContext context) : ControllerBase
     [HttpGet("api/movies/{movieId:int}/reviews")]
     public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews(int movieId, CancellationToken cancellationToken)
     {
-        // Starting from the movie gives null for a missing movie and an empty list for a movie with no reviews.
-        var reviews = await context.Movies
-            .Where(movie => movie.Id == movieId)
-            .Select(movie => movie.Reviews
-                .OrderBy(review => review.Id)
-                .Select(review => new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating))
-                .ToList())
-            .SingleOrDefaultAsync(cancellationToken);
+        var reviews = await repository.ListAsync(movieId, cancellationToken);
 
         return reviews is null ? NotFound() : reviews;
     }
@@ -48,38 +35,10 @@ public class ReviewsController(MovieDbContext context) : ControllerBase
     public async Task<ActionResult<ReviewDto>> PostReview(
         int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
     {
-        if (!await MovieExistsAsync(movieId, cancellationToken))
-        {
-            return NotFound();
-        }
-
-        var review = new Review
-        {
-            MovieId = movieId,
-            ReviewerName = request.ReviewerName,
-            Comment = request.Comment,
-            Rating = request.Rating
-        };
-        context.Reviews.Add(review);
-
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException exception) when (
-            exception.InnerException is SqlException { Number: SqlServerConstraintViolation })
-        {
-            // SQL Server uses error 547 for both the movie foreign key and constraints such as the rating check.
-            if (await MovieExistsAsync(movieId, cancellationToken))
-            {
-                throw;
-            }
-
-            return NotFound();
-        }
-
-        return CreatedAtAction(nameof(GetReview), new { id = review.Id },
-            new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating));
+        var review = await repository.CreateAsync(movieId, request, cancellationToken);
+        return review is null
+            ? NotFound()
+            : CreatedAtAction(nameof(GetReview), new { id = review.Id }, review);
     }
 
     /// <summary>Reads an individual review by its own identifier.</summary>
@@ -89,9 +48,7 @@ public class ReviewsController(MovieDbContext context) : ControllerBase
     [HttpGet("api/reviews/{id:int}")]
     public async Task<ActionResult<ReviewDto>> GetReview(int id, CancellationToken cancellationToken)
     {
-        var review = await context.Reviews.Where(review => review.Id == id)
-            .Select(review => new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating))
-            .SingleOrDefaultAsync(cancellationToken);
+        var review = await repository.FindAsync(id, cancellationToken);
 
         return review is null ? NotFound() : review;
     }
@@ -104,10 +61,6 @@ public class ReviewsController(MovieDbContext context) : ControllerBase
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> DeleteReview(int id, CancellationToken cancellationToken)
     {
-        var deleted = await context.Reviews.Where(review => review.Id == id).ExecuteDeleteAsync(cancellationToken);
-        return deleted == 0 ? NotFound() : NoContent();
+        return await repository.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
     }
-
-    private Task<bool> MovieExistsAsync(int movieId, CancellationToken cancellationToken) =>
-        context.Movies.AnyAsync(movie => movie.Id == movieId, cancellationToken);
 }

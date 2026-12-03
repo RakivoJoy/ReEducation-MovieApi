@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Controllers;
+using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using Xunit;
@@ -68,7 +69,7 @@ public class ReviewsApiTests(WebApplicationFactory<WeatherForecastController> fa
     }
 
     [Fact]
-    public async Task PostReviewPropagatesRatingConstraintFailureWhenMovieExists()
+    public async Task CreateReviewPropagatesRatingConstraintFailureWhenMovieExists()
     {
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
@@ -77,12 +78,12 @@ public class ReviewsApiTests(WebApplicationFactory<WeatherForecastController> fa
         var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
         database.Movies.Add(movie);
         await database.SaveChangesAsync();
-        var controller = new ReviewsController(database);
+        var repository = new ReviewRepository(database);
         var review = new ReviewCreateDto { ReviewerName = "Alex", Comment = "Invalid rating", Rating = 0 };
 
-        // Act and assert. Calling the action directly bypasses HTTP validation to exercise the SQL constraint.
+        // Act and assert. Calling the repository directly exercises the SQL constraint.
         await Assert.ThrowsAsync<DbUpdateException>(() =>
-            controller.PostReview(movie.Id, review, CancellationToken.None));
+            repository.CreateAsync(movie.Id, review, CancellationToken.None));
         Assert.Empty(await database.Reviews.ToListAsync());
     }
 }
