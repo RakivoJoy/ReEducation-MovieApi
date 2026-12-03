@@ -5,17 +5,18 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug MovieApi (HTTP)",
+            "name": "Debug MovieApi (HTTPS)",
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "Build MovieApi",
             "program": "${workspaceFolder}/src/MovieApi/bin/Debug/net10.0/MovieApi.dll",
             "cwd": "${workspaceFolder}/src/MovieApi",
-            "launchSettingsProfile": "http",
+            "launchSettingsProfile": "https",
             "console": "internalConsole",
             "serverReadyAction": {
                 "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+                "pattern": "\\bNow listening on:\\s+(https://\\S+)",
+                // Change the path after %s to select a different start page.
                 "uriFormat": "%s/movies"
             }
         }
