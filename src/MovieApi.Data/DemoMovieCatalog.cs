@@ -45,6 +45,46 @@ internal static class DemoMovieCatalog
             Actors = { amyAdams, new Actor { Name = "Patrick Dempsey", BirthYear = 1966 } }
         };
 
-        return [arrival, enchanted];
+        return
+        [
+            arrival,
+            enchanted,
+            new Movie
+            {
+                Title = "Songs of the Salt Marsh", Year = 2023, Genre = "Documentary", Duration = 82,
+                ContentRating = "G",
+                Details = new MovieDetails
+                {
+                    Synopsis = "A field recording team follows migrating birds along the coast.",
+                    Language = "English", Budget = 320_000m
+                },
+                Actors = { new Actor { Name = "Lea Voss", BirthYear = 1985 } },
+                Reviews = { new Review { ReviewerName = "Alex Morgan", Comment = "The field recordings stood out.", Rating = 4 } }
+            },
+            new Movie
+            {
+                Title = "The Night Tram", Year = 1999, Genre = "Mystery", Duration = 103,
+                ContentRating = "PG-13",
+                Details = new MovieDetails
+                {
+                    Synopsis = "A conductor finds a notebook on the last tram of the night.",
+                    Language = "Swedish", Budget = 1_800_000m
+                },
+                Actors = { new Actor { Name = "Mika Sund", BirthYear = 1972 } },
+                Reviews = { new Review { ReviewerName = "Sam Rivera", Comment = "A careful build to the last stop.", Rating = 5 } }
+            },
+            new Movie
+            {
+                Title = "A Seat at the Table", Year = 2018, Genre = "Drama", Duration = 96,
+                ContentRating = "PG",
+                Details = new MovieDetails
+                {
+                    Synopsis = "Two siblings try to keep their neighborhood café open.",
+                    Language = "English", Budget = 750_000m
+                },
+                Actors = { new Actor { Name = "Noor Lind", BirthYear = 1990 } },
+                Reviews = { new Review { ReviewerName = "Jordan Lee", Comment = "The family scenes felt honest.", Rating = 4 } }
+            }
+        ];
     }
 }
