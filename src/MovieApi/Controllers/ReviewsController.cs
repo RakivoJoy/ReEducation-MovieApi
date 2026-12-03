@@ -11,7 +11,7 @@ namespace MovieApi.Controllers;
 
 /// <summary>Exposes movie-scoped review collections and individual review resources.</summary>
 [ApiController]
-public class ReviewsController(IReviewRepository repository) : ControllerBase
+public class ReviewsController(IUnitOfWork work) : ControllerBase
 {
     /// <summary>Lists reviews for a movie ordered by review identifier.</summary>
     /// <param name="movieId">The parent movie identifier.</param>
@@ -20,7 +20,7 @@ public class ReviewsController(IReviewRepository repository) : ControllerBase
     [HttpGet("api/movies/{movieId:int}/reviews")]
     public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews(int movieId, CancellationToken cancellationToken)
     {
-        var reviews = await repository.ListAsync(movieId, cancellationToken);
+        var reviews = await work.Reviews.ListAsync(movieId, cancellationToken);
 
         return reviews is null ? NotFound() : reviews;
     }
@@ -35,7 +35,7 @@ public class ReviewsController(IReviewRepository repository) : ControllerBase
     public async Task<ActionResult<ReviewDto>> PostReview(
         int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
     {
-        var review = await repository.CreateAsync(movieId, request, cancellationToken);
+        var review = await work.Reviews.CreateAsync(movieId, request, cancellationToken);
         return review is null
             ? NotFound()
             : CreatedAtAction(nameof(GetReview), new { id = review.Id }, review);
@@ -48,7 +48,7 @@ public class ReviewsController(IReviewRepository repository) : ControllerBase
     [HttpGet("api/reviews/{id:int}")]
     public async Task<ActionResult<ReviewDto>> GetReview(int id, CancellationToken cancellationToken)
     {
-        var review = await repository.FindAsync(id, cancellationToken);
+        var review = await work.Reviews.FindAsync(id, cancellationToken);
 
         return review is null ? NotFound() : review;
     }
@@ -61,6 +61,6 @@ public class ReviewsController(IReviewRepository repository) : ControllerBase
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> DeleteReview(int id, CancellationToken cancellationToken)
     {
-        return await repository.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
+        return await work.Reviews.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
     }
 }
