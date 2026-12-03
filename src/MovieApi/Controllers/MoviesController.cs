@@ -12,7 +12,7 @@ namespace MovieApi.Controllers;
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
-public class MoviesController(CastAssignmentService castAssignment, MovieCatalog catalog) : ControllerBase
+public class MoviesController(CastAssignmentService castAssignment, MovieCatalog catalog, MovieQueries queries) : ControllerBase
 {
     /// <summary>Lists movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
@@ -24,7 +24,7 @@ public class MoviesController(CastAssignmentService castAssignment, MovieCatalog
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
         CancellationToken cancellationToken) =>
-        Ok(await catalog.ListAsync(genre, year, actor, cancellationToken));
+        Ok(await queries.ListAsync(genre, year, actor, cancellationToken));
 
     /// <summary>Reads a movie's detailed representation through the details route.</summary>
     /// <param name="id">The movie identifier.</param>
@@ -44,7 +44,7 @@ public class MoviesController(CastAssignmentService castAssignment, MovieCatalog
 
     private async Task<ActionResult<MovieDetailDto>> FindMovieDetailAsync(int id, CancellationToken cancellationToken)
     {
-        var movieDetail = await catalog.FindDetailAsync(id, cancellationToken);
+        var movieDetail = await queries.FindDetailAsync(id, cancellationToken);
         return movieDetail is null ? NotFound() : movieDetail;
     }
 

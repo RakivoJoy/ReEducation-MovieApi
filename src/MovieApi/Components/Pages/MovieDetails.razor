@@ -2,7 +2,7 @@
 @page "/movies/{Id:int}"
 @using MovieApi.DTOs
 @using MovieApi.Services
-@inject MovieCatalog Catalog
+@inject MovieQueries Queries
 @inject NavigationManager Navigation
 
 <PageTitle>@(movie?.Title ?? "Movie not found")</PageTitle>
@@ -77,7 +77,7 @@ else
     // Load after the route has assigned Id. NotFound sets the response status in static rendering.
     protected override async Task OnParametersSetAsync()
     {
-        movie = await Catalog.FindDetailAsync(Id, RequestContext.RequestAborted);
+        movie = await Queries.FindDetailAsync(Id, RequestContext.RequestAborted);
         if (movie is null)
         {
             Navigation.NotFound();
