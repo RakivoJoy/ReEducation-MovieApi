@@ -12,7 +12,7 @@ Use the [ICE backlog template](templates/ICE-BACKLOG.md). Score impact, confiden
 | REF-02 | Verify grid ordering when movies share a title | Behavior-based testing | 8 | 9 | 8 | 576 | Done |
 | REF-03 | Separate movie reads from writes | Single Responsibility | 9 | 9 | 7 | 567 | Done |
 | REF-04 | Move grid data loading out of Razor markup | Single Responsibility | 8 | 8 | 6 | 384 | Done |
-| REF-05 | Share movie validation limits | DRY | 6 | 9 | 8 | 432 | Ready |
+| REF-05 | Share movie validation limits | DRY | 6 | 9 | 8 | 432 | In progress |
 
 ## Backlog items
 
@@ -81,7 +81,7 @@ Apply **DRY**, or *Don’t Repeat Yourself*, to the validation values already re
 
 **Completion**
 
-Pending.
+The API and form tests passed with the shared title, genre, year, and runtime limits. Rating choices are pending.
 
 ## Commit and verification rules
 
