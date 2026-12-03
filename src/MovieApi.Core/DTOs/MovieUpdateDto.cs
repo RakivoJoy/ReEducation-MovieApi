@@ -40,5 +40,14 @@ public sealed class MovieUpdateDto
         }
     }
 
-    internal bool HasContentRating { get; private set; }
+    private bool HasContentRating { get; set; }
+
+    /// <summary>Reports whether the request supplied a rating, including an explicit null.</summary>
+    /// <param name="rating">The supplied value, or null.</param>
+    /// <returns>True when the rating field was supplied.</returns>
+    public bool TryGetContentRating(out string? rating)
+    {
+        rating = contentRating;
+        return HasContentRating;
+    }
 }
