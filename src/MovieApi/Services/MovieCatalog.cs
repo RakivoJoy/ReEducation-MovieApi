@@ -1,3 +1,5 @@
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Data;
 using MovieApi.DTOs;
@@ -38,9 +40,9 @@ public sealed class MovieCatalog(MovieDbContext context)
         movie.Year = request.Year;
         movie.Genre = request.Genre;
         movie.Duration = request.Duration;
-        if (request.HasContentRating)
+        if (request.TryGetContentRating(out var rating))
         {
-            movie.ContentRating = request.ContentRating;
+            movie.ContentRating = rating;
         }
 
         try

@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Generic;
+
 namespace MovieApi.DTOs;
 
-internal static class MovieFieldRules
+/// <summary>Defines shared movie field validation and display choices.</summary>
+public static class MovieFieldRules
 {
     internal const int MaximumTitleLength = 200;
     internal const int MaximumGenreLength = 100;
@@ -18,6 +22,7 @@ internal static class MovieFieldRules
     internal const string ContentRatingError =
         $"Choose {GeneralAudiences}, {ParentalGuidance}, {ParentsStronglyCautioned}, {Restricted}, {AdultsOnly}, or leave the movie unrated.";
 
-    internal static IReadOnlyList<string> ContentRatings { get; } =
-        [GeneralAudiences, ParentalGuidance, ParentsStronglyCautioned, Restricted, AdultsOnly];
+    /// <summary>The supported film content ratings in display order.</summary>
+    public static IReadOnlyList<string> ContentRatings { get; } =
+        Array.AsReadOnly([GeneralAudiences, ParentalGuidance, ParentsStronglyCautioned, Restricted, AdultsOnly]);
 }

@@ -27,10 +27,10 @@ On Windows, the Development configuration connects to the local default SQL Serv
 ```powershell
 sqlcmd -S lpc:localhost -E -C -b -i scripts/sql/create-movieapi-databases.sql
 dotnet tool restore
-dotnet ef database update --project src/MovieApi -- --environment Development
+dotnet ef database update --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
 ```
 
-EF Core migrations define the schema. The [generated SQL script](scripts/sql/movieapi-schema.sql) is available for applying the same migration with `sqlcmd`. Regenerate it after changing migrations with `dotnet ef migrations script --idempotent --project src/MovieApi --output scripts/sql/movieapi-schema.sql -- --environment Development`.
+EF Core migrations define the schema. The [generated SQL script](scripts/sql/movieapi-schema.sql) is available for applying the same migration with `sqlcmd`. Regenerate it after changing migrations with `dotnet ef migrations script --idempotent --project src/MovieApi.Data --startup-project src/MovieApi --output scripts/sql/movieapi-schema.sql -- --environment Development`.
 
 Set `ConnectionStrings__MovieApi` to override the connection for another environment. Keep any credentials in environment variables or another secret store. The checked-in development connection uses the Windows identity and trusts the local server certificate.
 

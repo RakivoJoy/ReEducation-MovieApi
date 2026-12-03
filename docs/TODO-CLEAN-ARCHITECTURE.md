@@ -1,0 +1,385 @@
+# MovieAPI Clean Architecture refactor backlog
+
+The source is **Övning 5: MovieAPI – Clean Architecture**, pages 1–9, including the project-reference diagram and pagination example. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
+
+## Phase and PR checkpoints
+
+| Phase | Review checkpoint | Exercise sections | Tickets |
+| --- | --- | --- | --- |
+| 1 | Project split | Del 1 | CA-01–CA-07 |
+| 2 | Repository and service boundaries | Del 2, Del 3, Del 4 service contracts, Del 8, Del 9 | CA-08–CA-23 |
+| 3 | Pagination and genres | Del 4 paging and metadata, Del 5 | CA-24–CA-32 |
+| 4 | Business rules, PATCH, and reflection | Del 6, Del 7, Del 10, with Del 9 error checks | CA-33–CA-44 |
+
+### Manual checks
+
+- **Phase 1.** Press F5 and open the movie catalog, search, open details, and open Swagger directly. Use a disposable SQL Server database to apply both existing migrations, restart twice, and confirm the demo catalog stays intact.
+- **Phase 2.** Run the movie, actor, and review smoke requests in Swagger or an HTTP client. Check an existing read, a missing resource, an invalid request, and the Entra write policy where configured. Check the Blazor details and grid, and exercise an editor form with a configured editor.
+- **Phase 3.** Query a list with no paging parameters, then request a filtered page and a pageSize above 100. Inspect X-Pagination. Upgrade a disposable copy of a populated database and verify an existing genre, Documentary, and an unknown genre in the movie create flow.
+- **Phase 4.** Verify ordinary and older-movie review limits, documentary boundaries, and duplicate rejection. PATCH a movie field and a detail field in one authorized request, then send a failing patch and read the movie back to confirm neither change was saved.
+
+At each checkpoint, run the full xUnit suite with the existing Release verification script and share the exact commit, manual steps, and observed outcomes. Mark live Entra checks pending when the tenant is unavailable. Use one reviewed PR per phase by default. Phase 1 starts on `refactor/clean-architecture` from refreshed `origin/main`. For later phases, merge the approved PR, refresh `origin/main`, and branch again. Stop at each phase boundary for approval.
+
+## Design decisions for review
+
+- Keep `MovieApi` as the executable host and Blazor UI. Use `MovieApi.Core`, `MovieApi.Data`, `MovieApi.Service.Contracts`, `MovieApi.Services`, and `MovieApi.Presentation`. The `MovieApi` prefix avoids the exercise’s namespace collision with the `Movie` entity. The host wires up Data, Services, and Presentation. Data depends on Core. Services and Presentation depend on Service.Contracts, which depends on Core.
+- A *repository* groups persistence operations for an entity. A *Unit of Work* shares one database context across those repositories and saves their changes together. Follow the exercise’s Del 3 controller integration as an intermediate commit sequence, then route all catalog actions through `IServiceManager` by the end of Phase 2.
+- Use manual mapping as allowed in Del 4 service contracts. Put EF Core mapping in Data and DTO mapping close to the query or service that needs it. The PDF also names AutoMapper in the project overview and Del 1. Manual mapping is the proposed interpretation of that overlap.
+- Use `X-Pagination` for JSON metadata with `totalItems`, `currentPage`, `totalPages`, and `pageSize`, preserving current response arrays. Paging intentionally changes how many items clients get by default. Use `?pageSize=20&page=3`, with defaults of 10 and 1, plus a cap of 100. Count after filtering and use deterministic ordering before slicing results. Return 400 for nonpositive inputs and an empty array with metadata when the page is past the end.
+- Keep genre names in API and Blazor inputs and outputs. Resolve each write to an existing Genre row and store the foreign key. Backfill existing names as part of the migration, and return 400 Problem Details for an unknown name.
+- Use a typed application result to describe validation, missing resources, and conflicts. The HTTP boundary maps it to status codes and *Problem Details*, the structured JSON error format. Preserve the existing split between browser cookie authorization and API bearer authorization.
+- Treat the documentary cast and budget limits as independent rules. Interpret older than 20 years using the stored release year and the current UTC year. Check existing data before enforcing new constraints, and review any remediation with the owner. Defer the optional job that deletes reviews.
+- PATCH uses `PATCH /api/movies/{id:int}` and the existing API editor policy. Apply allowed operations to a request model and validate the combined movie and details state before saving. Use the .NET 10 System.Text.Json package. [ASP.NET Core JSON Patch guidance](https://learn.microsoft.com/en-us/aspnet/core/web-api/jsonpatch?view=aspnetcore-10.0)
+
+## ICE prioritization
+
+Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × Confidence × Ease**, each scored from 1 to 10. Follow phase prerequisites and use scores to prioritize independent work. Ready indicates a ticket that can start as soon as its phase is approved. Later indicates a dependency or optional item.
+
+| ID | Phase | Del | Backlog item | Impact | Confidence | Ease | ICE | Status |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| CA-01 | 1 | 1 | Record the pre-refactor baseline | 9 | 10 | 9 | 810 | Done |
+| CA-02 | 1 | 1 | Move entities into Core | 9 | 9 | 8 | 648 | Done |
+| CA-03 | 1 | 1 | Move request and response DTOs into Core | 8 | 9 | 8 | 576 | Done |
+| CA-04 | 1 | 1 | Move EF Core context and mappings into Data | 10 | 9 | 7 | 630 | Done |
+| CA-05 | 1 | 1 | Relocate SQL Server migrations and design-time commands | 10 | 9 | 6 | 540 | Done |
+| CA-06 | 1 | 1 | Move database seeding into Data | 8 | 9 | 7 | 504 | Done |
+| CA-07 | 1 | 1 | Update tooling for the new assembly locations | 7 | 8 | 7 | 392 | Done |
+| CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Later |
+| CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Later |
+| CA-10 | 2 | 2 | Define and implement the review repository | 8 | 9 | 7 | 504 | Later |
+| CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Later |
+| CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Later |
+| CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Later |
+| CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Later |
+| CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Later |
+| CA-16 | 2 | 4 services, 8 | Create service contracts and ServiceManager | 10 | 9 | 7 | 630 | Later |
+| CA-17 | 2 | 4 services, 8 | Route movie and cast actions through services | 10 | 9 | 6 | 540 | Later |
+| CA-18 | 2 | 4 services, 8 | Route actor actions through services | 8 | 9 | 8 | 576 | Later |
+| CA-19 | 2 | 4 services, 8 | Route review actions through services | 8 | 9 | 7 | 504 | Later |
+| CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Later |
+| CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Later |
+| CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Later |
+| CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Later |
+| CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
+| CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Later |
+| CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Later |
+| CA-27 | 3 | 4 paging | Page reviews for a movie in SQL Server | 8 | 9 | 8 | 576 | Later |
+| CA-28 | 3 | 4 paging | Apply list pagination to the retained sample endpoint | 5 | 8 | 8 | 320 | Later |
+| CA-29 | 3 | 5 | Add Genre and migrate previously stored values | 10 | 9 | 5 | 450 | Later |
+| CA-30 | 3 | 5 | Seed a reusable set of genres | 8 | 9 | 8 | 576 | Later |
+| CA-31 | 3 | 5 | Require an existing genre on movie creation | 10 | 9 | 7 | 630 | Later |
+| CA-32 | 3 | 5 | Resolve genres on edit and preserve genre reads | 9 | 9 | 7 | 567 | Later |
+| CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Later |
+| CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Later |
+| CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Later |
+| CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Later |
+| CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Later |
+| CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Later |
+| CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Later |
+| CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Later |
+| CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Later |
+| CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Later |
+| CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Later |
+| CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
+| CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
+| CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
+
+## Tickets and acceptance criteria
+
+### CA-01 Record the pre-refactor baseline
+
+- [x] Record the Release test result and smoke-test Swagger, a movie detail route, and the anonymous Blazor catalog on the refreshed main baseline.
+
+**Completion**
+
+On bf84277, the Release build passed with zero warnings and all 102 tests passed. Integration tests covered Swagger and movie details. Headless Chrome verified anonymous catalog search, sorting, and paging.
+
+### CA-02 Move entities into Core
+
+- [x] Build with all five entities in MovieApi.Core and no EF Core or ASP.NET Core project dependency from Core. Preserve existing entity names and relationship behavior.
+
+**Completion**
+
+The architecture test verified all five entities now live in Core without ASP.NET Core or EF Core references. The SQL Server relationship and migration tests passed.
+
+### CA-03 Move request and response DTOs into Core
+
+- [x] Existing HTTP payloads, validation messages, omitted versus explicit null ratings, and OpenAPI schemas still pass their tests.
+
+**Completion**
+
+DTO namespaces and JSON fields were preserved. New unit cases cover omitted, null, and supplied rating values. API and Blazor contract tests passed.
+
+### CA-04 Move EF Core context and mappings into Data
+
+- [x] MovieApi.Data references Core and the host references Data. The host resolves the SQL Server context and existing relationships and precision still pass integration tests.
+
+**Completion**
+
+The context and mappings now live in Data. The host still locates the original migration assembly for this step. Focused database and seeding tests passed.
+
+### CA-05 Relocate SQL Server migrations and design-time commands
+
+- [x] EF lists and applies both existing migration IDs with Data as the target and MovieApi as the startup project. A populated database upgrades without an extra migration or data reset.
+
+**Completion**
+
+EF CLI listed both existing migration IDs from Data. SQL Server tests verified fresh application and a populated database upgrade without data loss.
+
+### CA-06 Move database seeding into Data
+
+- [x] The host calls Data for development initialization. Migrations run before seeding, and a second run preserves the existing catalog.
+
+**Completion**
+
+Startup still gates seeding to development. Data now owns migration and idempotent demo initialization. All seeding tests passed before expanding the catalog.
+
+Fresh development catalogs now have five films, including a documentary. Tests verify the additional records and relationships, simultaneous startup, and preservation of an existing catalog.
+
+### CA-07 Update tooling for the new assembly locations
+
+- [x] Verify test host references, EF commands, SQL generation and DocFX API links for moved types. Generated site builds and existing diagrams accurately describe the phase.
+
+**Completion**
+
+The Release verification passed all 107 tests. DocFX resolved the moved API references with zero warnings, generated SQL matched the tracked script, and headless Chrome verified the anonymous catalog. IDE F5 and live Entra remain manual checks.
+
+### CA-08 Define and implement the movie repository
+
+- [ ] Core owns IMovieRepository. The Data implementation supports get, list, existence, add, update and remove through an injected scoped context. SQL filtering and detail projections are preserved.
+
+**Completion** Pending.
+
+### CA-09 Define and implement the actor repository
+
+- [ ] Core owns IActorRepository and SQL Server tests confirm the existing actor list, lookup, create and update behavior.
+
+**Completion** Pending.
+
+### CA-10 Define and implement the review repository
+
+- [ ] Core owns IReviewRepository. Data preserves review listing, creation, deletion, and database constraint handling.
+
+**Completion** Pending.
+
+### CA-11 Encapsulate cast assignment persistence
+
+- [ ] Move join-row access behind a focused contract. Existing tests prove an empty role can be filled and competing assignments cannot overwrite it.
+
+**Completion** Pending.
+
+### CA-12 Add the scoped Unit of Work
+
+- [ ] Define IUnitOfWork in Core, implement it in Data and register it with AddScoped. Repositories share the same MovieDbContext per scope. CompleteAsync saves changes and a test demonstrates the scope boundary.
+
+**Completion** Pending.
+
+### CA-13 Integrate Unit of Work through the movie controller
+
+- [ ] Verify movie reads and writes through the temporary Del 3 wiring, including 201 Location, 404, and concurrent-delete behavior.
+
+**Completion** Pending.
+
+### CA-14 Integrate Unit of Work through the actor controller
+
+- [ ] The actor HTTP scenarios keep their current statuses and payloads while using IUnitOfWork.
+
+**Completion** Pending.
+
+### CA-15 Integrate Unit of Work through the review controller
+
+- [ ] The review HTTP scenarios keep their current statuses and payloads while using IUnitOfWork.
+
+**Completion** Pending.
+
+### CA-16 Create service contracts and ServiceManager
+
+- [ ] MovieApi.Service.Contracts owns movie, actor and review service interfaces and IServiceManager. MovieApi.Services registers a scoped manager with service instances. Enforce the diagram’s dependency direction.
+
+**Completion** Pending.
+
+### CA-17 Route movie and cast actions through services
+
+- [ ] Movie controller operations use IServiceManager. Existing SQL concurrency and HTTP behavior stay covered, with manual DTO mapping where needed.
+
+**Completion** Pending.
+
+### CA-18 Route actor actions through services
+
+- [ ] The actor controller uses IServiceManager and retains current HTTP outcomes.
+
+**Completion** Pending.
+
+### CA-19 Route review actions through services
+
+- [ ] The review controller uses IServiceManager and retains missing-movie, missing-review, and race handling.
+
+**Completion** Pending.
+
+### CA-20 Route Blazor forms and details through services
+
+- [ ] Public details and authorized create, edit, and delete still work. Browser auth, antiforgery, and field validation stay at the web boundary.
+
+**Completion** Pending.
+
+### CA-21 Route the Blazor grid through a scoped read operation
+
+- [ ] Move database access behind the service boundary while keeping one short-lived scope per grid request. Tests verify title search and stable ordering, and a browser verifies paging and sorting.
+
+**Completion** Pending.
+
+### CA-22 Move controllers to Presentation
+
+- [ ] Discover all controllers from MovieApi.Presentation. Controller code has no persistence or mapper dependency. Keep the existing host, Swagger, authorization policies, and integration test entry point usable.
+
+**Completion** Pending.
+
+### CA-23 Map application failures to Problem Details
+
+- [ ] Services return typed outcomes and controllers translate them to HTTP. Verify Problem Details and appropriate 400, 404 and 409 responses, and 406 for an unsupported requested response format. Preserve bearer 401/403 behavior.
+
+**Completion** Pending.
+
+### CA-24 Define pagination inputs and metadata
+
+- [ ] Define a query model bound with FromQuery and PagedResult<T>. Verify page=1, pageSize=10, cap 100, invalid nonpositive values and metadata field names.
+
+**Completion** Pending.
+
+### CA-25 Page the movie list in SQL Server
+
+- [ ] Apply existing filters before counting and paging. Verify defaults, capped sizes, deterministic ordering, filtered totalItems and an empty page beyond the result set.
+
+**Completion** Pending.
+
+### CA-26 Page the actor list in SQL Server
+
+- [ ] Apply the shared paging contract and stable ordering to actor lists. Verify data and metadata agree.
+
+**Completion** Pending.
+
+### CA-27 Page reviews for a movie in SQL Server
+
+- [ ] Apply paging within one movie and preserve the distinction between an empty collection and a nonexistent movie.
+
+**Completion** Pending.
+
+### CA-28 Apply list pagination to the retained sample endpoint
+
+- [ ] The WeatherForecast sample is also a top-level list. Use the same defaults and metadata and update its tests and HTTP examples. Related cast and review collections inside a movie detail response retain their shape.
+
+**Completion** Pending.
+
+### CA-29 Add Genre and migrate previously stored values
+
+- [ ] Create a one-to-many relationship with a required movie foreign key. Backfill known historical names before requiring the key. Verify both fresh migration and upgrade from a populated database without losing movie data.
+
+**Completion** Pending.
+
+### CA-30 Seed a reusable set of genres
+
+- [ ] Ensure Documentary and the demo genres exist in both empty and populated development databases. Repeat initialization to verify no duplicates.
+
+**Completion** Pending.
+
+### CA-31 Require an existing genre on movie creation
+
+- [ ] Authorized API and Blazor creation use an existing genre. Unknown genres return 400 Problem Details through the API and a helpful form error. Verify neither path creates a stray genre.
+
+**Completion** Pending.
+
+### CA-32 Resolve genres on edit and preserve genre reads
+
+- [ ] API and Blazor edits validate genre references. Movie responses and movie-list filtering continue to represent genre names.
+
+**Completion** Pending.
+
+### CA-33 Enforce the ordinary review limit
+
+- [ ] The tenth review succeeds, the eleventh returns 409, and two concurrent requests cannot push a movie past the cap.
+
+**Completion** Pending.
+
+### CA-34 Enforce the lower limit for older movies
+
+- [ ] Use the stored release year and an injectable clock. Verify a movie exactly 20 release years old uses the ordinary cap and one older than 20 permits at most five reviews. Existing reviews stay intact.
+
+**Completion** Pending.
+
+### CA-35 Verify duplicate actor assignment rules
+
+- [ ] One actor has at most one link per movie even under concurrency. Retain the existing ability to fill a role on a legacy link with a null role.
+
+**Completion** Pending.
+
+### CA-36 Reject negative budgets
+
+- [ ] Verify zero and positive budgets are accepted and negative budgets fail before persistence. Repeat the check through the final PATCH path.
+
+**Completion** Pending.
+
+### CA-37 Limit documentary cast size
+
+- [ ] Allow ten actors and reject an eleventh even under concurrent assignment. A change to Documentary also validates existing cast size.
+
+**Completion** Pending.
+
+### CA-38 Limit documentary budgets
+
+- [ ] Allow a budget of 1,000,000 and reject higher budgets. Validate the rule when either genre or details change, including in the same request.
+
+**Completion** Pending.
+
+### CA-39 Enforce unique movie titles
+
+- [ ] Use a database-backed unique rule and map duplicates to 409. Verify create, edit and PATCH, including concurrent writes. Detect legacy collisions explicitly during rollout.
+
+**Completion** Pending.
+
+### CA-40 Define the protected JSON Patch contract
+
+- [ ] Use the .NET 10 System.Text.Json JsonPatchDocument on an allowlisted request model. Accept application/json-patch+json. Confirm the editor policy protects the endpoint and document the allowed fields and operations.
+
+**Completion** Pending.
+
+### CA-41 Apply movie and details changes together
+
+- [ ] Patch a movie and its details in one API request and one atomic save. Verify combined success, missing movie, validation errors and rollback when any operation fails.
+
+**Completion** Pending.
+
+### CA-42 Verify PATCH failures and concurrency
+
+- [ ] Cover malformed documents, unsupported paths or operations, wrong media type, unauthorized access, and concurrent edit behavior. Verify Problem Details and that failed patches leave both records unchanged.
+
+**Completion** Pending.
+
+### CA-43 Verify service rules with unit tests
+
+- [ ] At least three unit tests exercise service behavior independently of ASP.NET Core and SQL Server. Cover the two review limits and at least one documentary or uniqueness rule, alongside integration tests for persistence races.
+
+**Completion** Pending.
+
+### CA-44 Write the exercise reflection and final review guide
+
+- [ ] Explain how this differs from Exercise 3, the benefits and costs of layers, and how to apply the approach in a real project. Link manual tests and record the full verification result.
+
+**Completion** Pending.
+
+### CA-45 Explore periodic review-limit enforcement
+
+- [ ] If separately approved, design and test a ten-minute worker and agree on deletion policy before removing any older reviews.
+
+**Completion** Pending.
+
+### CA-46 Choose an elective course experiment
+
+- [ ] If separately approved, identify one course topic and define a small experiment with its own acceptance criteria.
+
+**Completion** Pending.
+
+## Atomic commits and approvals
+
+- Work in ticket order within each approved phase. Review each staged diff and keep every commit focused on a single ticket. When a ticket splits into separately buildable steps, use the same ticket ID on every commit and update the backlog with the evidence observed at that step.
+- Add behavior-focused tests before changing a rule or boundary when practical. Keep existing API, SQL Server, and Blazor tests in place and use disposable databases for migration and write checks.
+- Track all required exercise sections in the table. The PDF uses **Del 4** twice and revisits the service layer in **Del 8**. Both Del 4 sections are tracked separately and their service requirements are completed together. Del 11 and the Del 6 worker are approval-gated electives.

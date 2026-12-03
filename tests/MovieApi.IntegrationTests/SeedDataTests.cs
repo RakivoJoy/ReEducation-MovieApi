@@ -1,3 +1,7 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
 
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -54,8 +58,8 @@ public class SeedDataTests
             return;
         }
 
-        Assert.Equal(2, secondCatalog.Length);
-        Assert.Equal(2, movies.Count);
+        Assert.Equal(5, secondCatalog.Length);
+        Assert.Equal(5, movies.Count);
         Assert.All(movies, movie =>
         {
             Assert.NotNull(movie.Details);
@@ -64,8 +68,15 @@ public class SeedDataTests
             Assert.All(movie.Reviews, review => Assert.InRange(review.Rating, 1, 5));
             Assert.NotEmpty(movie.Actors);
         });
-        var sharedActor = Assert.Single(movies[0].Actors.IntersectBy(movies[1].Actors.Select(actor => actor.Id), actor => actor.Id));
+        var arrival = Assert.Single(movies, movie => movie.Title == "Arrival");
+        var enchanted = Assert.Single(movies, movie => movie.Title == "Enchanted");
+        var sharedActor = Assert.Single(arrival.Actors.IntersectBy(enchanted.Actors.Select(actor => actor.Id), actor => actor.Id));
         Assert.Equal("Amy Adams", sharedActor.Name);
+        var documentary = Assert.Single(movies, movie => movie.Genre == "Documentary");
+        Assert.Equal("Songs of the Salt Marsh", documentary.Title);
+        Assert.Equal("G", documentary.ContentRating);
+        Assert.Contains(movies, movie => movie.Title == "The Night Tram" && movie.Year == 1999);
+        Assert.Contains(movies, movie => movie.Title == "A Seat at the Table" && movie.Genre == "Drama");
     }
 
     [Theory]
