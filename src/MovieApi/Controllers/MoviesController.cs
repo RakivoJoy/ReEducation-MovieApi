@@ -18,7 +18,7 @@ namespace MovieApi.Controllers;
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
-public class MoviesController(CastAssignmentService castAssignment, MovieCatalog catalog, IMovieRepository queries) : ControllerBase
+public class MoviesController(ICastAssignmentRepository castAssignment, MovieCatalog catalog, IMovieRepository queries) : ControllerBase
 {
     /// <summary>Lists movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>

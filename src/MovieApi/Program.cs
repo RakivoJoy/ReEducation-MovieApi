@@ -102,7 +102,7 @@ builder.Services.AddAuthorizationBuilder()
             .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
 
 builder.Services.AddControllers();
-builder.Services.AddScoped<CastAssignmentService>();
+builder.Services.AddScoped<ICastAssignmentRepository, CastAssignmentRepository>();
 builder.Services.AddScoped<MovieCatalog>();
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IActorRepository, ActorRepository>();

@@ -47,7 +47,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Done |
 | CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Done |
 | CA-10 | 2 | 2 | Define and implement the review repository | 8 | 9 | 7 | 504 | Done |
-| CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Later |
+| CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Done |
 | CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Later |
 | CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Later |
 | CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Later |
@@ -164,9 +164,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-11 Encapsulate cast assignment persistence
 
-- [ ] Move join-row access behind a focused contract. Existing tests prove an empty role can be filled and competing assignments cannot overwrite it.
+- [x] Move join-row access behind a focused contract. Existing tests prove an empty role can be filled and competing assignments cannot overwrite it.
 
-**Completion** Pending.
+**Completion** The Core contract and scoped Data repository retain the conditional role update and SQL Server race handling. All 107 Release tests passed.
 
 ### CA-12 Add the scoped Unit of Work
 
