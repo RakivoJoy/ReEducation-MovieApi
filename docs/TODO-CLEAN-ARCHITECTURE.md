@@ -37,7 +37,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 
 | ID | Phase | Del | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| CA-01 | 1 | 1 | Record the pre-refactor baseline | 9 | 10 | 9 | 810 | Ready |
+| CA-01 | 1 | 1 | Record the pre-refactor baseline | 9 | 10 | 9 | 810 | Done |
 | CA-02 | 1 | 1 | Move entities into Core | 9 | 9 | 8 | 648 | Later |
 | CA-03 | 1 | 1 | Move request and response DTOs into Core | 8 | 9 | 8 | 576 | Later |
 | CA-04 | 1 | 1 | Move EF Core context and mappings into Data | 10 | 9 | 7 | 630 | Later |
@@ -88,9 +88,11 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 
 ### CA-01 Record the pre-refactor baseline
 
-- [ ] Record the Release test result and smoke-test Swagger, a movie detail route, and the anonymous Blazor catalog on the refreshed main baseline.
+- [x] Record the Release test result and smoke-test Swagger, a movie detail route, and the anonymous Blazor catalog on the refreshed main baseline.
 
-**Completion** Pending.
+**Completion**
+
+On bf84277, the Release build passed with zero warnings and all 102 tests passed. Integration tests covered Swagger and movie details. Headless Chrome verified anonymous catalog search, sorting, and paging.
 
 ### CA-02 Move entities into Core
 
