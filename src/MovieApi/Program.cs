@@ -102,7 +102,8 @@ builder.Services.AddDbContext<MovieDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("MovieApi")
         ?? throw new InvalidOperationException("The MovieApi connection string is required.");
-    options.UseSqlServer(connectionString);
+    // The existing migrations stay in the host until they move to Data in the next step.
+    options.UseSqlServer(connectionString, sql => sql.MigrationsAssembly("MovieApi"));
 });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

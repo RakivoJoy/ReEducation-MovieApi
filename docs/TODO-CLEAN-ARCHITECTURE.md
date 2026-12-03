@@ -40,7 +40,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-01 | 1 | 1 | Record the pre-refactor baseline | 9 | 10 | 9 | 810 | Done |
 | CA-02 | 1 | 1 | Move entities into Core | 9 | 9 | 8 | 648 | Done |
 | CA-03 | 1 | 1 | Move request and response DTOs into Core | 8 | 9 | 8 | 576 | Done |
-| CA-04 | 1 | 1 | Move EF Core context and mappings into Data | 10 | 9 | 7 | 630 | Later |
+| CA-04 | 1 | 1 | Move EF Core context and mappings into Data | 10 | 9 | 7 | 630 | Done |
 | CA-05 | 1 | 1 | Relocate SQL Server migrations and design-time commands | 10 | 9 | 6 | 540 | Later |
 | CA-06 | 1 | 1 | Move database seeding into Data | 8 | 9 | 7 | 504 | Later |
 | CA-07 | 1 | 1 | Update tooling for the new assembly locations | 7 | 8 | 7 | 392 | Later |
@@ -112,9 +112,11 @@ DTO namespaces and JSON fields were preserved. New unit cases cover omitted, nul
 
 ### CA-04 Move EF Core context and mappings into Data
 
-- [ ] MovieApi.Data references Core and the host references Data. The host resolves the SQL Server context and existing relationships and precision still pass integration tests.
+- [x] MovieApi.Data references Core and the host references Data. The host resolves the SQL Server context and existing relationships and precision still pass integration tests.
 
-**Completion** Pending.
+**Completion**
+
+The context and mappings now live in Data. The host still locates the original migration assembly for this step. Focused database and seeding tests passed.
 
 ### CA-05 Relocate SQL Server migrations and design-time commands
 

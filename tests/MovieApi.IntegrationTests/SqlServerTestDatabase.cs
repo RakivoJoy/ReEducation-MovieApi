@@ -24,7 +24,8 @@ internal sealed class SqlServerTestDatabase : IAsyncDisposable
     public string ConnectionString { get; }
 
     public MovieDbContext CreateContext() => new(
-        new DbContextOptionsBuilder<MovieDbContext>().UseSqlServer(ConnectionString).Options);
+        new DbContextOptionsBuilder<MovieDbContext>()
+            .UseSqlServer(ConnectionString, sql => sql.MigrationsAssembly("MovieApi")).Options);
 
     public async ValueTask DisposeAsync()
     {
