@@ -12,7 +12,7 @@ Use the [ICE backlog template](templates/ICE-BACKLOG.md). Score impact, confiden
 | REF-02 | Verify grid ordering when movies share a title | Behavior-based testing | 8 | 9 | 8 | 576 | Done |
 | REF-03 | Separate movie reads from writes | Single Responsibility | 9 | 9 | 7 | 567 | Done |
 | REF-04 | Move grid data loading out of Razor markup | Single Responsibility | 8 | 8 | 6 | 384 | Done |
-| REF-05 | Share movie validation limits | DRY | 6 | 9 | 8 | 432 | In progress |
+| REF-05 | Share movie validation limits | DRY | 6 | 9 | 8 | 432 | Done |
 
 ## Backlog items
 
@@ -76,12 +76,14 @@ Apply **DRY**, or *Don’t Repeat Yourself*, to the validation values already re
 
 **Acceptance criteria**
 
-- [ ] The API and Blazor accept and reject the same values and retain their existing field feedback.
-- [ ] The API still preserves a rating when the field is omitted and clears it when explicit `null` is sent.
+- [x] The API and Blazor accept and reject the same values and retain their existing field feedback.
+- [x] The API still preserves a rating when the field is omitted and clears it when explicit `null` is sent.
 
 **Completion**
 
 The API and form tests passed with the shared title, genre, year, and runtime limits. Rating choices are pending.
+
+The full solution suite passed all 102 tests. The API and forms share the same rating choices, and tests still verify omitted and explicit null API ratings.
 
 ## Commit and verification rules
 

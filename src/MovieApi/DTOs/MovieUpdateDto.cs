@@ -26,8 +26,9 @@ public sealed class MovieUpdateDto
     public int Duration { get; init; }
 
     /// <summary>The optional content classification. Omission preserves the current value.</summary>
-    [AllowedValues(null, "G", "PG", "PG-13", "R", "NC-17",
-        ErrorMessage = "Choose G, PG, PG-13, R, NC-17, or leave the movie unrated.")]
+    [AllowedValues(null, MovieFieldRules.GeneralAudiences, MovieFieldRules.ParentalGuidance,
+        MovieFieldRules.ParentsStronglyCautioned, MovieFieldRules.Restricted, MovieFieldRules.AdultsOnly,
+        ErrorMessage = MovieFieldRules.ContentRatingError)]
     public string? ContentRating
     {
         get => contentRating;

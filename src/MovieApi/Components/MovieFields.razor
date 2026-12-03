@@ -30,14 +30,10 @@
     <InputSelect id="content-rating" @bind-Value="Value.ContentRating" aria-describedby="content-rating-error">
         @* The selected attribute tells the browser which option to show in the initial server-rendered HTML. *@
         <option value="" selected="@(Value.ContentRating is null)">Unrated</option>
-        @foreach (var rating in Ratings)
+        @foreach (var rating in MovieFieldRules.ContentRatings)
         {
             <option value="@rating" selected="@(Value.ContentRating == rating)">@rating</option>
         }
     </InputSelect>
     <div id="content-rating-error"><ValidationMessage For="() => Value.ContentRating" /></div>
 </div>
-
-@code {
-    private static readonly string[] Ratings = ["G", "PG", "PG-13", "R", "NC-17"];
-}
