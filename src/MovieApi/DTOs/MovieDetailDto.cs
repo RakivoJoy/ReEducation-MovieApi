@@ -17,4 +17,8 @@ public sealed record MovieDetailDto(
     int Duration,
     MovieDetailsDto? Details,
     List<ReviewDto> Reviews,
-    List<MovieCastMemberDto> Actors);
+    List<MovieCastMemberDto> Actors)
+{
+    /// <summary>The film content classification, or null for an unrated movie.</summary>
+    public string? ContentRating { get; init; }
+}

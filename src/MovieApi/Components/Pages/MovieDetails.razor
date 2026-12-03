@@ -1,0 +1,86 @@
+@* The route matches integer IDs and supplies the value to the Id parameter. *@
+@page "/movies/{Id:int}"
+@using MovieApi.DTOs
+@using MovieApi.Services
+@inject MovieCatalog Catalog
+@inject NavigationManager Navigation
+
+<PageTitle>@(movie?.Title ?? "Movie not found")</PageTitle>
+<p><a href="/movies">Back to movies</a></p>
+
+@if (movie is null)
+{
+    <h1>Movie not found</h1>
+    <p>The requested movie is unavailable.</p>
+}
+else
+{
+    <h1>@movie.Title</h1>
+    <p>@movie.Year · @movie.Genre · @movie.Duration minutes</p>
+    <p>Content rating: @(movie.ContentRating ?? "Unrated")</p>
+    @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
+    {
+        <p>
+            <a href="@($"/movies/{movie.Id}/edit")">Edit movie</a>
+            <a href="@($"/movies/{movie.Id}/delete")">Delete movie</a>
+        </p>
+    }
+
+    @if (movie.Details is { } details)
+    {
+        <h2>Synopsis</h2>
+        <p>@details.Synopsis</p>
+        <p>Language: @details.Language</p>
+    }
+
+    <h2>Cast</h2>
+    @if (movie.Actors.Count == 0)
+    {
+        <p>No cast listed.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var actor in movie.Actors)
+            {
+                <li>@actor.Name@(actor.Role is null ? "" : $" as {actor.Role}")</li>
+            }
+        </ul>
+    }
+
+    <h2>Reviews</h2>
+    @if (movie.Reviews.Count == 0)
+    {
+        <p>No reviews yet.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var review in movie.Reviews)
+            {
+                <li><strong>@review.ReviewerName</strong> (@review.Rating/5) — @review.Comment</li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    private MovieDetailDto? movie;
+
+    // Components receive route values through parameters.
+    [Parameter]
+    public int Id { get; set; }
+
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+
+    // Load after the route has assigned Id. NotFound sets the response status in static rendering.
+    protected override async Task OnParametersSetAsync()
+    {
+        movie = await Catalog.FindDetailAsync(Id, RequestContext.RequestAborted);
+        if (movie is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+}

@@ -26,7 +26,7 @@ public class CastApiTests(WebApplicationFactory<WeatherForecastController> facto
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var actor = Assert.Single(movie.Actors);
         if (!existingLink)
@@ -72,13 +72,14 @@ public class CastApiTests(WebApplicationFactory<WeatherForecastController> facto
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
+        using var editor = CreateEditorApiClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var actor = Assert.Single(movie.Actors);
         var detailsRoute = $"{MoviesRoute}/{movie.Id}{routeSuffix}";
 
         // Act
         var before = await client.GetFromJsonAsync<JsonElement>(detailsRoute);
-        using var saved = await client.PostAsJsonAsync($"{MoviesRoute}/{movie.Id}/actors/{actor.Id}", new { Role = "Lead" });
+        using var saved = await editor.PostAsJsonAsync($"{MoviesRoute}/{movie.Id}/actors/{actor.Id}", new { Role = "Lead" });
         var after = await client.GetFromJsonAsync<JsonElement>(detailsRoute);
         var actorJson = await client.GetFromJsonAsync<JsonElement>($"/api/actors/{actor.Id}");
 
@@ -108,7 +109,7 @@ public class CastApiTests(WebApplicationFactory<WeatherForecastController> facto
         using var app = await CreateAppAsync(factory, testDatabase, deleteActor);
         database.AddRange(movie, actor);
         await database.SaveChangesAsync();
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
 
         // Act
         using var response = await client.PostAsJsonAsync($"{MoviesRoute}/{movie.Id}/actors/{actor.Id}", new { Role = "Louise" });

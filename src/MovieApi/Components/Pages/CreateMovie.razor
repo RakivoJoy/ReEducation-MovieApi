@@ -1,0 +1,47 @@
+@page "/movies/create"
+@* Static page authorization runs on the server for both the GET and the submitted POST. *@
+@attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@using MovieApi.DTOs
+@using MovieApi.Services
+@inject MovieCatalog Catalog
+@inject NavigationManager Navigation
+
+<PageTitle>Add a movie</PageTitle>
+<h1>Add a movie</h1>
+
+@* FormName identifies this EditForm on the POST. EditForm supplies the antiforgery token. *@
+<EditForm Model="Input" FormName="create-movie" OnValidSubmit="SaveAsync">
+    @* The validator reads the same data annotations that ASP.NET Core MVC uses for the API. *@
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    @* Input components bind to the model and retain attempted values when validation fails. *@
+    <MovieFields @bind-Value="Input" />
+    <button type="submit">Create movie</button>
+    <a href="/movies">Cancel</a>
+</EditForm>
+
+@code {
+    // On a POST, Blazor populates the model from the named form before initialization.
+    [SupplyParameterFromForm(FormName = "create-movie")]
+    private MovieCreateDto Input { get; set; } = default!;
+
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new MovieCreateDto();
+        // A browser posts an empty string for Unrated. Normalize it before validation.
+        if (Input.ContentRating == "")
+        {
+            Input.ContentRating = null;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        var movie = await Catalog.CreateAsync(Input, RequestContext.RequestAborted);
+        // Navigating after the POST gives the browser a result page it can refresh safely.
+        Navigation.NavigateTo($"/movies/{movie.Id}");
+    }
+}

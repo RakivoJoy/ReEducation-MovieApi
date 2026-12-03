@@ -23,7 +23,7 @@ public class ApiErrorTests(WebApplicationFactory<WeatherForecastController> fact
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         using var request = new HttpRequestMessage(new HttpMethod(method), path)
         {
             Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
@@ -83,7 +83,7 @@ public class ApiErrorTests(WebApplicationFactory<WeatherForecastController> fact
         using var app = await CreateAppAsync(factory, testDatabase, concurrentWrite);
         database.AddRange(movie, actor);
         await database.SaveChangesAsync();
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
 
         // Act
         using var response = assigningCast

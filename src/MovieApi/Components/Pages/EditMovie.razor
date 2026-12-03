@@ -1,0 +1,80 @@
+@page "/movies/{Id:int}/edit"
+@attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@using MovieApi.DTOs
+@using MovieApi.Services
+@inject MovieCatalog Catalog
+@inject NavigationManager Navigation
+
+<PageTitle>Edit movie</PageTitle>
+<h1>Edit movie</h1>
+
+@if (Input is not null)
+{
+    <EditForm Model="Input" FormName="edit-movie" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <MovieFields @bind-Value="Input" />
+        <button type="submit">Save changes</button>
+        <a href="@($"/movies/{Id}")">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [SupplyParameterFromForm(FormName = "edit-movie")]
+    private MovieCreateDto? Input { get; set; }
+
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var movie = await Catalog.FindSummaryAsync(Id, RequestContext.RequestAborted);
+        if (movie is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        // Fill the form on GET. A POST already supplied the user's attempted values.
+        Input ??= new MovieCreateDto
+        {
+            Title = movie.Title,
+            Year = movie.Year,
+            Genre = movie.Genre,
+            Duration = movie.Duration,
+            ContentRating = movie.ContentRating
+        };
+
+        if (Input.ContentRating == "")
+        {
+            Input.ContentRating = null;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        var input = Input!;
+        var update = new MovieUpdateDto
+        {
+            Title = input.Title,
+            Year = input.Year,
+            Genre = input.Genre,
+            Duration = input.Duration,
+            // The browser always submits a selection. Null explicitly clears the rating.
+            ContentRating = input.ContentRating
+        };
+
+        if (await Catalog.UpdateAsync(Id, update, RequestContext.RequestAborted))
+        {
+            Navigation.NavigateTo($"/movies/{Id}");
+        }
+        else
+        {
+            // The movie can disappear between the page lookup and the update.
+            Navigation.NotFound();
+        }
+    }
+}

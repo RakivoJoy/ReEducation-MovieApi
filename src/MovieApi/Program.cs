@@ -1,14 +1,102 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Web;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using MovieApi.Components;
 using MovieApi.Data;
 using MovieApi.Extensions;
+using MovieApi.Security;
 using MovieApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Use the application's configured SQL Server database for each scoped context.
+// Register Razor components for static requests and opt-in interactive server components.
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+var entraWeb = builder.Configuration.GetSection("EntraWeb");
+var webSignInConfigured = Guid.TryParse(entraWeb["TenantId"], out var webTenantId)
+    && webTenantId != Guid.Empty
+    && Guid.TryParse(entraWeb["ClientId"], out var webClientId)
+    && webClientId != Guid.Empty;
+var authentication = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme);
+if (webSignInConfigured)
+{
+    // OIDC validates the identity at sign-in. A protected cookie carries the session on later requests.
+    authentication.AddMicrosoftIdentityWebApp(entraWeb);
+    builder.Services.Configure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme, options =>
+    {
+        options.ResponseType = OpenIdConnectResponseType.Code;
+        // PKCE ties the authorization code to the browser's original sign-in challenge.
+        options.UsePkce = true;
+        options.SaveTokens = false;
+        options.RequireHttpsMetadata = true;
+        // Keep Entra's claim names visible and tell ASP.NET Core which ones represent name and role.
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters.NameClaimType = "name";
+        options.TokenValidationParameters.RoleClaimType = "roles";
+    });
+}
+else
+{
+    // The catalog can run locally before a tenant is configured. No local identities are issued.
+    authentication.AddCookie();
+}
+
+builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+{
+    options.Cookie.Name = "__Host-MovieApi";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.Path = "/";
+    options.LoginPath = "/account/sign-in";
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        // A signed-in viewer can authenticate successfully and still lack editor access.
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return context.Response.WriteAsync("Editor access is required.");
+    };
+});
+
+var entraApi = builder.Configuration.GetSection("EntraApi");
+authentication.AddJwtBearer(options =>
+{
+    // The API trusts only v2 tokens for its own registration in the configured tenant.
+    // Without both IDs there is no authority, audience, or signing key to accept a token.
+    if (Guid.TryParse(entraApi["TenantId"], out var tenantId) && tenantId != Guid.Empty
+        && Guid.TryParse(entraApi["ClientId"], out var clientId) && clientId != Guid.Empty)
+    {
+        options.Authority = $"https://login.microsoftonline.com/{tenantId:D}/v2.0";
+        options.Audience = clientId.ToString("D");
+    }
+
+    options.MapInboundClaims = false;
+    options.TokenValidationParameters.RoleClaimType = "roles";
+});
+
+// A browser editor needs a valid session cookie and an app role assigned in Entra.
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(CatalogAuthorization.BrowserEditorPolicy, policy => policy
+        .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
+        .RequireAuthenticatedUser()
+        .RequireRole(CatalogAuthorization.EditorRole))
+    .AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
+        .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+        .RequireAuthenticatedUser()
+        .RequireRole(CatalogAuthorization.EditorRole)
+        // Entra can send multiple delegated scopes in a single space-delimited claim.
+        .RequireAssertion(context => context.User.FindAll("scp").Any(claim => claim.Value
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<CastAssignmentService>();
+builder.Services.AddScoped<MovieCatalog>();
+// Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("MovieApi")
@@ -30,9 +118,36 @@ if (app.Environment.IsDevelopment())
     app.MapGet("/", () => Results.Redirect("/swagger/index.html")).ExcludeFromDescription();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
+// Razor component endpoints use antiforgery middleware to validate browser form submissions.
+app.UseAntiforgery();
 
 app.MapControllers();
+// The return URL is fixed by the app so a sign-in request cannot redirect to an external site.
+app.MapGet("/account/sign-in", () => webSignInConfigured
+    ? Results.Challenge(new AuthenticationProperties { RedirectUri = "/movies" },
+        [OpenIdConnectDefaults.AuthenticationScheme])
+    : Results.Text("Entra sign-in has not been configured.", statusCode: StatusCodes.Status503ServiceUnavailable))
+    .ExcludeFromDescription();
+
+// Sign-out changes session state, so it requires a POST with a valid antiforgery token.
+app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antiforgery) =>
+{
+    if (!await antiforgery.IsRequestValidAsync(context))
+    {
+        return Results.BadRequest();
+    }
+
+    // Clear the local cookie first, then end the remote session when Entra is configured.
+    string[] schemes = webSignInConfigured
+        ? [CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme]
+        : [CookieAuthenticationDefaults.AuthenticationScheme];
+    return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, schemes);
+}).RequireAuthorization().ExcludeFromDescription();
+// Discover the component routes in this assembly and render App as their shared HTML document.
+app.MapStaticAssets();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 // Complete optional development seeding before the application accepts requests.
 app.SeedData();

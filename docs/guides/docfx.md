@@ -4,11 +4,11 @@ From the repository root with the .NET 10 SDK, run:
 
 ```powershell
 dotnet tool restore
-dotnet restore src/MovieApi/MovieApi.csproj
+dotnet build src/MovieApi/MovieApi.csproj --configuration Release -p:GenerateDocumentationFile=true -p:NoWarn=1591
 dotnet docfx docs/docfx.json
 ```
 
-The tool version is pinned in `.config/dotnet-tools.json`. The configuration in `docs/docfx.json` generates API metadata into `docs/api/` and HTML into `docs/_site/`. Run `dotnet docfx serve docs/_site` to preview locally.
+The tool version is pinned in `.config/dotnet-tools.json`. Build the project first so the SDK compiles the Razor components and writes XML documentation next to the assembly. DocFX reads those compiled outputs and generates API metadata into `docs/api/` and HTML into `docs/_site/`. Run `dotnet docfx serve docs/_site` to preview locally.
 
 On a pull request, add `gen-docfx`, open the **DocFX** Actions run, and download **movieapi-docfx** under **Artifacts**. Extract it before serving the site locally.
 

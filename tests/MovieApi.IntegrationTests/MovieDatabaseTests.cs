@@ -1,5 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using MovieApi.Data;
 using MovieApi.Models;
 using Xunit;
@@ -8,6 +10,28 @@ namespace MovieApi.IntegrationTests;
 
 public sealed class MovieDatabaseTests
 {
+    [Fact]
+    public async Task ContentRatingMigrationPreservesExistingMoviesAsUnrated()
+    {
+        // Arrange. Use the original SQL column list so the row exists before the new field.
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var database = testDatabase.CreateContext();
+        await database.GetService<IMigrator>().MigrateAsync("20261127090738_InitialSqlServer");
+        await database.Database.ExecuteSqlRawAsync(
+            "INSERT INTO [Movies] ([Title], [Year], [Genre], [Duration]) VALUES (N'Existing film', 2024, N'Drama', 110)");
+
+        // Act
+        await database.Database.MigrateAsync();
+        var movie = await database.Movies.SingleAsync();
+
+        // Assert
+        Assert.Equal("Existing film", movie.Title);
+        Assert.Equal(2024, movie.Year);
+        Assert.Equal("Drama", movie.Genre);
+        Assert.Equal(110, movie.Duration);
+        Assert.Null(movie.ContentRating);
+    }
+
     [Fact]
     public async Task MovieDetailsRejectsSecondRecordForSameMovie()
     {

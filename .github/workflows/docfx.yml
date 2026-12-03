@@ -24,7 +24,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet tool restore
-      - run: dotnet restore src/MovieApi/MovieApi.csproj
+      - run: dotnet build src/MovieApi/MovieApi.csproj --configuration Release -p:GenerateDocumentationFile=true -p:NoWarn=1591
       - run: dotnet docfx docs/docfx.json
       - uses: actions/upload-artifact@v4
         with:

@@ -5,6 +5,8 @@ namespace MovieApi.DTOs;
 /// <summary>Replacement catalog fields for a movie.</summary>
 public sealed class MovieUpdateDto
 {
+    private string? contentRating;
+
     /// <summary>The required title, up to 200 characters.</summary>
     [Required]
     [StringLength(200)]
@@ -22,4 +24,20 @@ public sealed class MovieUpdateDto
     /// <summary>The runtime, from 1 through 1440 minutes.</summary>
     [Range(1, 1440)]
     public int Duration { get; init; }
+
+    /// <summary>The optional content classification. Omission preserves the current value.</summary>
+    [AllowedValues(null, "G", "PG", "PG-13", "R", "NC-17",
+        ErrorMessage = "Choose G, PG, PG-13, R, NC-17, or leave the movie unrated.")]
+    public string? ContentRating
+    {
+        get => contentRating;
+        init
+        {
+            contentRating = value;
+            // JSON deserialization calls this setter for explicit null and skips it for an omitted field.
+            HasContentRating = true;
+        }
+    }
+
+    internal bool HasContentRating { get; private set; }
 }

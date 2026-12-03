@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
+using MovieApi.Security;
 
 namespace MovieApi.Controllers;
 
@@ -41,6 +43,7 @@ public class ActorsController(MovieDbContext context) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the profile and its resource location.</returns>
     [HttpPost]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto request, CancellationToken cancellationToken)
     {
         var actor = new Actor { Name = request.Name, BirthYear = request.BirthYear };
@@ -56,6 +59,7 @@ public class ActorsController(MovieDbContext context) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the actor is missing.</returns>
     [HttpPut("{id:int}")]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PutActor(int id, ActorUpdateDto request, CancellationToken cancellationToken)
     {
         var updated = await context.Actors.Where(actor => actor.Id == id)

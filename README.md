@@ -36,6 +36,12 @@ Set `ConnectionStrings__MovieApi` to override the connection for another environ
 
 Starting the API with the `http` or `https` launch profile applies pending migrations and fills an empty movie catalog with demo films, details, reviews, and actors. An existing movie catalog is left intact on startup. To skip startup initialization for a local profile, set its `SeedData__Enabled` environment variable to `false`.
 
+## Blazor catalog
+
+The public Blazor catalog is at `/movies`. For optional editor sign-in on your development machine, see [Configure Entra sign-in](docs/guides/blazor-entra.md).
+
+Follow the [Blazor walkthrough](docs/guides/blazor-walkthrough.md) alongside the [22-ticket learning backlog](docs/TODO-BLAZOR.md).
+
 ## Database integration tests
 
 Run `dotnet test MovieApi.slnx`. Database tests create and remove temporary databases named `MovieApiIntegrationTests_<id>` on the local default instance on Windows. For another server, set `MOVIEAPI_TEST_SQLSERVER` to a connection string for a login with permission to create and drop those databases. Use a development or test instance. GitHub Actions starts a disposable SQL Server container for these tests.

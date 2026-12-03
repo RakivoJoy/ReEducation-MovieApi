@@ -1,0 +1,28 @@
+@* Static navigation uses the authenticated principal for the current HTTP request. *@
+<nav aria-label="Main navigation">
+    <a href="/movies">Movies</a>
+    @if (RequestContext.User.Identity?.IsAuthenticated == true)
+    {
+        <span>@RequestContext.User.Identity.Name</span>
+        @* This role check controls the link. The destination independently enforces the editor policy. *@
+        @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
+        {
+            <a href="/movies/create">Add a movie</a>
+        }
+        <form method="post" action="/account/sign-out">
+            @* AntiforgeryToken emits the hidden field paired with the antiforgery cookie. *@
+            <AntiforgeryToken />
+            <button type="submit">Sign out</button>
+        </form>
+    }
+    else
+    {
+        <a href="/account/sign-in">Sign in</a>
+    }
+</nav>
+
+@code {
+    // The renderer passes the current HTTP request down to child components.
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+}

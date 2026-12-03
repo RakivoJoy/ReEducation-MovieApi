@@ -1,19 +1,18 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MovieApi.Data;
 using MovieApi.DTOs;
-using MovieApi.Models;
+using MovieApi.Security;
 using MovieApi.Services;
 
 namespace MovieApi.Controllers;
 
 // ASP.NET Core replaces [controller] with the class name minus the Controller suffix.
 // ApiController enables automatic request binding and returns HTTP 400 for invalid model state.
-// Dependency injection supplies a scoped MovieDbContext through the primary constructor.
+// Dependency injection supplies the scoped catalog and cast services through the primary constructor.
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
-public class MoviesController(MovieDbContext context, CastAssignmentService castAssignment) : ControllerBase
+public class MoviesController(CastAssignmentService castAssignment, MovieCatalog catalog) : ControllerBase
 {
     /// <summary>Lists movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
@@ -24,28 +23,8 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
-        CancellationToken cancellationToken)
-    {
-        IQueryable<Movie> movieQuery = context.Movies;
-        if (!string.IsNullOrWhiteSpace(genre))
-        {
-            movieQuery = movieQuery.Where(movie => movie.Genre == genre);
-        }
-
-        if (year.HasValue)
-        {
-            movieQuery = movieQuery.Where(movie => movie.Year == year.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(actor))
-        {
-            movieQuery = movieQuery.Where(movie => movie.Actors.Any(castActor => castActor.Name == actor));
-        }
-
-        return await movieQuery
-            .Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration))
-            .ToListAsync(cancellationToken);
-    }
+        CancellationToken cancellationToken) =>
+        Ok(await catalog.ListAsync(genre, year, actor, cancellationToken));
 
     /// <summary>Reads a movie's detailed representation through the details route.</summary>
     /// <param name="id">The movie identifier.</param>
@@ -65,38 +44,7 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
 
     private async Task<ActionResult<MovieDetailDto>> FindMovieDetailAsync(int id, CancellationToken cancellationToken)
     {
-        // Separate collection queries avoid returning a row for every review and cast entry combination.
-        var movieDetail = await context.Movies
-            .Where(movie => movie.Id == id)
-            .AsSplitQuery()
-            .Select(movie => new MovieDetailDto(
-                movie.Id,
-                movie.Title,
-                movie.Year,
-                movie.Genre,
-                movie.Duration,
-                movie.Details == null
-                    ? null
-                    : new MovieDetailsDto(
-                        movie.Details.Id,
-                        movie.Details.Synopsis,
-                        movie.Details.Language,
-                        movie.Details.Budget),
-                movie.Reviews
-                    .OrderBy(review => review.Id)
-                    .Select(review => new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating))
-                    .ToList(),
-                movie.Cast
-                    .OrderBy(castMember => castMember.ActorId)
-                    .Select(castMember => new MovieCastMemberDto(
-                        castMember.ActorId,
-                        castMember.Actor.Name,
-                        castMember.Actor.BirthYear)
-                    {
-                        Role = castMember.Role
-                    })
-                    .ToList()))
-            .SingleOrDefaultAsync(cancellationToken);
+        var movieDetail = await catalog.FindDetailAsync(id, cancellationToken);
         return movieDetail is null ? NotFound() : movieDetail;
     }
 
@@ -107,6 +55,7 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 for a new link, 204 for filling a role, 404 for a missing resource, or 409 for an assigned role.</returns>
     [HttpPost("{movieId:int}/actors/{actorId:int}")]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PostMovieActor(
         int movieId, int actorId, MovieActorCreateDto request, CancellationToken cancellationToken)
     {
@@ -126,20 +75,11 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the movie summary and a location for the new resource.</returns>
     [HttpPost]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken)
     {
-        var movie = new Movie
-        {
-            Title = request.Title,
-            Year = request.Year,
-            Genre = request.Genre,
-            Duration = request.Duration
-        };
-        context.Movies.Add(movie);
-        await context.SaveChangesAsync(cancellationToken);
-
-        var summary = new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration);
-        return CreatedAtAction(nameof(GetMovie), new { id = movie.Id }, summary);
+        var summary = await catalog.CreateAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetMovie), new { id = summary.Id }, summary);
     }
 
     /// <summary>Replaces the catalog fields of a movie.</summary>
@@ -148,63 +88,16 @@ public class MoviesController(MovieDbContext context, CastAssignmentService cast
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken)
-    {
-        var movie = await context.Movies.FindAsync([id], cancellationToken);
-        if (movie is null)
-        {
-            return NotFound();
-        }
-
-        movie.Title = request.Title;
-        movie.Year = request.Year;
-        movie.Genre = request.Genre;
-        movie.Duration = request.Duration;
-
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // A concurrent delete makes the resource missing. Other concurrency failures still surface.
-            var movieStillExists = await context.Movies.AnyAsync(candidate => candidate.Id == id, cancellationToken);
-            if (movieStillExists)
-            {
-                throw;
-            }
-
-            return NotFound();
-        }
-
-        return NoContent();
-    }
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
+    public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken) =>
+        await catalog.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();
 
     /// <summary>Deletes a movie.</summary>
     /// <param name="id">The movie identifier.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken)
-    {
-        var movie = await context.Movies.FindAsync([id], cancellationToken);
-        if (movie is null)
-        {
-            return NotFound();
-        }
-
-        // SQL Server cascades the delete to details, reviews, and cast links.
-        context.Movies.Remove(movie);
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // A concurrent delete can remove the row after lookup but before this save.
-            return NotFound();
-        }
-
-        return NoContent();
-    }
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
+    public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken) =>
+        await catalog.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
 }

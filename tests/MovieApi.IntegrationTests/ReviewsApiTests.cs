@@ -19,7 +19,7 @@ public class ReviewsApiTests(WebApplicationFactory<WeatherForecastController> fa
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var reviewsRoute = $"{MoviesRoute}/{movie.Id}/reviews";
         var request = new { ReviewerName = "Robin", Comment = "Engaging", Rating = 4 };

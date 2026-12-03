@@ -1,0 +1,159 @@
+using System.Net;
+using Microsoft.AspNetCore.Mvc.Testing;
+using MovieApi.Controllers;
+using Xunit;
+using static MovieApi.IntegrationTests.MovieApiTestHost;
+
+namespace MovieApi.IntegrationTests;
+
+public class BlazorPageTests(WebApplicationFactory<WeatherForecastController> factory)
+    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+{
+    [Fact]
+    public async Task MoviesRouteRendersRazorPageAsHtml()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+
+        // Act
+        using var response = await client.GetAsync("/movies");
+        var html = await response.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("<h1>Movie catalog</h1>", html, StringComparison.Ordinal);
+        Assert.Contains("The movie catalog is empty.", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task MoviesRouteRendersCatalogFields()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+
+        // Act
+        var html = await client.GetStringAsync("/movies");
+
+        // Assert
+        Assert.Contains($"href=\"/movies/{movie.Id}\">{movie.Title}", html, StringComparison.Ordinal);
+        Assert.Contains(movie.Genre, html, StringComparison.Ordinal);
+        Assert.Contains(">2016</td>", html, StringComparison.Ordinal);
+        Assert.Contains(">116</td>", html, StringComparison.Ordinal);
+        Assert.Contains(">Unrated</td>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CatalogAndDetailsShowAStoredContentRating()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        await using var database = testDatabase.CreateContext();
+        var movie = new Models.Movie
+        {
+            Title = "Rated film", Genre = "Drama", Year = 2024, Duration = 100, ContentRating = "PG-13"
+        };
+        database.Movies.Add(movie);
+        await database.SaveChangesAsync();
+
+        // Act
+        var list = await client.GetStringAsync("/movies");
+        var details = await client.GetStringAsync($"/movies/{movie.Id}");
+
+        // Assert
+        Assert.Contains(">PG-13</td>", list, StringComparison.Ordinal);
+        Assert.Contains("Content rating: PG-13", details, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DetailRouteShowsRelatedDataAndReturnsNotFoundForMissingMovie()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+
+        // Act
+        var html = await client.GetStringAsync($"/movies/{movie.Id}");
+        using var missing = await client.GetAsync("/movies/0");
+
+        // Assert
+        Assert.Contains($"<h1>{movie.Title}</h1>", html, StringComparison.Ordinal);
+        Assert.Contains("A linguist makes first contact.", html, StringComparison.Ordinal);
+        Assert.Contains("Amy Adams", html, StringComparison.Ordinal);
+        Assert.Contains("Thoughtful", html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [Fact]
+    public async Task DevelopmentRootStillOpensSwagger()
+    {
+        // Arrange
+        using var client = CreateClient(factory);
+
+        // Act
+        using var response = await client.GetAsync("/");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("/swagger/index.html", response.RequestMessage?.RequestUri?.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task CatalogStartsWithTenFilteredResults()
+    {
+        // Arrange. Use padded titles so alphabetical order matches the numeric suffix.
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        await using var database = testDatabase.CreateContext();
+        database.Movies.AddRange(Enumerable.Range(1, 12).Select(index => new Models.Movie
+        {
+            Title = $"Practice {index:00}", Genre = "Drama", Year = 2024, Duration = 100
+        }));
+        await AddMovieWithRelationsAsync(app);
+        await database.SaveChangesAsync();
+
+        // Act
+        var html = await client.GetStringAsync("/movies?q=Practice");
+
+        // Assert
+        Assert.Contains(">Practice 01</a>", html, StringComparison.Ordinal);
+        Assert.Contains(">Practice 10</a>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Practice 11</a>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Arrival</a>", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("riva", true, false)]
+    [InlineData("  ", true, true)]
+    [InlineData("missing title", false, false)]
+    public async Task CatalogSearchMatchesPartialTitlesAndTrimsWhitespace(
+        string query, bool showsArrival, bool showsOtherMovie)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        await AddMovieWithRelationsAsync(app);
+        await using var database = testDatabase.CreateContext();
+        database.Movies.Add(new Models.Movie { Title = "Other film", Genre = "Drama", Year = 2024, Duration = 100 });
+        await database.SaveChangesAsync();
+
+        // Act
+        var html = await client.GetStringAsync($"/movies?q={Uri.EscapeDataString(query)}");
+
+        // Assert
+        Assert.Equal(showsArrival, html.Contains(">Arrival</a>", StringComparison.Ordinal));
+        Assert.Equal(showsOtherMovie, html.Contains(">Other film</a>", StringComparison.Ordinal));
+        Assert.Equal(!showsArrival, html.Contains("No movies match your search.", StringComparison.Ordinal));
+    }
+}

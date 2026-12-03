@@ -1,0 +1,43 @@
+@using MovieApi.DTOs
+@* Editor carries the parent binding's field prefix into this reusable group of inputs. *@
+@inherits Editor<MovieCreateDto>
+
+@* ValidationMessage reads the EditForm's errors for the named property. The description links it to the input. *@
+<div>
+    <label for="title">Title</label>
+    <InputText id="title" @bind-Value="Value.Title" aria-describedby="title-error" />
+    <div id="title-error"><ValidationMessage For="() => Value.Title" /></div>
+</div>
+<div>
+    <label for="year">Year</label>
+    <InputNumber id="year" @bind-Value="Value.Year" aria-describedby="year-error" />
+    <div id="year-error"><ValidationMessage For="() => Value.Year" /></div>
+</div>
+<div>
+    <label for="genre">Genre</label>
+    <InputText id="genre" @bind-Value="Value.Genre" aria-describedby="genre-error" />
+    <div id="genre-error"><ValidationMessage For="() => Value.Genre" /></div>
+</div>
+<div>
+    <label for="duration">Runtime (minutes)</label>
+    <InputNumber id="duration" @bind-Value="Value.Duration" aria-describedby="duration-error" />
+    <div id="duration-error"><ValidationMessage For="() => Value.Duration" /></div>
+</div>
+
+<div>
+    <label for="content-rating">Content rating</label>
+    @* The empty option maps to an unrated movie. Static form mapping supplies the selected value on POST. *@
+    <InputSelect id="content-rating" @bind-Value="Value.ContentRating" aria-describedby="content-rating-error">
+        @* The selected attribute tells the browser which option to show in the initial server-rendered HTML. *@
+        <option value="" selected="@(Value.ContentRating is null)">Unrated</option>
+        @foreach (var rating in Ratings)
+        {
+            <option value="@rating" selected="@(Value.ContentRating == rating)">@rating</option>
+        }
+    </InputSelect>
+    <div id="content-rating-error"><ValidationMessage For="() => Value.ContentRating" /></div>
+</div>
+
+@code {
+    private static readonly string[] Ratings = ["G", "PG", "PG-13", "R", "NC-17"];
+}
