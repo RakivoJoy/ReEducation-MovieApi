@@ -42,7 +42,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-03 | 1 | 1 | Move request and response DTOs into Core | 8 | 9 | 8 | 576 | Done |
 | CA-04 | 1 | 1 | Move EF Core context and mappings into Data | 10 | 9 | 7 | 630 | Done |
 | CA-05 | 1 | 1 | Relocate SQL Server migrations and design-time commands | 10 | 9 | 6 | 540 | Done |
-| CA-06 | 1 | 1 | Move database seeding into Data | 8 | 9 | 7 | 504 | Later |
+| CA-06 | 1 | 1 | Move database seeding into Data | 8 | 9 | 7 | 504 | In progress |
 | CA-07 | 1 | 1 | Update tooling for the new assembly locations | 7 | 8 | 7 | 392 | Later |
 | CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Later |
 | CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Later |
@@ -130,7 +130,9 @@ EF CLI listed both existing migration IDs from Data. SQL Server tests verified f
 
 - [ ] The host calls Data for development initialization. Migrations run before seeding, and a second run preserves the existing catalog.
 
-**Completion** Pending.
+**Completion**
+
+Startup still gates seeding to development. Data now owns migration and idempotent demo initialization. All seeding tests passed before expanding the catalog.
 
 ### CA-07 Update tooling for the new assembly locations
 
