@@ -48,7 +48,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Done |
 | CA-10 | 2 | 2 | Define and implement the review repository | 8 | 9 | 7 | 504 | Done |
 | CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Done |
-| CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Later |
+| CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Done |
 | CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Later |
 | CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Later |
 | CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Later |
@@ -170,9 +170,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-12 Add the scoped Unit of Work
 
-- [ ] Define IUnitOfWork in Core, implement it in Data and register it with AddScoped. Repositories share the same MovieDbContext per scope. CompleteAsync saves changes and a test demonstrates the scope boundary.
+- [x] Define IUnitOfWork in Core, implement it in Data and register it with AddScoped. Repositories share the same MovieDbContext per scope. CompleteAsync saves changes and a test demonstrates the scope boundary.
 
-**Completion** Pending.
+**Completion** A SQL Server test verified that CompleteAsync saves changes staged through two repositories in the same scope and that other scopes only read the committed changes. All 108 Release tests passed.
 
 ### CA-13 Integrate Unit of Work through the movie controller
 
