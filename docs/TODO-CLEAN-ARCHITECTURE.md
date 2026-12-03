@@ -45,7 +45,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-06 | 1 | 1 | Move database seeding into Data | 8 | 9 | 7 | 504 | Done |
 | CA-07 | 1 | 1 | Update tooling for the new assembly locations | 7 | 8 | 7 | 392 | Done |
 | CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Done |
-| CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Later |
+| CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Done |
 | CA-10 | 2 | 2 | Define and implement the review repository | 8 | 9 | 7 | 504 | Later |
 | CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Later |
 | CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Later |
@@ -154,7 +154,7 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 - [ ] Core owns IActorRepository and SQL Server tests confirm the existing actor list, lookup, create and update behavior.
 
-**Completion** Pending.
+**Completion** The actor API exercises the scoped repository in SQL Server. All 107 Release tests passed.
 
 ### CA-10 Define and implement the review repository
 
