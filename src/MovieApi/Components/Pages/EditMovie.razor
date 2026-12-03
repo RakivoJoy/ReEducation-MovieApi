@@ -3,6 +3,7 @@
 @using MovieApi.DTOs
 @using MovieApi.Services
 @inject MovieCatalog Catalog
+@inject MovieQueries Queries
 @inject NavigationManager Navigation
 
 <PageTitle>Edit movie</PageTitle>
@@ -31,7 +32,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        var movie = await Catalog.FindSummaryAsync(Id, RequestContext.RequestAborted);
+        var movie = await Queries.FindSummaryAsync(Id, RequestContext.RequestAborted);
         if (movie is null)
         {
             Navigation.NotFound();

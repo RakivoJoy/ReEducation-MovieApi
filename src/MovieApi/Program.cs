@@ -96,6 +96,7 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddControllers();
 builder.Services.AddScoped<CastAssignmentService>();
 builder.Services.AddScoped<MovieCatalog>();
+builder.Services.AddScoped<MovieQueries>();
 // Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
 {
