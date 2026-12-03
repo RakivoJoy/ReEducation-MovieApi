@@ -49,7 +49,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-10 | 2 | 2 | Define and implement the review repository | 8 | 9 | 7 | 504 | Done |
 | CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Done |
 | CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Done |
-| CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Later |
+| CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Done |
 | CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Later |
 | CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Later |
 | CA-16 | 2 | 4 services, 8 | Create service contracts and ServiceManager | 10 | 9 | 7 | 630 | Later |
@@ -176,9 +176,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-13 Integrate Unit of Work through the movie controller
 
-- [ ] Verify movie reads and writes through the temporary Del 3 wiring, including 201 Location, 404, and concurrent-delete behavior.
+- [x] Verify movie reads and writes through the temporary Del 3 wiring, including 201 Location, 404, and concurrent-delete behavior.
 
-**Completion** Pending.
+**Completion** Movie and cast reads and writes go through the scoped Unit of Work. The existing HTTP tests verified 201 Location, missing resources and concurrent deletes. All 108 Release tests passed.
 
 ### CA-14 Integrate Unit of Work through the actor controller
 
