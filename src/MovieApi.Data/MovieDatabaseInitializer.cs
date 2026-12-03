@@ -1,6 +1,9 @@
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
 
 namespace MovieApi.Data;
+
+//EXPLANATION: MovieDatabaseInitializer was added to avoid a race condition when multiple instances of the application start at the same time and try to seed the database. The lock ensures that only one instance can seed the database at a time, preventing duplicate entries and potential conflicts.
 
 /// <summary>Initializes the database and development movie catalog.</summary>
 public static class MovieDatabaseInitializer
