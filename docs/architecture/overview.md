@@ -1,8 +1,10 @@
 # MovieApi architecture
 
-ASP.NET Core routes HTTP requests to the movie, actor, and review controllers. Controllers use request DTOs for input and project database results into response DTOs. The movie controller delegates cast-role assignment to `CastAssignmentService`, then maps the outcome to an HTTP response.
+ASP.NET Core routes HTTP requests to the movie, actor, and review controllers in the `MovieApi` host. Blazor pages run in the same host. Movie actions delegate catalog reads and writes to `MovieQueries` and `MovieCatalog`, and the cast action delegates role assignment to `CastAssignmentService`.
 
-The controllers and cast assignment service use a scoped `MovieDbContext`. EF Core maps the domain entities to SQL Server and translates their queries and updates. For example, the database stores a role on the `MovieActor` join row, and the API exposes it in a movie's cast response.
+The host references `MovieApi.Data`, which references `MovieApi.Core`. Core owns the entities and request and response DTOs. Data owns the scoped <xref:MovieApi.Data.MovieDbContext>, SQL Server mappings, migrations, and demo initialization. The host decides when development seeding is enabled. Data applies migrations and seeds an empty catalog.
+
+EF Core translates the application's queries and updates into SQL. For example, SQL Server stores a role on the `MovieActor` join row, and the API exposes it in a movie's cast response.
 
 ## Diagrams
 
