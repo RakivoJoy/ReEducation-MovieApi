@@ -41,7 +41,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-02 | 1 | 1 | Move entities into Core | 9 | 9 | 8 | 648 | Done |
 | CA-03 | 1 | 1 | Move request and response DTOs into Core | 8 | 9 | 8 | 576 | Done |
 | CA-04 | 1 | 1 | Move EF Core context and mappings into Data | 10 | 9 | 7 | 630 | Done |
-| CA-05 | 1 | 1 | Relocate SQL Server migrations and design-time commands | 10 | 9 | 6 | 540 | Later |
+| CA-05 | 1 | 1 | Relocate SQL Server migrations and design-time commands | 10 | 9 | 6 | 540 | Done |
 | CA-06 | 1 | 1 | Move database seeding into Data | 8 | 9 | 7 | 504 | Later |
 | CA-07 | 1 | 1 | Update tooling for the new assembly locations | 7 | 8 | 7 | 392 | Later |
 | CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Later |
@@ -120,9 +120,11 @@ The context and mappings now live in Data. The host still locates the original m
 
 ### CA-05 Relocate SQL Server migrations and design-time commands
 
-- [ ] EF lists and applies both existing migration IDs with Data as the target and MovieApi as the startup project. A populated database upgrades without an extra migration or data reset.
+- [x] EF lists and applies both existing migration IDs with Data as the target and MovieApi as the startup project. A populated database upgrades without an extra migration or data reset.
 
-**Completion** Pending.
+**Completion**
+
+EF CLI listed both existing migration IDs from Data. SQL Server tests verified fresh application and a populated database upgrade without data loss.
 
 ### CA-06 Move database seeding into Data
 

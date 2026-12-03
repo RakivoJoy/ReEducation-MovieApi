@@ -11,6 +11,20 @@ namespace MovieApi.IntegrationTests;
 public sealed class MovieDatabaseTests
 {
     [Fact]
+    public async Task OriginalMigrationsAreDiscoveredAndAppliedFromData()
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var database = testDatabase.CreateContext();
+        string[] expected = ["20261127090738_InitialSqlServer", "20261202104142_AddMovieContentRating"];
+
+        await database.Database.MigrateAsync();
+        var applied = await database.Database.GetAppliedMigrationsAsync();
+
+        Assert.Equal(expected, applied);
+        Assert.Empty(await database.Database.GetPendingMigrationsAsync());
+    }
+
+    [Fact]
     public async Task ContentRatingMigrationPreservesExistingMoviesAsUnrated()
     {
         // Arrange. Use the original SQL column list so the row exists before the new field.
