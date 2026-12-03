@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
+using MovieApi.Repositories;
 using MovieApi.Security;
 using MovieApi.Services;
 
@@ -17,7 +18,7 @@ namespace MovieApi.Controllers;
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
-public class MoviesController(CastAssignmentService castAssignment, MovieCatalog catalog, MovieQueries queries) : ControllerBase
+public class MoviesController(CastAssignmentService castAssignment, MovieCatalog catalog, IMovieRepository queries) : ControllerBase
 {
     /// <summary>Lists movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>

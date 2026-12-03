@@ -4,11 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
+using MovieApi.Repositories;
 
 namespace MovieApi.Services;
 
 /// <summary>Provides movie catalog write operations for API and Razor component requests.</summary>
-public sealed class MovieCatalog(MovieDbContext context)
+public sealed class MovieCatalog(MovieDbContext context, IMovieRepository movies)
 {
     internal async Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken)
     {
@@ -20,7 +21,7 @@ public sealed class MovieCatalog(MovieDbContext context)
             Duration = input.Duration,
             ContentRating = input.ContentRating
         };
-        context.Movies.Add(movie);
+        movies.Add(movie);
         await context.SaveChangesAsync(cancellationToken);
         return new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration)
         {
@@ -30,7 +31,7 @@ public sealed class MovieCatalog(MovieDbContext context)
 
     internal async Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken)
     {
-        var movie = await context.Movies.FindAsync([id], cancellationToken);
+        var movie = await movies.FindForUpdateAsync(id, cancellationToken);
         if (movie is null)
         {
             return false;
@@ -52,7 +53,7 @@ public sealed class MovieCatalog(MovieDbContext context)
         catch (DbUpdateConcurrencyException)
         {
             // A concurrent delete makes the resource missing. Other concurrency failures still surface.
-            var movieStillExists = await context.Movies.AnyAsync(candidate => candidate.Id == id, cancellationToken);
+            var movieStillExists = await movies.ExistsAsync(id, cancellationToken);
             if (movieStillExists)
             {
                 throw;
@@ -66,14 +67,14 @@ public sealed class MovieCatalog(MovieDbContext context)
 
     internal async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
     {
-        var movie = await context.Movies.FindAsync([id], cancellationToken);
+        var movie = await movies.FindForUpdateAsync(id, cancellationToken);
         if (movie is null)
         {
             return false;
         }
 
         // SQL Server cascades the delete to details, reviews, and cast links.
-        context.Movies.Remove(movie);
+        movies.Remove(movie);
         try
         {
             await context.SaveChangesAsync(cancellationToken);

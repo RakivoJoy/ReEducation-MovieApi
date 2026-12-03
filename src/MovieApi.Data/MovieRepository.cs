@@ -4,16 +4,16 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Data;
+using MovieApi.Repositories;
 using MovieApi.DTOs;
 using MovieApi.Models;
 
-namespace MovieApi.Services;
+namespace MovieApi.Data;
 
 /// <summary>Reads movie catalog summaries and details.</summary>
-public sealed class MovieQueries(MovieDbContext context)
+public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
 {
-    internal async Task<List<MovieDto>> ListAsync(
+    public async Task<List<MovieDto>> ListAsync(
         string? genre, int? year, string? actor, CancellationToken cancellationToken)
     {
         IQueryable<Movie> movies = context.Movies;
@@ -36,17 +36,17 @@ public sealed class MovieQueries(MovieDbContext context)
             .ToListAsync(cancellationToken);
     }
 
-    internal static IQueryable<MovieDto> ProjectSummaries(IQueryable<Movie> movies) =>
+    private static IQueryable<MovieDto> ProjectSummaries(IQueryable<Movie> movies) =>
         movies.Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration)
         {
             ContentRating = movie.ContentRating
         });
 
-    internal Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken) =>
+    public Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken) =>
         ProjectSummaries(context.Movies.Where(movie => movie.Id == id))
             .SingleOrDefaultAsync(cancellationToken);
 
-    internal async Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken)
+    public async Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken)
     {
         // Separate collection queries avoid returning a row for every review and cast entry combination.
         var movieDetail = await context.Movies
@@ -86,7 +86,7 @@ public sealed class MovieQueries(MovieDbContext context)
         return movieDetail;
     }
 
-    internal async Task<(List<Movie> Items, int Total)> ReadPageAsync(
+    public async Task<(List<Movie> Items, int Total)> ReadPageAsync(
         string? title, int startIndex, int? count,
         Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken)
     {
@@ -101,6 +101,16 @@ public sealed class MovieQueries(MovieDbContext context)
 
         return (await page.ToListAsync(cancellationToken), total);
     }
+
+    public ValueTask<Movie?> FindForUpdateAsync(int id, CancellationToken cancellationToken) =>
+        context.Movies.FindAsync([id], cancellationToken);
+
+    public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
+        context.Movies.AnyAsync(movie => movie.Id == id, cancellationToken);
+
+    public void Add(Movie movie) => context.Movies.Add(movie);
+
+    public void Remove(Movie movie) => context.Movies.Remove(movie);
 
     private static IQueryable<Movie> FilterByTitle(IQueryable<Movie> movies, string? title)
     {

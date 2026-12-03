@@ -44,7 +44,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-05 | 1 | 1 | Relocate SQL Server migrations and design-time commands | 10 | 9 | 6 | 540 | Done |
 | CA-06 | 1 | 1 | Move database seeding into Data | 8 | 9 | 7 | 504 | Done |
 | CA-07 | 1 | 1 | Update tooling for the new assembly locations | 7 | 8 | 7 | 392 | Done |
-| CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Later |
+| CA-08 | 2 | 2 | Define and implement the movie repository | 10 | 9 | 7 | 630 | Done |
 | CA-09 | 2 | 2 | Define and implement the actor repository | 8 | 9 | 8 | 576 | Later |
 | CA-10 | 2 | 2 | Define and implement the review repository | 8 | 9 | 7 | 504 | Later |
 | CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Later |
@@ -146,9 +146,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-08 Define and implement the movie repository
 
-- [ ] Core owns IMovieRepository. The Data implementation supports get, list, existence, add, update and remove through an injected scoped context. SQL filtering and detail projections are preserved.
+- [x] Core owns IMovieRepository. The Data implementation supports get, list, existence, add, update and remove through an injected scoped context. SQL filtering and detail projections are preserved.
 
-**Completion** Pending.
+**Completion** The scoped Data repository owns the SQL queries and tracked movie operations. All 107 Release tests passed.
 
 ### CA-09 Define and implement the actor repository
 

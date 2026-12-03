@@ -1,8 +1,8 @@
 @* The route matches integer IDs and supplies the value to the Id parameter. *@
 @page "/movies/{Id:int}"
 @using MovieApi.DTOs
-@using MovieApi.Services
-@inject MovieQueries Queries
+@using MovieApi.Repositories
+@inject IMovieRepository Queries
 @inject NavigationManager Navigation
 
 <PageTitle>@(movie?.Title ?? "Movie not found")</PageTitle>
