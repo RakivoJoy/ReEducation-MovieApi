@@ -50,7 +50,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-11 | 2 | 2 | Encapsulate cast assignment persistence | 9 | 9 | 7 | 567 | Done |
 | CA-12 | 2 | 2 | Add the scoped Unit of Work | 10 | 9 | 7 | 630 | Done |
 | CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Done |
-| CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Later |
+| CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Done |
 | CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Later |
 | CA-16 | 2 | 4 services, 8 | Create service contracts and ServiceManager | 10 | 9 | 7 | 630 | Later |
 | CA-17 | 2 | 4 services, 8 | Route movie and cast actions through services | 10 | 9 | 6 | 540 | Later |
@@ -182,9 +182,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-14 Integrate Unit of Work through the actor controller
 
-- [ ] The actor HTTP scenarios keep their current statuses and payloads while using IUnitOfWork.
+- [x] The actor HTTP scenarios keep their current statuses and payloads while using IUnitOfWork.
 
-**Completion** Pending.
+**Completion** The actor controller accesses its repository through IUnitOfWork and saves new actors through CompleteAsync. Existing actor status and payload tests passed with all 108 Release tests.
 
 ### CA-15 Integrate Unit of Work through the review controller
 

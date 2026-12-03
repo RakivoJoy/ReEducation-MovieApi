@@ -3,7 +3,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using MovieApi.Repositories;
@@ -14,7 +13,7 @@ namespace MovieApi.Controllers;
 /// <summary>Exposes standalone actor profile endpoints.</summary>
 [ApiController]
 [Route("api/actors")]
-public class ActorsController(MovieDbContext context, IActorRepository actors) : ControllerBase
+public class ActorsController(IUnitOfWork work) : ControllerBase
 {
     /// <summary>Lists standalone actor profiles ordered by identifier.</summary>
     /// <param name="cancellationToken">Cancels work for the request.</param>
@@ -22,7 +21,7 @@ public class ActorsController(MovieDbContext context, IActorRepository actors) :
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors(CancellationToken cancellationToken)
     {
-        return await actors.ListAsync(cancellationToken);
+        return await work.Actors.ListAsync(cancellationToken);
     }
 
     /// <summary>Reads a standalone actor profile.</summary>
@@ -32,7 +31,7 @@ public class ActorsController(MovieDbContext context, IActorRepository actors) :
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ActorDto>> GetActor(int id, CancellationToken cancellationToken)
     {
-        var actor = await actors.FindAsync(id, cancellationToken);
+        var actor = await work.Actors.FindAsync(id, cancellationToken);
 
         return actor is null ? NotFound() : actor;
     }
@@ -46,8 +45,8 @@ public class ActorsController(MovieDbContext context, IActorRepository actors) :
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto request, CancellationToken cancellationToken)
     {
         var actor = new Actor { Name = request.Name, BirthYear = request.BirthYear };
-        actors.Add(actor);
-        await context.SaveChangesAsync(cancellationToken);
+        work.Actors.Add(actor);
+        await work.CompleteAsync(cancellationToken);
 
         return CreatedAtAction(nameof(GetActor), new { id = actor.Id }, new ActorDto(actor.Id, actor.Name, actor.BirthYear));
     }
@@ -61,6 +60,6 @@ public class ActorsController(MovieDbContext context, IActorRepository actors) :
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PutActor(int id, ActorUpdateDto request, CancellationToken cancellationToken)
     {
-        return await actors.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();
+        return await work.Actors.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();
     }
 }
