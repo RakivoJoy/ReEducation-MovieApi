@@ -220,6 +220,27 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         Assert.Equal(expectedRating, saved.ContentRating);
     }
 
+    [Fact]
+    public async Task ViewerCannotSubmitMovieEdit()
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        var movie = await AddMovieWithRelationsAsync(app);
+        using var viewer = CreateBrowserClient(app, isEditor: false);
+        var token = await GetFormTokenAsync(viewer, "/movies");
+        using var form = MovieForm("edit-movie", "Viewer edit", token);
+
+        using var response = await viewer.PostAsync($"/movies/{movie.Id}/edit", form);
+        await using var database = testDatabase.CreateContext();
+        var saved = await database.Movies.SingleAsync(item => item.Id == movie.Id);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(movie.Title, saved.Title);
+        Assert.Equal(movie.Year, saved.Year);
+        Assert.Equal(movie.Genre, saved.Genre);
+        Assert.Equal(movie.Duration, saved.Duration);
+    }
+
     private static HttpClient CreateBrowserClient(WebApplicationFactory<WeatherForecastController> app, bool? isEditor)
     {
         var client = app.CreateClient(new WebApplicationFactoryClientOptions

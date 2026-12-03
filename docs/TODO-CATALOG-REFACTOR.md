@@ -8,7 +8,7 @@ Use the [ICE backlog template](templates/ICE-BACKLOG.md). Score impact, confiden
 
 | ID | Backlog item | Principle | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| REF-01 | Verify that viewers cannot submit movie edits | Behavior-based testing | 9 | 9 | 8 | 648 | Ready |
+| REF-01 | Verify that viewers cannot submit movie edits | Behavior-based testing | 9 | 9 | 8 | 648 | Done |
 | REF-02 | Verify grid ordering when movies share a title | Behavior-based testing | 8 | 9 | 8 | 576 | Ready |
 | REF-03 | Separate movie reads from writes | Single Responsibility | 9 | 9 | 7 | 567 | Ready |
 | REF-04 | Move grid data loading out of Razor markup | Single Responsibility | 8 | 8 | 6 | 384 | Later |
@@ -22,12 +22,12 @@ The existing Blazor coverage checks access to the create page and exercises succ
 
 **Acceptance criteria**
 
-- [ ] A signed-in viewer’s direct POST to the edit URL returns `403`, and the saved movie stays unchanged.
-- [ ] The existing editor test still proves that an authorized edit persists.
+- [x] A signed-in viewer’s direct POST to the edit URL returns `403`, and the saved movie stays unchanged.
+- [x] The existing editor test still proves that an authorized edit persists.
 
 **Completion**
 
-Pending.
+The focused Blazor form suite passed. The viewer used a valid antiforgery token, received 403, and the saved movie fields stayed unchanged.
 
 ### REF-02 Verify grid ordering when movies share a title
 
