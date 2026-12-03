@@ -10,7 +10,7 @@ Use the [ICE backlog template](templates/ICE-BACKLOG.md). Score impact, confiden
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | REF-01 | Verify that viewers cannot submit movie edits | Behavior-based testing | 9 | 9 | 8 | 648 | Done |
 | REF-02 | Verify grid ordering when movies share a title | Behavior-based testing | 8 | 9 | 8 | 576 | Done |
-| REF-03 | Separate movie reads from writes | Single Responsibility | 9 | 9 | 7 | 567 | In progress |
+| REF-03 | Separate movie reads from writes | Single Responsibility | 9 | 9 | 7 | 567 | Done |
 | REF-04 | Move grid data loading out of Razor markup | Single Responsibility | 8 | 8 | 6 | 384 | Later |
 | REF-05 | Share movie validation limits | DRY | 6 | 9 | 8 | 432 | Ready |
 
@@ -48,12 +48,14 @@ Apply the **Single Responsibility Principle** by giving movie queries one home. 
 
 **Acceptance criteria**
 
-- [ ] Existing API filters still combine correctly and return summaries. Both detail routes return the same representation and a missing ID returns `404`.
-- [ ] Blazor still renders details and prefills editor forms. API creation still returns a working `Location` URL.
+- [x] Existing API filters still combine correctly and return summaries. Both detail routes return the same representation and a missing ID returns `404`.
+- [x] Blazor still renders details and prefills editor forms. API creation still returns a working `Location` URL.
 
 **Completion**
 
 The API list and both editor prefill paths now use MovieQueries. Focused API and Blazor tests passed. Detail extraction is pending.
+
+The movie API, catalog page, and editor form tests passed. Both detail routes use MovieQueries, alongside SQL Server summary reads. Catalog writes stay in MovieCatalog.
 
 ### REF-04 Move grid data loading out of Razor markup
 

@@ -44,7 +44,7 @@ public class MoviesController(CastAssignmentService castAssignment, MovieCatalog
 
     private async Task<ActionResult<MovieDetailDto>> FindMovieDetailAsync(int id, CancellationToken cancellationToken)
     {
-        var movieDetail = await catalog.FindDetailAsync(id, cancellationToken);
+        var movieDetail = await queries.FindDetailAsync(id, cancellationToken);
         return movieDetail is null ? NotFound() : movieDetail;
     }
 
