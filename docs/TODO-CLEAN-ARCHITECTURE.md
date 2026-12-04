@@ -56,7 +56,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-17 | 2 | 4 services, 8 | Route movie and cast actions through services | 10 | 9 | 6 | 540 | Done |
 | CA-18 | 2 | 4 services, 8 | Route actor actions through services | 8 | 9 | 8 | 576 | Done |
 | CA-19 | 2 | 4 services, 8 | Route review actions through services | 8 | 9 | 7 | 504 | Done |
-| CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Later |
+| CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Done |
 | CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Later |
 | CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Later |
 | CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Later |
@@ -218,9 +218,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-20 Route Blazor forms and details through services
 
-- [ ] Public details and authorized create, edit, and delete still work. Browser auth, antiforgery, and field validation stay at the web boundary.
+- [x] Public details and authorized create, edit, and delete still work. Browser auth, antiforgery, and field validation stay at the web boundary.
 
-**Completion** Pending.
+**Completion** Public details and authorized forms use IMovieService. The full Release suite passed, including Blazor authorization, antiforgery, form validation, and catalog behavior.
 
 ### CA-21 Route the Blazor grid through a scoped read operation
 

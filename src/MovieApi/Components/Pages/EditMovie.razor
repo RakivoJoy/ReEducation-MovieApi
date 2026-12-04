@@ -1,10 +1,8 @@
 @page "/movies/{Id:int}/edit"
 @attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
 @using MovieApi.DTOs
-@using MovieApi.Repositories
-@using MovieApi.Services
-@inject MovieCatalog Catalog
-@inject IMovieRepository Queries
+@using MovieApi.Service.Contracts
+@inject IMovieService Movies
 @inject NavigationManager Navigation
 
 <PageTitle>Edit movie</PageTitle>
@@ -33,7 +31,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        var movie = await Queries.FindSummaryAsync(Id, RequestContext.RequestAborted);
+        var movie = await Movies.FindSummaryAsync(Id, RequestContext.RequestAborted);
         if (movie is null)
         {
             Navigation.NotFound();
@@ -69,7 +67,7 @@
             ContentRating = input.ContentRating
         };
 
-        if (await Catalog.UpdateAsync(Id, update, RequestContext.RequestAborted))
+        if (await Movies.UpdateAsync(Id, update, RequestContext.RequestAborted))
         {
             Navigation.NavigateTo($"/movies/{Id}");
         }

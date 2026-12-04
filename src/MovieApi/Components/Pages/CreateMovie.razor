@@ -2,8 +2,8 @@
 @* Static page authorization runs on the server for both the GET and the submitted POST. *@
 @attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
 @using MovieApi.DTOs
-@using MovieApi.Services
-@inject MovieCatalog Catalog
+@using MovieApi.Service.Contracts
+@inject IMovieService Movies
 @inject NavigationManager Navigation
 
 <PageTitle>Add a movie</PageTitle>
@@ -40,7 +40,7 @@
 
     private async Task SaveAsync()
     {
-        var movie = await Catalog.CreateAsync(Input, RequestContext.RequestAborted);
+        var movie = await Movies.CreateAsync(Input, RequestContext.RequestAborted);
         // Navigating after the POST gives the browser a result page it can refresh safely.
         Navigation.NavigateTo($"/movies/{movie.Id}");
     }

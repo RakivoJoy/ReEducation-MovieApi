@@ -104,8 +104,7 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<ICastAssignmentRepository, CastAssignmentRepository>();
-builder.Services.AddScoped<MovieCatalog>();
-builder.Services.AddScoped<IMovieService>(services => services.GetRequiredService<MovieCatalog>());
+builder.Services.AddScoped<IMovieService, MovieCatalog>();
 builder.Services.AddScoped<IActorService, ActorService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IServiceManager, ServiceManager>();
