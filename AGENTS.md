@@ -169,19 +169,31 @@ When implementing a feature:
 3. Follow existing project conventions.
 4. Add or update tests where appropriate.
 5. Build and run relevant tests when possible.
-6. For tracked work, follow the backlog commit rules below.
+6. For tracked work, follow the atomic commit rules below.
 7. Report what changed and any remaining issues.
 
 Do not rewrite unrelated code or perform broad refactoring without justification.
 
 When creating a backlog, use the [ICE backlog template](docs/templates/ICE-BACKLOG.md) for scoring, status, and acceptance criteria. Follow the format of an existing backlog when updating it.
 
-### Backlog commit rules
+### Atomic commits for backlog work
 
-- Work on one backlog item at a time. Every implemented item must have at least one dedicated commit. Each commit may cover only one backlog item, even when items touch the same files.
-- Commit the item's actual changes and its backlog Markdown update together. Include the item ID in the commit message. Record the current status and check only verified acceptance criteria.
-- If an item needs multiple commits, keep each commit focused on that item. If a check is pending, commit the changes with the item marked **In progress**. A later verification commit may record the result after it is observed.
-- Before starting the next item, review the staged diff and commit the current item. Before reporting completion, check that each item has its own commit with both the implementation and its corresponding backlog update.
+- Work on one backlog item at a time. Include its ID in every commit for that item. Keep unrelated changes and other tickets out of the staged diff.
+- Split larger tickets into smaller commits, each with one independently verifiable purpose. Identify those steps before editing when the split is apparent. A small ticket can fit in one commit.
+- Keep each commit buildable. Include the implementation, tests, and wiring needed to verify that step. Keep tightly coupled changes together when splitting them would break the build or leave behavior that cannot be exercised.
+- Review the staged diff and run relevant checks before committing each step. Use a commit subject that describes what that step changes, so a reviewer can understand the sequence from the Git history.
+- Update the backlog with the implementation commits. Keep the item **In progress** while work or required checks are pending. Mark it **Done** when all acceptance criteria have been verified. A later verification commit may record a check that was pending.
+
+For example, CA-16 could have been delivered as three commits:
+
+1. `Codex: CA-16 Translate persistence concurrency failures at the Data boundary` — Add the shared exception, translate it in Data, and update the existing caller in the same commit. Run the concurrent-delete tests.
+2. `Codex: CA-16 Add the catalog service contracts` — Add the contracts project and its interfaces. Build the solution and check that the contracts project references Core.
+3. `Codex: CA-16 Implement and register the scoped catalog services` — Move the movie service, implement the actor and review services, and register them with the service manager. Keep the implementations and DI wiring together. Run the full suite and record the result in the backlog.
+
+### Interactive work outside the backlog
+
+- Leave changes uncommitted unless the user asks for a commit. This applies to ad hoc fixes, experiments, examples, and documentation edits outside a tracked ticket.
+- If the user asks for commits, use the same atomic approach. For example, a requested behavior fix and its regression test belong in one commit. An independent documentation improvement can be committed separately.
 
 Do not silently change public APIs, database schemas or project architecture.
 
