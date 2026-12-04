@@ -12,6 +12,7 @@ using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
 
+/// <summary>Examples of scope lifetime, tracked changes, and SQL Server save behavior.</summary>
 public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastController> factory)
     : IClassFixture<WebApplicationFactory<WeatherForecastController>>
 {
@@ -23,7 +24,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastControl
         using var first = services.CreateScope();
         using var second = services.CreateScope();
 
-        // Act
+        // A scope caches one instance per scoped registration. A second scope starts its own unit of work.
         var work = first.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         // Assert
@@ -38,7 +39,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastControl
         await using var database = new SqlServerTestDatabase();
         await using var app = await CreateAppAsync(factory, database);
 
-        // Act
+        // Add puts the actor in EF's change tracker. Disposing the scope discards that tracker without saving.
         await using (var writer = app.Services.CreateAsyncScope())
         {
             var work = writer.ServiceProvider.GetRequiredService<IUnitOfWork>();
@@ -63,11 +64,14 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastControl
         var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
 
+        // The directly resolved repository and the Unit of Work use the same scoped context.
+        // Both Add calls stage inserts for a single SaveChangesAsync call.
         writer.ServiceProvider.GetRequiredService<IMovieRepository>().Add(movie);
         work.Actors.Add(actor);
 
         Assert.Same(work.Movies, writer.ServiceProvider.GetRequiredService<IMovieRepository>());
         Assert.NotSame(work.Movies, otherWork.Movies);
+        // The reader has its own context and checks what SQL Server can see before the save.
         Assert.Empty(await otherWork.Movies.ListAsync(null, null, null, CancellationToken.None));
         Assert.Empty(await otherWork.Actors.ListAsync(CancellationToken.None));
 
@@ -91,7 +95,8 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastControl
         var tracked = await work.Movies.FindForUpdateAsync(movie.Id, CancellationToken.None);
         Assert.NotNull(tracked);
 
-        // Act. EF detects the property change on the tracked entity.
+        // FindForUpdateAsync returns a tracked entity. EF detects the property change at save time.
+        // FindSummaryAsync projects a DTO from SQL, so the reader sees the old title until the save.
         tracked.Title = "Updated title";
         Assert.Equal(movie.Title, (await otherWork.Movies.FindSummaryAsync(movie.Id, CancellationToken.None))?.Title);
         await work.CompleteAsync(CancellationToken.None);
@@ -114,7 +119,8 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastControl
         work.Actors.Add(existing);
         await work.CompleteAsync(CancellationToken.None);
 
-        // Act. UpdateAsync uses ExecuteUpdateAsync, while Add stages an insert.
+        // ExecuteUpdateAsync sends an UPDATE directly to SQL Server. It bypasses the
+        // change tracker, so the unrelated staged insert still waits for CompleteAsync.
         work.Actors.Add(new Actor { Name = "Jeremy Renner", BirthYear = 1971 });
         var updated = await work.Actors.UpdateAsync(existing.Id,
             new ActorUpdateDto { Name = "Amy Adams (updated)", BirthYear = 1974 }, CancellationToken.None);
@@ -145,7 +151,8 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastControl
         // Act. Calling the Unit of Work directly lets us exercise the SQL rating constraint.
         await Assert.ThrowsAsync<DbUpdateException>(() => work.CompleteAsync(CancellationToken.None));
 
-        // Assert using a fresh scope because the failed writer still tracks its in-memory changes.
+        // SaveChangesAsync rolls back the movie insert when the review insert fails.
+        // A fresh context reads the database independently of the failed writer's change tracker.
         await using var reader = app.Services.CreateAsyncScope();
         var otherWork = reader.ServiceProvider.GetRequiredService<IUnitOfWork>();
         Assert.Empty(await otherWork.Movies.ListAsync(null, null, null, CancellationToken.None));
@@ -166,11 +173,13 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastControl
         var removed = await removeWork.Movies.FindForUpdateAsync(movie.Id, CancellationToken.None);
         Assert.NotNull(edited);
         Assert.NotNull(removed);
+        // Load both copies before deleting so the editor still holds a tracked entity for the missing row.
         edited.Title = "Edited after deletion";
         removeWork.Movies.Remove(removed);
         await removeWork.CompleteAsync(CancellationToken.None);
 
-        // Act and assert. Data translates EF's exception into the Core contract.
+        // The editor's UPDATE affects zero rows. EF reports a concurrency conflict,
+        // and Data wraps it in PersistenceConcurrencyException for callers of IUnitOfWork.
         var conflict = await Assert.ThrowsAsync<PersistenceConcurrencyException>(
             () => editWork.CompleteAsync(CancellationToken.None));
         Assert.IsType<DbUpdateConcurrencyException>(conflict.InnerException);
