@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MovieApi.DTOs;
+using MovieApi.Models;
 using MovieApi.Repositories;
 
 namespace MovieApi.Service.Contracts;
@@ -16,4 +19,7 @@ public interface IMovieService
     Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken);
     Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
     Task<CastAssignmentResult> AssignRoleAsync(int movieId, int actorId, string role, CancellationToken cancellationToken);
+
+    Task<(List<Movie> Items, int Total)> ReadPageAsync(string? title, int startIndex, int? count,
+        Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken);
 }

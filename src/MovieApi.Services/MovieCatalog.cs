@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MovieApi.DTOs;
@@ -23,6 +25,10 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
     public Task<CastAssignmentResult> AssignRoleAsync(
         int movieId, int actorId, string role, CancellationToken cancellationToken) =>
         work.CastAssignments.AssignRoleAsync(movieId, actorId, role, cancellationToken);
+
+    public Task<(List<Movie> Items, int Total)> ReadPageAsync(string? title, int startIndex, int? count,
+        Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken) =>
+        work.Movies.ReadPageAsync(title, startIndex, count, sort, cancellationToken);
 
     public async Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken)
     {

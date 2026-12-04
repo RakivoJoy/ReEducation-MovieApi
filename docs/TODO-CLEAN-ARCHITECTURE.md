@@ -57,7 +57,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-18 | 2 | 4 services, 8 | Route actor actions through services | 8 | 9 | 8 | 576 | Done |
 | CA-19 | 2 | 4 services, 8 | Route review actions through services | 8 | 9 | 7 | 504 | Done |
 | CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Done |
-| CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Later |
+| CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Done |
 | CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Later |
 | CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Later |
 | CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
@@ -224,9 +224,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-21 Route the Blazor grid through a scoped read operation
 
-- [ ] Move database access behind the service boundary while keeping one short-lived scope per grid request. Tests verify title search and stable ordering, and a browser verifies paging and sorting.
+- [x] Move database access behind the service boundary while keeping one short-lived scope per grid request. Tests verify title search and stable ordering, and a browser verifies paging and sorting.
 
-**Completion** Pending.
+**Completion** The grid resolves IMovieService in a fresh async scope per request. All 108 Release tests passed, including title search and stable ordering. Headless Chrome verified year sorting and paging against a disposable SQL Server catalog.
 
 ### CA-22 Move controllers to Presentation
 
