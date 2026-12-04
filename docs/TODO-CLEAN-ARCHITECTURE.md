@@ -53,7 +53,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Done |
 | CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Done |
 | CA-16 | 2 | 4 services, 8 | Create service contracts and ServiceManager | 10 | 9 | 7 | 630 | Done |
-| CA-17 | 2 | 4 services, 8 | Route movie and cast actions through services | 10 | 9 | 6 | 540 | Later |
+| CA-17 | 2 | 4 services, 8 | Route movie and cast actions through services | 10 | 9 | 6 | 540 | Done |
 | CA-18 | 2 | 4 services, 8 | Route actor actions through services | 8 | 9 | 8 | 576 | Later |
 | CA-19 | 2 | 4 services, 8 | Route review actions through services | 8 | 9 | 7 | 504 | Later |
 | CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Later |
@@ -200,9 +200,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-17 Route movie and cast actions through services
 
-- [ ] Movie controller operations use IServiceManager. Existing SQL concurrency and HTTP behavior stay covered, with manual DTO mapping where needed.
+- [x] Movie controller operations use IServiceManager. Existing SQL concurrency and HTTP behavior stay covered, with manual DTO mapping where needed.
 
-**Completion** Pending.
+**Completion** Movie and cast endpoints use IServiceManager. Movie and cast SQL Server tests passed, including concurrent deletes and competing cast assignments.
 
 ### CA-18 Route actor actions through services
 
