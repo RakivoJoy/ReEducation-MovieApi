@@ -52,7 +52,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-13 | 2 | 3 | Integrate Unit of Work through the movie controller | 9 | 9 | 7 | 567 | Done |
 | CA-14 | 2 | 3 | Integrate Unit of Work through the actor controller | 8 | 9 | 8 | 576 | Done |
 | CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Done |
-| CA-16 | 2 | 4 services, 8 | Create service contracts and ServiceManager | 10 | 9 | 7 | 630 | Later |
+| CA-16 | 2 | 4 services, 8 | Create service contracts and ServiceManager | 10 | 9 | 7 | 630 | Done |
 | CA-17 | 2 | 4 services, 8 | Route movie and cast actions through services | 10 | 9 | 6 | 540 | Later |
 | CA-18 | 2 | 4 services, 8 | Route actor actions through services | 8 | 9 | 8 | 576 | Later |
 | CA-19 | 2 | 4 services, 8 | Route review actions through services | 8 | 9 | 7 | 504 | Later |
@@ -194,9 +194,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-16 Create service contracts and ServiceManager
 
-- [ ] MovieApi.Service.Contracts owns movie, actor and review service interfaces and IServiceManager. MovieApi.Services registers a scoped manager with service instances. Enforce the diagram’s dependency direction.
+- [x] MovieApi.Service.Contracts owns movie, actor and review service interfaces and IServiceManager. MovieApi.Services registers a scoped manager with service instances. Enforce the diagram’s dependency direction.
 
-**Completion** Pending.
+**Completion** Service contracts depend on Core, Services depends on the contracts, and the host registers the scoped manager and service instances. Unit of Work translates EF concurrency failures at the Data boundary. All 108 Release tests passed.
 
 ### CA-17 Route movie and cast actions through services
 

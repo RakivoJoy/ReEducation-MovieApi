@@ -1,0 +1,19 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using MovieApi.DTOs;
+using MovieApi.Repositories;
+
+namespace MovieApi.Service.Contracts;
+
+/// <summary>Provides movie catalog and cast operations.</summary>
+public interface IMovieService
+{
+    Task<List<MovieDto>> ListAsync(string? genre, int? year, string? actor, CancellationToken cancellationToken);
+    Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken);
+    Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken);
+    Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken);
+    Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken);
+    Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
+    Task<CastAssignmentResult> AssignRoleAsync(int movieId, int actorId, string role, CancellationToken cancellationToken);
+}
