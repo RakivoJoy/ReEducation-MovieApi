@@ -54,7 +54,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-15 | 2 | 3 | Integrate Unit of Work through the review controller | 8 | 9 | 8 | 576 | Done |
 | CA-16 | 2 | 4 services, 8 | Create service contracts and ServiceManager | 10 | 9 | 7 | 630 | Done |
 | CA-17 | 2 | 4 services, 8 | Route movie and cast actions through services | 10 | 9 | 6 | 540 | Done |
-| CA-18 | 2 | 4 services, 8 | Route actor actions through services | 8 | 9 | 8 | 576 | Later |
+| CA-18 | 2 | 4 services, 8 | Route actor actions through services | 8 | 9 | 8 | 576 | Done |
 | CA-19 | 2 | 4 services, 8 | Route review actions through services | 8 | 9 | 7 | 504 | Later |
 | CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Later |
 | CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Later |
@@ -206,9 +206,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-18 Route actor actions through services
 
-- [ ] The actor controller uses IServiceManager and retains current HTTP outcomes.
+- [x] The actor controller uses IServiceManager and retains current HTTP outcomes.
 
-**Completion** Pending.
+**Completion** Actor endpoints use IServiceManager. SQL Server actor HTTP tests passed with the existing statuses and payloads.
 
 ### CA-19 Route review actions through services
 
