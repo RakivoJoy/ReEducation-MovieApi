@@ -1,16 +1,36 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using MovieApi.Repositories;
+using MovieApi.Service.Contracts;
 
 namespace MovieApi.Services;
 
 /// <summary>Provides movie catalog write operations for API and Razor component requests.</summary>
-public sealed class MovieCatalog(IUnitOfWork work)
+public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 {
-    internal async Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken)
+    public Task<List<MovieDto>> ListAsync(string? genre, int? year, string? actor, CancellationToken cancellationToken) =>
+        work.Movies.ListAsync(genre, year, actor, cancellationToken);
+
+    public Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken) =>
+        work.Movies.FindSummaryAsync(id, cancellationToken);
+
+    public Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken) =>
+        work.Movies.FindDetailAsync(id, cancellationToken);
+
+    public Task<CastAssignmentResult> AssignRoleAsync(
+        int movieId, int actorId, string role, CancellationToken cancellationToken) =>
+        work.CastAssignments.AssignRoleAsync(movieId, actorId, role, cancellationToken);
+
+    public Task<(List<Movie> Items, int Total)> ReadPageAsync(string? title, int startIndex, int? count,
+        Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken) =>
+        work.Movies.ReadPageAsync(title, startIndex, count, sort, cancellationToken);
+
+    public async Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken)
     {
         var movie = new Movie
         {
@@ -28,7 +48,7 @@ public sealed class MovieCatalog(IUnitOfWork work)
         };
     }
 
-    internal async Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken)
+    public async Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken)
     {
         var movie = await work.Movies.FindForUpdateAsync(id, cancellationToken);
         if (movie is null)
@@ -49,7 +69,7 @@ public sealed class MovieCatalog(IUnitOfWork work)
         {
             await work.CompleteAsync(cancellationToken);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (PersistenceConcurrencyException)
         {
             // A concurrent delete makes the resource missing. Other concurrency failures still surface.
             var movieStillExists = await work.Movies.ExistsAsync(id, cancellationToken);
@@ -64,7 +84,7 @@ public sealed class MovieCatalog(IUnitOfWork work)
         return true;
     }
 
-    internal async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var movie = await work.Movies.FindForUpdateAsync(id, cancellationToken);
         if (movie is null)
@@ -78,7 +98,7 @@ public sealed class MovieCatalog(IUnitOfWork work)
         {
             await work.CompleteAsync(cancellationToken);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (PersistenceConcurrencyException)
         {
             // A concurrent delete can remove the row after lookup but before this save.
             return false;

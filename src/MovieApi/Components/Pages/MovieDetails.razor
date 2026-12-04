@@ -1,8 +1,8 @@
 @* The route matches integer IDs and supplies the value to the Id parameter. *@
 @page "/movies/{Id:int}"
 @using MovieApi.DTOs
-@using MovieApi.Repositories
-@inject IMovieRepository Queries
+@using MovieApi.Service.Contracts
+@inject IMovieService Movies
 @inject NavigationManager Navigation
 
 <PageTitle>@(movie?.Title ?? "Movie not found")</PageTitle>
@@ -77,7 +77,7 @@ else
     // Load after the route has assigned Id. NotFound sets the response status in static rendering.
     protected override async Task OnParametersSetAsync()
     {
-        movie = await Queries.FindDetailAsync(Id, RequestContext.RequestAborted);
+        movie = await Movies.FindDetailAsync(Id, RequestContext.RequestAborted);
         if (movie is null)
         {
             Navigation.NotFound();

@@ -1,7 +1,7 @@
 @using Microsoft.Extensions.DependencyInjection
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using MovieApi.Models
-@using MovieApi.Repositories
+@using MovieApi.Service.Contracts
 @using static Microsoft.AspNetCore.Components.Web.RenderMode
 @rendermode InteractiveServer
 @inject IServiceScopeFactory ScopeFactory
@@ -40,9 +40,9 @@ else
     {
         // Each grid request owns a fresh context. A Blazor circuit can outlive many database operations.
         await using var scope = ScopeFactory.CreateAsyncScope();
-        var queries = scope.ServiceProvider.GetRequiredService<IMovieRepository>();
+        var movies = scope.ServiceProvider.GetRequiredService<IMovieService>();
         // QuickGrid defines the sort. The repository applies it in SQL Server.
-        var (items, total) = await queries.ReadPageAsync(Search, request.StartIndex, request.Count,
+        var (items, total) = await movies.ReadPageAsync(Search, request.StartIndex, request.Count,
             query => request.SortByColumn is null
                 ? query.OrderBy(movie => movie.Title)
                 : (IOrderedQueryable<Movie>)request.ApplySorting(query),
