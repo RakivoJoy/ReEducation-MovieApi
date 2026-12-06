@@ -13,13 +13,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using MovieApi.Controllers;
 using Xunit;
 
 namespace MovieApi.IntegrationTests;
 
-public class BlazorSignInTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+/// <summary>Verifies sign-in and sign-out behavior through the Blazor host.</summary>
+public class BlazorSignInTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Theory]
     [InlineData(false, false, false)]

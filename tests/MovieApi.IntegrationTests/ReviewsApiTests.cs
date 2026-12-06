@@ -4,7 +4,6 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Controllers;
 using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
@@ -14,8 +13,8 @@ using static MovieApi.IntegrationTests.MovieApiTestHost;
 namespace MovieApi.IntegrationTests;
 
 /// <summary>Verifies review endpoints and review persistence against SQL Server.</summary>
-public class ReviewsApiTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+public class ReviewsApiTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
     public async Task ReviewCanBeCreatedListedAndDeleted()

@@ -31,4 +31,4 @@ classDiagram
 
 Catalog queries project EF Core entities into response DTOs. The detail response composes separate DTOs for supplementary information, reviews, and cast. `MovieActor` represents the stored relationship, and `MovieCastMemberDto` exposes the actor profile and role for a particular movie.
 
-[Controllers](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/main/src/MovieApi/Controllers) · [Movie DTO](xref:MovieApi.DTOs.MovieDto) · [EF mappings](xref:MovieApi.Data.MovieDbContext)
+[Controllers](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/main/src/MovieApi.Presentation/Controllers) · [Movie DTO](xref:MovieApi.DTOs.MovieDto) · [EF mappings](xref:MovieApi.Data.MovieDbContext)

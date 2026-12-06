@@ -6,15 +6,15 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Controllers;
 using MovieApi.Models;
 using Xunit;
 using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
 
-public class ApiErrorTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+/// <summary>Verifies validation and failure responses from the catalog API.</summary>
+public class ApiErrorTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Theory]
     [InlineData("POST", "/api/actors", """{"name":"","birthYear":0}""", "Name", "BirthYear")]
@@ -37,7 +37,9 @@ public class ApiErrorTests(WebApplicationFactory<WeatherForecastController> fact
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(400, problem.GetProperty("status").GetInt32());
         var errors = problem.GetProperty("errors");
         Assert.True(errors.TryGetProperty(requiredField, out _));
         Assert.True(errors.TryGetProperty(rangeField, out _));
@@ -59,6 +61,9 @@ public class ApiErrorTests(WebApplicationFactory<WeatherForecastController> fact
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(404, problem.GetProperty("status").GetInt32());
     }
 
     [Theory]
@@ -95,5 +100,12 @@ public class ApiErrorTests(WebApplicationFactory<WeatherForecastController> fact
 
         // Assert
         Assert.Equal(assigningCast ? HttpStatusCode.Conflict : HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal((int)response.StatusCode, problem.GetProperty("status").GetInt32());
+        if (assigningCast)
+        {
+            Assert.Equal("This actor already has a role for this movie.", problem.GetProperty("detail").GetString());
+        }
     }
 }

@@ -19,7 +19,7 @@ Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Use the [
 
 ### READ-01 Make movie read queries easier to scan
 
-Improve the structure of the catalog filters and the nested detail projection in [MoviesController](../src/MovieApi/Controllers/MoviesController.cs). Make the summary, optional details, reviews, and cast visually distinct. Keep the projection in EF's query expression and explain why the two collections use a split query. [SOLID-04](TODO-SOLID.md#solid-04-move-movie-read-projections-into-a-focused-query-class) remains deferred until a separate query class has a clear purpose.
+Improve the structure of the catalog filters and the nested detail projection in [MoviesController](../src/MovieApi.Presentation/Controllers/MoviesController.cs). Make the summary, optional details, reviews, and cast visually distinct. Keep the projection in EF's query expression and explain why the two collections use a split query. [SOLID-04](TODO-SOLID.md#solid-04-move-movie-read-projections-into-a-focused-query-class) remains deferred until a separate query class has a clear purpose.
 
 **Acceptance criteria**
 
@@ -45,7 +45,7 @@ Verified create, update, conflict, and missing-resource outcomes, including a ne
 
 ### READ-03 Clarify movie write paths and concurrency handling
 
-Review create, update, and delete in [MoviesController](../src/MovieApi/Controllers/MoviesController.cs). Make the order of validation, persistence, and response clear. Replace comments that narrate basic EF calls with explanations of decisions such as the follow-up lookup after a concurrent update failure.
+Review create, update, and delete in [MoviesController](../src/MovieApi.Presentation/Controllers/MoviesController.cs). Make the order of validation, persistence, and response clear. Replace comments that narrate basic EF calls with explanations of decisions such as the follow-up lookup after a concurrent update failure.
 
 **Acceptance criteria**
 
@@ -58,7 +58,7 @@ Verified create and its Location, update and relationship preservation, delete, 
 
 ### READ-04 Clarify review collection and creation behavior
 
-Make it clear in [ReviewsController](../src/MovieApi/Controllers/ReviewsController.cs) why the collection query starts from the movie and why creation checks the movie again after SQL Server reports a constraint failure. Keep unrelated constraint failures visible.
+Make it clear in [ReviewsController](../src/MovieApi.Presentation/Controllers/ReviewsController.cs) why the collection query starts from the movie and why creation checks the movie again after SQL Server reports a constraint failure. Keep unrelated constraint failures visible.
 
 **Acceptance criteria**
 

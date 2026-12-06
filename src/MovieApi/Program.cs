@@ -102,7 +102,8 @@ builder.Services.AddAuthorizationBuilder()
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
+    .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
 builder.Services.AddScoped<ICastAssignmentRepository, CastAssignmentRepository>();
 builder.Services.AddScoped<IMovieService, MovieCatalog>();
 builder.Services.AddScoped<IActorService, ActorService>();
@@ -168,3 +169,6 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 // Complete optional development seeding before the application accepts requests.
 app.SeedData();
 app.Run();
+
+/// <summary>Identifies the executable host for integration tests.</summary>
+public partial class Program { }

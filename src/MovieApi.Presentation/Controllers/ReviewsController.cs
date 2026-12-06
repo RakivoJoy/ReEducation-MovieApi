@@ -1,11 +1,9 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
 using MovieApi.Service.Contracts;
-using MovieApi.Security;
 
 namespace MovieApi.Controllers;
 
@@ -31,7 +29,6 @@ public class ReviewsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the review and its location, or 404 if the movie is missing.</returns>
     [HttpPost("api/movies/{movieId:int}/reviews")]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<ReviewDto>> PostReview(
         int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
     {
@@ -58,7 +55,6 @@ public class ReviewsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the review is missing.</returns>
     [HttpDelete("api/reviews/{id:int}")]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> DeleteReview(int id, CancellationToken cancellationToken)
     {
         return await services.Reviews.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();

@@ -17,7 +17,7 @@ SRP is the Single Responsibility Principle. The completed items were verified wi
 
 ### SOLID-01 Extract the cast assignment workflow
 
-`CastAssignmentService` checks resources, writes the link or legacy role, and handles database constraint errors. `PostMovieActor` maps the service outcome to an HTTP response. [CastAssignmentService.cs](../src/MovieApi/Services/CastAssignmentService.cs) · [MoviesController.cs](../src/MovieApi/Controllers/MoviesController.cs)
+`CastAssignmentService` checks resources, writes the link or legacy role, and handles database constraint errors. `PostMovieActor` maps the service outcome to an HTTP response. [CastAssignmentService.cs](../src/MovieApi/Services/CastAssignmentService.cs) · [MoviesController.cs](../src/MovieApi.Presentation/Controllers/MoviesController.cs)
 
 **Acceptance criteria**
 
@@ -46,7 +46,7 @@ SRP is the Single Responsibility Principle. The completed items were verified wi
 
 ### SOLID-04 Move movie read projections into a focused query class
 
-Revisit when movie reads gain another caller or substantial query logic. Put catalog filtering and detail projection in a concrete `MovieQueries` class that uses EF Core. Keep HTTP responses in the controller and preserve SQL-side filtering and LINQ `Select` projections. [MoviesController.cs](../src/MovieApi/Controllers/MoviesController.cs)
+Revisit when movie reads gain another caller or substantial query logic. Put catalog filtering and detail projection in a concrete `MovieQueries` class that uses EF Core. Keep HTTP responses in the controller and preserve SQL-side filtering and LINQ `Select` projections. [MoviesController.cs](../src/MovieApi.Presentation/Controllers/MoviesController.cs)
 
 **Acceptance criteria**
 

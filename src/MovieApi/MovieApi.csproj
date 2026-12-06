@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="../MovieApi.Data/MovieApi.Data.csproj" />
     <ProjectReference Include="../MovieApi.Services/MovieApi.Services.csproj" />
+    <ProjectReference Include="../MovieApi.Presentation/MovieApi.Presentation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

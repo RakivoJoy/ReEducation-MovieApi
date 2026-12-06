@@ -3,14 +3,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
-using MovieApi.Controllers;
 using Xunit;
 using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
 
-public class BlazorPageTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+/// <summary>Verifies catalog pages rendered by the Blazor host.</summary>
+public class BlazorPageTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
     public async Task MoviesRouteRendersRazorPageAsHtml()

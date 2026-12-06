@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
-using MovieApi.Controllers;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using Xunit;
@@ -88,7 +87,7 @@ public class SeedDataTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.GetService<IRelationalDatabaseCreator>().CreateAsync();
-        using var factory = new WebApplicationFactory<WeatherForecastController>();
+        using var factory = new WebApplicationFactory<Program>();
         using var app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
@@ -107,7 +106,7 @@ public class SeedDataTests
 
     private static async Task<MovieDto[]> StartAndReadCatalogAsync(SqlServerTestDatabase testDatabase)
     {
-        using var factory = new WebApplicationFactory<WeatherForecastController>();
+        using var factory = new WebApplicationFactory<Program>();
         using var app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Development");

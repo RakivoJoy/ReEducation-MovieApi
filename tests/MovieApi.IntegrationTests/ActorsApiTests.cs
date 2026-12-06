@@ -3,15 +3,15 @@ using System.Threading.Tasks;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using MovieApi.Controllers;
 using MovieApi.DTOs;
 using Xunit;
 using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
 
-public class ActorsApiTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+/// <summary>Verifies actor profile endpoints.</summary>
+public class ActorsApiTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
     public async Task ActorCanBeCreatedUpdatedAndListed()

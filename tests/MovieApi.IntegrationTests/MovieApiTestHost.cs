@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-using MovieApi.Controllers;
 using MovieApi.Data;
 using MovieApi.Models;
 
@@ -28,8 +27,8 @@ internal static class MovieApiTestHost
         }
     }
 
-    internal static async Task<WebApplicationFactory<WeatherForecastController>> CreateAppAsync(
-        WebApplicationFactory<WeatherForecastController> factory,
+    internal static async Task<WebApplicationFactory<Program>> CreateAppAsync(
+        WebApplicationFactory<Program> factory,
         SqlServerTestDatabase testDatabase, SaveChangesInterceptor? interceptor = null)
     {
         var app = factory.WithWebHostBuilder(builder =>
@@ -56,17 +55,17 @@ internal static class MovieApiTestHost
         }
     }
 
-    internal static HttpClient CreateClient(WebApplicationFactory<WeatherForecastController> app) =>
+    internal static HttpClient CreateClient(WebApplicationFactory<Program> app) =>
         app.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
 
-    internal static HttpClient CreateEditorApiClient(WebApplicationFactory<WeatherForecastController> app)
+    internal static HttpClient CreateEditorApiClient(WebApplicationFactory<Program> app)
     {
         var client = CreateClient(app);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CatalogTestTokens.Create());
         return client;
     }
 
-    internal static async Task<Movie> AddMovieWithRelationsAsync(WebApplicationFactory<WeatherForecastController> app)
+    internal static async Task<Movie> AddMovieWithRelationsAsync(WebApplicationFactory<Program> app)
     {
         await using var scope = app.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();

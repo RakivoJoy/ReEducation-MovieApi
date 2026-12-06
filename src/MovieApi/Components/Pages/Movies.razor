@@ -5,7 +5,7 @@
 <h1>Movie catalog</h1>
 
 @* GET puts the search in the URL so it can be refreshed, bookmarked, and shared. *@
-<form method="get" action="/movies" role="search">
+<form class="catalog-search" method="get" action="/movies" role="search">
     <label for="movie-search">Movie title</label>
     <input id="movie-search" name="q" type="search" value="@Search" />
     <button type="submit">Search</button>

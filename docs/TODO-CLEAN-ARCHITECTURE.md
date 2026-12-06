@@ -7,11 +7,13 @@ The source is **Övning 5: MovieAPI – Clean Architecture**, pages 1–9, inclu
 | Phase | Review checkpoint | Exercise sections | Tickets |
 | --- | --- | --- | --- |
 | 1 | Project split | Del 1 | CA-01–CA-07 |
-| 2 | Repository and service boundaries | Del 2, Del 3, Del 4 service contracts, Del 8, Del 9 | CA-08–CA-23 |
+| 2 | Repository and service boundaries | Del 2, Del 3, Del 4 service contracts, Del 8, Del 9 | CA-08–CA-23, CA-47 |
 | 3 | Pagination and genres | Del 4 paging and metadata, Del 5 | CA-24–CA-32 |
 | 4 | Business rules, PATCH, and reflection | Del 6, Del 7, Del 10, with Del 9 error checks | CA-33–CA-44 |
 
 ### Manual checks
+
+For the classroom walkthrough, the catalog API accepts anonymous writes through Swagger. The live Entra check applies to the Blazor editor pages in this configuration.
 
 - **Phase 1.** Press F5 and open the movie catalog, search, open details, and open Swagger directly. Use a disposable SQL Server database to apply both existing migrations, restart twice, and confirm the demo catalog stays intact.
 - **Phase 2.** Run the movie, actor, and review smoke requests in Swagger or an HTTP client. Check an existing read, a missing resource, an invalid request, and the Entra write policy where configured. Check the Blazor details and grid, and exercise an editor form with a configured editor.
@@ -64,8 +66,10 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-19 | 2 | 4 services, 8 | Route review actions through services | 8 | 9 | 7 | 504 | Done |
 | CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Done |
 | CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Done |
-| CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Later |
-| CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Later |
+| CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Done |
+| CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Done |
+| CA-47 | 2 | Phase checkpoint | Verify and record the Phase 2 handoff | 9 | 9 | 7 | 567 | In progress |
+| CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Later |
 | CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
 | CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Later |
 | CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Later |
@@ -236,15 +240,32 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-22 Move controllers to Presentation
 
-- [ ] Discover all controllers from MovieApi.Presentation. Controller code has no persistence or mapper dependency. Keep the existing host, Swagger, authorization policies, and integration test entry point usable.
+- [x] Discover all controllers from MovieApi.Presentation. Controller code has no persistence or mapper dependency. Keep the existing host, Swagger, authorization policies, and integration test entry point usable.
 
-**Completion** Pending.
+**Completion** The host loads controllers from the Presentation assembly, and integration tests target the executable Program. All 21 API discovery, Swagger, and authorization tests passed in Release.
 
 ### CA-23 Map application failures to Problem Details
 
-- [ ] Services return typed outcomes and controllers translate them to HTTP. Verify Problem Details and appropriate 400, 404 and 409 responses, and 406 for an unsupported requested response format. Preserve bearer 401/403 behavior.
+- [x] Services return typed outcomes and controllers translate them to HTTP. Verify Problem Details and appropriate 400, 404 and 409 responses, and 406 for an unsupported requested response format. Preserve bearer 401/403 behavior.
 
-**Completion** Pending.
+**Completion** MVC renders validation and missing-resource responses as Problem Details. The cast endpoint maps its service result to 404 or 409 with a reason, and unsupported response formats return 406. The new negotiation test failed before the change. Release verification passed all 115 tests with local SQL Server access, including bearer authorization and concurrent cast assignment.
+
+### CA-47 Verify and record the Phase 2 handoff
+
+- [x] Run the Release verification script and record the tested commit and result. Generate DocFX and confirm the controller pages are discoverable after the move.
+- [ ] Smoke-test movie, actor, and review routes and the Blazor details, grid, and editor form in a running host. Record live Entra authorization when a configured tenant and editor are available.
+
+**Completion** The implementation at `ee0df56` passed all 115 Release tests with local SQL Server access, including API, Swagger, authorization, and Blazor integration coverage. DocFX built without warnings and generated the Presentation controller pages. The interactive walkthrough and live Entra check remain pending.
+
+### CA-48 Review Phase 3 and reassess Phase 4
+
+Start after the Phase 2 checkpoint. Review the later phases against the resulting code and confirm what belongs in each PR.
+
+- [ ] Confirm Phase 3 ticket order and acceptance criteria for pagination compatibility, `X-Pagination`, and upgrading a populated SQL Server database to multiple genres per movie.
+- [ ] Decide whether to review Phase 4 now or after Phase 3. If reviewed now, confirm the dependencies and scope for business rules, PATCH, and the exercise reflection.
+- [ ] Record the Phase 3 approval decision and any deferred work before opening a fresh Phase 3 branch from refreshed `origin/main`.
+
+**Completion** Pending CA-47 and phase review.
 
 ### CA-24 Define pagination inputs and metadata
 

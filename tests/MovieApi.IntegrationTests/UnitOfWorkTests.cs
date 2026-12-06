@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MovieApi.Controllers;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using MovieApi.Repositories;
@@ -13,8 +12,8 @@ using static MovieApi.IntegrationTests.MovieApiTestHost;
 namespace MovieApi.IntegrationTests;
 
 /// <summary>Examples of scope lifetime, tracked changes, and SQL Server save behavior.</summary>
-public sealed class UnitOfWorkTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
     public void ResolvingUnitOfWorkReusesItWithinAScope()

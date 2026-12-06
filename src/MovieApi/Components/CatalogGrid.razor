@@ -7,15 +7,17 @@
 @inject IServiceScopeFactory ScopeFactory
 
 @* ItemsProvider lets the grid ask for rows in the selected order. A template column can render a link. *@
-<QuickGrid TGridItem="Movie" ItemsProvider="LoadMoviesAsync" ItemKey="movie => movie.Id" Pagination="pagination">
-    <TemplateColumn Title="Title" SortBy="TitleSort" IsDefaultSortColumn="true">
-        <a href="@($"/movies/{context.Id}")">@context.Title</a>
-    </TemplateColumn>
-    <PropertyColumn Property="movie => movie.Year" Sortable="true" />
-    <PropertyColumn Property="movie => movie.Genre" Sortable="true" />
-    <PropertyColumn Property="movie => movie.Duration" Title="Runtime (minutes)" Sortable="true" />
-    <TemplateColumn Title="Content rating">@(context.ContentRating ?? "Unrated")</TemplateColumn>
-</QuickGrid>
+<div class="catalog-results" role="region" aria-label="Movie catalog results" tabindex="0">
+    <QuickGrid TGridItem="Movie" ItemsProvider="LoadMoviesAsync" ItemKey="movie => movie.Id" Pagination="pagination">
+        <TemplateColumn Title="Title" SortBy="TitleSort" IsDefaultSortColumn="true">
+            <a href="@($"/movies/{context.Id}")">@context.Title</a>
+        </TemplateColumn>
+        <PropertyColumn Property="movie => movie.Year" Sortable="true" />
+        <PropertyColumn Property="movie => movie.Genre" Sortable="true" />
+        <PropertyColumn Property="movie => movie.Duration" Title="Runtime (minutes)" Sortable="true" />
+        <TemplateColumn Title="Content rating">@(context.ContentRating ?? "Unrated")</TemplateColumn>
+    </QuickGrid>
+</div>
 
 @if (isEmpty)
 {

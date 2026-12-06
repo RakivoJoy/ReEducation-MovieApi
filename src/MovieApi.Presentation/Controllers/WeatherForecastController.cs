@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MovieApi.Controllers;
 
+/// <summary>Serves the sample forecast endpoint.</summary>
 [ApiController]
 [Route("[controller]")]
 public class WeatherForecastController : ControllerBase
@@ -14,6 +15,8 @@ public class WeatherForecastController : ControllerBase
         "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
     ];
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
+        Justification = "ASP.NET Core discovers controller actions as instance methods.")]
     [HttpGet(Name = "GetWeatherForecast")]
     public IEnumerable<WeatherForecast> Get()
     {
