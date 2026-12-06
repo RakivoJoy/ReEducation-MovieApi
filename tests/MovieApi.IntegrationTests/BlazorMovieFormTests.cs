@@ -12,14 +12,13 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using MovieApi.Controllers;
 using Xunit;
 using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
 
-public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Theory]
     [InlineData("valid", "New film", HttpStatusCode.Redirect)]
@@ -246,7 +245,7 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<WeatherForecastC
         Assert.Equal(movie.Duration, saved.Duration);
     }
 
-    private static HttpClient CreateBrowserClient(WebApplicationFactory<WeatherForecastController> app, bool? isEditor)
+    private static HttpClient CreateBrowserClient(WebApplicationFactory<Program> app, bool? isEditor)
     {
         var client = app.CreateClient(new WebApplicationFactoryClientOptions
         {

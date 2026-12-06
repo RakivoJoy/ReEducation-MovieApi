@@ -6,15 +6,15 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using MovieApi.Controllers;
 using Xunit;
 
 namespace MovieApi.IntegrationTests;
 
 // The primary constructor receives the class fixture that xUnit creates and shares across these tests.
-// WebApplicationFactory locates the API entry point through the controller's assembly and hosts it in memory.
-public class ApiTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+// WebApplicationFactory locates the API entry point through the Program assembly and hosts it in memory.
+/// <summary>Verifies the sample endpoint, OpenAPI document, and Swagger routing.</summary>
+public class ApiTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
     public async Task WeatherForecastReturnsFiveForecastsWithoutAuthentication()
@@ -114,7 +114,7 @@ public class ApiTests(WebApplicationFactory<WeatherForecastController> factory)
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    private static HttpClient CreateClient(WebApplicationFactory<WeatherForecastController> app)
+    private static HttpClient CreateClient(WebApplicationFactory<Program> app)
     {
         return app.CreateClient(new WebApplicationFactoryClientOptions
         {

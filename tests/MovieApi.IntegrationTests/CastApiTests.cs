@@ -6,7 +6,6 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MovieApi.Controllers;
 using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
@@ -15,8 +14,9 @@ using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
 
-public class CastApiTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+/// <summary>Verifies movie cast assignment endpoints.</summary>
+public class CastApiTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     private static readonly string[] ActorJsonProperties = ["birthYear", "id", "name"];
 

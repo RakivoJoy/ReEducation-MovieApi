@@ -64,7 +64,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-19 | 2 | 4 services, 8 | Route review actions through services | 8 | 9 | 7 | 504 | Done |
 | CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Done |
 | CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Done |
-| CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Later |
+| CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Done |
 | CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Later |
 | CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
 | CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Later |
@@ -236,9 +236,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-22 Move controllers to Presentation
 
-- [ ] Discover all controllers from MovieApi.Presentation. Controller code has no persistence or mapper dependency. Keep the existing host, Swagger, authorization policies, and integration test entry point usable.
+- [x] Discover all controllers from MovieApi.Presentation. Controller code has no persistence or mapper dependency. Keep the existing host, Swagger, authorization policies, and integration test entry point usable.
 
-**Completion** Pending.
+**Completion** The host loads controllers from the Presentation assembly, and integration tests target the executable Program. All 21 API discovery, Swagger, and authorization tests passed in Release.
 
 ### CA-23 Map application failures to Problem Details
 

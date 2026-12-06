@@ -6,7 +6,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Controllers;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using Xunit;
@@ -14,8 +13,9 @@ using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
 
-public class MoviesApiTests(WebApplicationFactory<WeatherForecastController> factory)
-    : IClassFixture<WebApplicationFactory<WeatherForecastController>>
+/// <summary>Verifies movie catalog endpoints.</summary>
+public class MoviesApiTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
     public async Task ContentRatingRoundTripsAndAnOmittedPutValuePreservesIt()

@@ -4,6 +4,7 @@
     <Project Path="src/MovieApi.Data/MovieApi.Data.csproj" />
     <Project Path="src/MovieApi.Service.Contracts/MovieApi.Service.Contracts.csproj" />
     <Project Path="src/MovieApi.Services/MovieApi.Services.csproj" />
+    <Project Path="src/MovieApi.Presentation/MovieApi.Presentation.csproj" />
     <Project Path="src/MovieApi/MovieApi.csproj" />
   </Folder>
   <Folder Name="/tests/">

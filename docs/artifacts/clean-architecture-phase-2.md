@@ -25,7 +25,7 @@ flowchart LR
     end
 ```
 
-`IServiceManager.Movies` exposes the movie service to controllers. Blazor forms and details use `IMovieService` directly. `CatalogGrid` resolves the same service in a fresh DI scope for each load, so its scoped `MovieDbContext` is disposed when the load finishes. QuickGrid supplies the sort, and `MovieRepository.ReadPageAsync` counts matches and applies sorting and paging in SQL Server. [MoviesController](../../src/MovieApi/Controllers/MoviesController.cs), [CatalogGrid](../../src/MovieApi/Components/CatalogGrid.razor), [DI registrations](../../src/MovieApi/Program.cs), [MovieRepository](../../src/MovieApi.Data/MovieRepository.cs)
+`IServiceManager.Movies` exposes the movie service to controllers. Blazor forms and details use `IMovieService` directly. `CatalogGrid` resolves the same service in a fresh DI scope for each load, so its scoped `MovieDbContext` is disposed when the load finishes. QuickGrid supplies the sort, and `MovieRepository.ReadPageAsync` counts matches and applies sorting and paging in SQL Server. [MoviesController](../../src/MovieApi.Presentation/Controllers/MoviesController.cs), [CatalogGrid](../../src/MovieApi/Components/CatalogGrid.razor), [DI registrations](../../src/MovieApi/Program.cs), [MovieRepository](../../src/MovieApi.Data/MovieRepository.cs)
 
 ## How a movie creation is saved
 

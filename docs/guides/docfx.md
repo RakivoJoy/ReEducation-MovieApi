@@ -8,7 +8,7 @@ dotnet build src/MovieApi/MovieApi.csproj --configuration Release -p:GenerateDoc
 dotnet docfx docs/docfx.json
 ```
 
-The tool version is pinned in `.config/dotnet-tools.json`. Build the host first so the SDK compiles Razor and writes XML documentation for the host, Core, and Data assemblies. DocFX reads those compiled outputs and generates API metadata into `docs/api/` and HTML into `docs/_site/`. Run `dotnet docfx serve docs/_site` to preview locally.
+The tool version is pinned in `.config/dotnet-tools.json`. Build the host first so the SDK compiles Razor and writes XML documentation for the host, Core, Data, and Presentation assemblies. DocFX reads those compiled outputs and generates API metadata into `docs/api/` and HTML into `docs/_site/`. Run `dotnet docfx serve docs/_site` to preview locally.
 
 On a pull request, add `gen-docfx`, open the **DocFX** Actions run, and download **movieapi-docfx** under **Artifacts**. Extract it before serving the site locally.
 
