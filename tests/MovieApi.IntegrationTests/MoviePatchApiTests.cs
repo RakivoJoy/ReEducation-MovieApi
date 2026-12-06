@@ -152,6 +152,97 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(expected == HttpStatusCode.NoContent ? budget : movie.Details?.Budget, saved.Details?.Budget);
     }
 
+    [Theory]
+    [InlineData(1_000_000, HttpStatusCode.NoContent)]
+    [InlineData(1_000_001, HttpStatusCode.BadRequest)]
+    public async Task PatchValidatesTheFinalGenreAndBudgetTogether(int budget, HttpStatusCode expected)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+
+        // Act
+        using var response = await SendPatchAsync(editor, movie.Id, $$"""
+            [
+              { "op": "replace", "path": "/genres", "value": ["Science fiction", "Documentary"] },
+              { "op": "replace", "path": "/details/budget", "value": {{budget}} }
+            ]
+            """);
+
+        // Assert
+        Assert.Equal(expected, response.StatusCode);
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
+        Assert.NotNull(saved);
+        if (expected == HttpStatusCode.NoContent)
+        {
+            Assert.Equal(new[] { "Documentary", "Science fiction" }, saved.Genres);
+            Assert.Equal(budget, saved.Details?.Budget);
+        }
+        else
+        {
+            Assert.Equal(new[] { "Science fiction" }, saved.Genres);
+            Assert.Equal(movie.Details?.Budget, saved.Details?.Budget);
+        }
+    }
+
+    [Fact]
+    public async Task GenreOnlyEditUsesTheStoredBudget()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+        var route = $"{MoviesRoute}/{movie.Id}";
+        var request = new MovieUpdateDto
+        {
+            Title = movie.Title, Year = movie.Year, Duration = movie.Duration, Genres = ["Science fiction", "Documentary"]
+        };
+
+        // Act
+        using var put = await editor.PutAsJsonAsync(route, request);
+        using var patch = await SendPatchAsync(editor, movie.Id, """
+            [{ "op": "replace", "path": "/genres", "value": ["Science fiction", "Documentary"] }]
+            """);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, put.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>(route);
+        Assert.NotNull(saved);
+        Assert.Equal(new[] { "Science fiction" }, saved.Genres);
+        Assert.Equal(movie.Details?.Budget, saved.Details?.Budget);
+    }
+
+    [Fact]
+    public async Task BudgetOnlyPatchUsesTheStoredGenreAssignments()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        await using var database = testDatabase.CreateContext();
+        var movie = new Movie
+        {
+            Title = "Documentary budget", Year = 2025, Duration = 97, Genres = { await FindGenreAsync(database, "Documentary") },
+            Details = new MovieDetails { Synopsis = "A documentary.", Language = "English", Budget = 1_000_000m }
+        };
+        database.Movies.Add(movie);
+        await database.SaveChangesAsync();
+
+        // Act
+        using var response = await SendPatchAsync(editor, movie.Id, """
+            [{ "op": "replace", "path": "/details/budget", "value": 1000001 }]
+            """);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
+        Assert.Equal(1_000_000m, saved?.Details?.Budget);
+    }
+
     private static async Task<HttpResponseMessage> SendPatchAsync(
         HttpClient client, int movieId, string body, string mediaType = "application/json-patch+json")
     {

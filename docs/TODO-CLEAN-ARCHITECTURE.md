@@ -87,7 +87,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Done |
 | CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Done |
 | CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Done |
-| CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Later |
+| CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Done |
 | CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Later |
 | CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | In progress |
 | CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
@@ -374,9 +374,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-38 Limit documentary budgets
 
-- [ ] Allow a budget of 1,000,000 and reject higher budgets. Validate the rule when the genre collection or details change, including when a single request changes both.
+- [x] Allow a budget of 1,000,000 and reject higher budgets. Validate the rule when the genre collection or details change, including when a single request changes both.
 
-**Completion** Pending.
+**Completion** PUT and PATCH validate the final genre and budget together. The focused Release run passed 48 cases, including genre-only, budget-only, and combined updates at and above the limit.
 
 ### CA-39 Enforce unique movie titles
 

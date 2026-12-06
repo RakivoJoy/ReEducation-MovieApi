@@ -69,7 +69,8 @@ internal static class MovieApiTestHost
     internal static Task<Genre> FindGenreAsync(MovieDbContext database, string name = "Drama") =>
         database.Genres.SingleAsync(genre => genre.Name == name);
 
-    internal static async Task<Movie> AddMovieWithRelationsAsync(WebApplicationFactory<Program> app)
+    internal static async Task<Movie> AddMovieWithRelationsAsync(
+        WebApplicationFactory<Program> app, decimal budget = 47_000_000m)
     {
         await using var scope = app.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();
@@ -79,7 +80,7 @@ internal static class MovieApiTestHost
             Year = 2016,
             Genres = { await FindGenreAsync(database, "Science fiction") },
             Duration = 116,
-            Details = new MovieDetails { Synopsis = "A linguist makes first contact.", Language = "English", Budget = 47_000_000m },
+            Details = new MovieDetails { Synopsis = "A linguist makes first contact.", Language = "English", Budget = budget },
             Reviews = { new Review { ReviewerName = "Alex", Comment = "Thoughtful", Rating = 5 } },
             Actors = { new Actor { Name = "Amy Adams", BirthYear = 1974 } }
         };

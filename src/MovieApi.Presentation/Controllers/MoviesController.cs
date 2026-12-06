@@ -136,6 +136,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
             MovieWriteStatus.Saved => NoContent(),
             MovieWriteStatus.Missing => NotFound(),
             MovieWriteStatus.InvalidGenres => GenreValidationProblem(result.GenreError!),
+            MovieWriteStatus.InvalidBudget => BudgetValidationProblem(result.BudgetError!),
             MovieWriteStatus.Conflict => MovieChanged(),
             _ => throw new InvalidOperationException($"Unexpected movie write result: {result.Status}")
         };

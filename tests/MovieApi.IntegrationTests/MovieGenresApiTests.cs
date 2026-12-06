@@ -68,7 +68,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
-        var movie = await AddMovieWithRelationsAsync(app);
+        var movie = await AddMovieWithRelationsAsync(app, budget: 1_000_000m);
         var route = $"{MoviesRoute}/{movie.Id}";
 
         using var rejected = await client.PutAsJsonAsync(route, UpdateInput(["Drama", "Unknown"]));

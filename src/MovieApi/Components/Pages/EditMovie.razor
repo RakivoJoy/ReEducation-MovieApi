@@ -104,6 +104,10 @@
                 messages.Add(editContext.Field(nameof(MovieCreateDto.Genres)), result.GenreError!);
                 editContext.NotifyValidationStateChanged();
                 break;
+            case MovieWriteStatus.InvalidBudget:
+                messages.Add(editContext.Field(string.Empty), result.BudgetError!);
+                editContext.NotifyValidationStateChanged();
+                break;
             case MovieWriteStatus.Conflict:
                 messages.Add(editContext.Field(string.Empty), "The movie changed during this edit. Reload it and try again.");
                 editContext.NotifyValidationStateChanged();

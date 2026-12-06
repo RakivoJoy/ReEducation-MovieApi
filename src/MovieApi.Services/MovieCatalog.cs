@@ -14,6 +14,7 @@ namespace MovieApi.Services;
 public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 {
     private const int DocumentaryCastLimit = 10;
+    private const decimal DocumentaryBudgetLimit = 1_000_000m;
     private const decimal MaximumStoredBudget = 999_999_999_999_999.9999m;
 
     public Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
@@ -133,10 +134,19 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
             return new(MovieWriteStatus.InvalidGenres, GenreError: error);
         }
 
-        if (IsDocumentary(genres) && await work.CastAssignments.CountAsync(movie.Id, cancellationToken) > DocumentaryCastLimit)
+        if (IsDocumentary(genres))
         {
-            return new(MovieWriteStatus.InvalidGenres,
-                GenreError: $"A documentary can have at most {DocumentaryCastLimit} cast members.");
+            var finalBudget = details?.Budget ?? movie.Details?.Budget;
+            if (finalBudget > DocumentaryBudgetLimit)
+            {
+                return new(MovieWriteStatus.InvalidBudget, BudgetError: "A documentary budget cannot exceed 1,000,000.");
+            }
+
+            if (await work.CastAssignments.CountAsync(movie.Id, cancellationToken) > DocumentaryCastLimit)
+            {
+                return new(MovieWriteStatus.InvalidGenres,
+                    GenreError: $"A documentary can have at most {DocumentaryCastLimit} cast members.");
+            }
         }
 
         // Replace the set by its differences to preserve links the movie already has.
