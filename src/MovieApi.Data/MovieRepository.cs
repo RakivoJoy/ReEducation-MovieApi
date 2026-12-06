@@ -13,8 +13,8 @@ namespace MovieApi.Data;
 /// <summary>Queries the movie catalog and stages movie additions and removals in the scoped context.</summary>
 public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
 {
-    public async Task<List<MovieDto>> ListAsync(
-        string? genre, int? year, string? actor, CancellationToken cancellationToken)
+    public Task<PagedResult<MovieDto>> ListAsync(
+        string? genre, int? year, string? actor, PageRequest page, CancellationToken cancellationToken)
     {
         IQueryable<Movie> movies = context.Movies;
         if (!string.IsNullOrWhiteSpace(genre))
@@ -32,8 +32,9 @@ public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
             movies = movies.Where(movie => movie.Actors.Any(castActor => castActor.Name == actor));
         }
 
-        return await ProjectSummaries(movies.OrderBy(movie => movie.Title).ThenBy(movie => movie.Id))
-            .ToListAsync(cancellationToken);
+        // A unique final sort key keeps tied titles in the same order across page requests.
+        return ProjectSummaries(movies.OrderBy(movie => movie.Title).ThenBy(movie => movie.Id))
+            .ToPageAsync(page, cancellationToken);
     }
 
     private static IQueryable<MovieDto> ProjectSummaries(IQueryable<Movie> movies) =>

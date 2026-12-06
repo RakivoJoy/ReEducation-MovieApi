@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
+using MovieApi.Presentation;
 using MovieApi.Repositories;
 using MovieApi.Service.Contracts;
 
@@ -22,13 +23,18 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="genre">The optional genre.</param>
     /// <param name="year">The optional release year.</param>
     /// <param name="actor">The optional cast actor name.</param>
+    /// <param name="pagination">The requested page and page size.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
-    /// <returns>The matching summaries, or an empty list.</returns>
+    /// <returns>The current page of summaries, or an empty list.</returns>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
-        CancellationToken cancellationToken) =>
-        Ok(await services.Movies.ListAsync(genre, year, actor, cancellationToken));
+        [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)
+    {
+        var result = await services.Movies.ListAsync(genre, year, actor, pagination.ToPageRequest(), cancellationToken);
+        PaginationHeaders.Write(Response, result);
+        return Ok(result.Items);
+    }
 
     /// <summary>Reads a movie's detailed representation through the details route.</summary>
     /// <param name="id">The movie identifier.</param>

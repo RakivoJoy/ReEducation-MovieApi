@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -11,7 +11,8 @@ namespace MovieApi.Repositories;
 /// <summary>Reads the movie catalog and stages changes in the current unit of work.</summary>
 public interface IMovieRepository
 {
-    Task<List<MovieDto>> ListAsync(string? genre, int? year, string? actor, CancellationToken cancellationToken);
+    Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
+        CancellationToken cancellationToken);
     Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken);
     Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken);
 

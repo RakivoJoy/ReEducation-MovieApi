@@ -12,7 +12,8 @@ namespace MovieApi.Service.Contracts;
 /// <summary>Provides movie catalog and cast operations.</summary>
 public interface IMovieService
 {
-    Task<List<MovieDto>> ListAsync(string? genre, int? year, string? actor, CancellationToken cancellationToken);
+    Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
+        CancellationToken cancellationToken);
     Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken);
     Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken);
     Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken);

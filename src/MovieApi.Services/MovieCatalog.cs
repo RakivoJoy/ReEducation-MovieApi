@@ -13,8 +13,8 @@ namespace MovieApi.Services;
 /// <summary>Coordinates movie catalog queries, movie changes, and cast assignments through the unit of work.</summary>
 public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 {
-    public Task<List<MovieDto>> ListAsync(string? genre, int? year, string? actor, CancellationToken cancellationToken) =>
-        work.Movies.ListAsync(genre, year, actor, cancellationToken);
+    public Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
+        CancellationToken cancellationToken) => work.Movies.ListAsync(genre, year, actor, page, cancellationToken);
 
     public Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken) =>
         work.Movies.FindSummaryAsync(id, cancellationToken);

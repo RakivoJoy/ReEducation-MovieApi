@@ -70,8 +70,8 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Done |
 | CA-47 | 2 | Phase checkpoint | Verify and record the Phase 2 handoff | 9 | 9 | 7 | 567 | In progress |
 | CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Done |
-| CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
-| CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Later |
+| CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Done |
+| CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Done |
 | CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Later |
 | CA-27 | 3 | 4 paging | Page reviews for a movie in SQL Server | 8 | 9 | 8 | 576 | Later |
 | CA-28 | 3 | 4 paging | Apply list pagination to the retained sample endpoint | 5 | 8 | 8 | 320 | Later |
@@ -269,15 +269,15 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-24 Define pagination inputs and metadata
 
-- [ ] Define a query model bound with FromQuery and PagedResult<T>. Verify page=1, pageSize=10, cap 100, invalid nonpositive values and metadata field names.
+- [x] Define a query model bound with FromQuery and PagedResult<T>. Verify page=1, pageSize=10, cap 100, invalid nonpositive values and metadata field names.
 
-**Completion** Pending.
+**Completion** Unit tests cover defaults, the size cap, a wide offset, and page totals. HTTP tests verify binding, invalid input, and JSON metadata fields.
 
 ### CA-25 Page the movie list in SQL Server
 
-- [ ] Apply existing filters before counting and paging. Verify defaults, capped sizes, deterministic ordering, filtered totalItems and an empty page beyond the result set. CA-32 updates the genre predicate to match any assignment and rechecks counts and page boundaries.
+- [x] Apply existing filters before counting and paging. Verify defaults, capped sizes, deterministic ordering, filtered totalItems and an empty page beyond the result set. CA-32 updates the genre predicate to match any assignment and rechecks counts and page boundaries.
 
-**Completion** Pending.
+**Completion** SQL Server tests cover filtered totals, title ties across page boundaries, empty and out-of-range pages, and the 100-item cap with a 101-row catalog.
 
 ### CA-26 Page the actor list in SQL Server
 

@@ -71,7 +71,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         Assert.Same(work.Movies, writer.ServiceProvider.GetRequiredService<IMovieRepository>());
         Assert.NotSame(work.Movies, otherWork.Movies);
         // The reader has its own context and checks what SQL Server can see before the save.
-        Assert.Empty(await otherWork.Movies.ListAsync(null, null, null, CancellationToken.None));
+        Assert.Empty((await otherWork.Movies.ListAsync(null, null, null, new PageRequest(), CancellationToken.None)).Items);
         Assert.Empty(await otherWork.Actors.ListAsync(CancellationToken.None));
 
         await work.CompleteAsync(CancellationToken.None);
@@ -154,7 +154,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         // A fresh context reads the database independently of the failed writer's change tracker.
         await using var reader = app.Services.CreateAsyncScope();
         var otherWork = reader.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        Assert.Empty(await otherWork.Movies.ListAsync(null, null, null, CancellationToken.None));
+        Assert.Empty((await otherWork.Movies.ListAsync(null, null, null, new PageRequest(), CancellationToken.None)).Items);
     }
 
     [Fact]
