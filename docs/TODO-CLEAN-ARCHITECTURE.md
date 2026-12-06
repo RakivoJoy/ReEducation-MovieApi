@@ -1,6 +1,6 @@
 # MovieAPI Clean Architecture refactor backlog
 
-The source is **Övning 5: MovieAPI – Clean Architecture**, pages 1–9, including the project-reference diagram and pagination example. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
+The source is [Övning 5: MovieAPI – Clean Architecture](course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
 
 ## Phase and PR checkpoints
 
@@ -8,7 +8,7 @@ The source is **Övning 5: MovieAPI – Clean Architecture**, pages 1–9, inclu
 | --- | --- | --- | --- |
 | 1 | Project split | Del 1 | CA-01–CA-07 |
 | 2 | Repository and service boundaries | Del 2, Del 3, Del 4 service contracts, Del 8, Del 9 | CA-08–CA-23, CA-47 |
-| 3 | Pagination and genres | Del 4 paging and metadata, Del 5 | CA-24–CA-32 |
+| 3 | Pagination and genres | Del 4 paging and metadata, Del 5 | CA-24–CA-32, CA-49–CA-50 |
 | 4 | Business rules, PATCH, and reflection | Del 6, Del 7, Del 10, with Del 9 error checks | CA-33–CA-44 |
 
 ### Manual checks
@@ -69,7 +69,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Done |
 | CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Done |
 | CA-47 | 2 | Phase checkpoint | Verify and record the Phase 2 handoff | 9 | 9 | 7 | 567 | In progress |
-| CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Later |
+| CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Done |
 | CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
 | CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Later |
 | CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Later |
@@ -79,6 +79,8 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-30 | 3 | 5 | Seed a reusable set of genres | 8 | 9 | 8 | 576 | Later |
 | CA-31 | 3 | 5 | Require existing genres on movie creation | 10 | 9 | 7 | 630 | Later |
 | CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Later |
+| CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Later |
+| CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Later |
 | CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Later |
 | CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Later |
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Later |
@@ -259,13 +261,11 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-48 Review Phase 3 and reassess Phase 4
 
-Start after the Phase 2 checkpoint. Review the later phases against the resulting code and confirm what belongs in each PR.
+- [x] Confirm Phase 3 ticket order and acceptance criteria for pagination compatibility, `X-Pagination`, and upgrading a populated SQL Server database to multiple genres per movie.
+- [x] Defer the detailed Phase 4 review until the genre model and its API contract are available.
+- [x] Record Phase 3 approval and confirm the branch includes PR #28.
 
-- [ ] Confirm Phase 3 ticket order and acceptance criteria for pagination compatibility, `X-Pagination`, and upgrading a populated SQL Server database to multiple genres per movie.
-- [ ] Decide whether to review Phase 4 now or after Phase 3. If reviewed now, confirm the dependencies and scope for business rules, PATCH, and the exercise reflection.
-- [ ] Record the Phase 3 approval decision and any deferred work before opening a fresh Phase 3 branch from refreshed `origin/main`.
-
-**Completion** Pending CA-47 and phase review.
+**Completion** Phase 3 was approved on the branch descended from `92fc894`, the PR #28 merge. Del 4 applies paging to all retained endpoints that return lists. Del 5 is extended with the teacher's approval to let each movie have multiple reusable genres. CA-47's interactive walkthrough and live Entra check retain their pending status.
 
 ### CA-24 Define pagination inputs and metadata
 
@@ -311,13 +311,29 @@ Start after the Phase 2 checkpoint. Review the later phases against the resultin
 
 ### CA-31 Require existing genres on movie creation
 
-- [ ] Authorized API and Blazor creation require at least one existing genre and accept multiple selections. Validate all names before saving and store each assignment once. Verify empty and unknown selections return 400 Problem Details through the API and field errors in Blazor. A rejected request creates no movie, link, or genre rows.
+- [ ] Classroom API creation and authorized Blazor creation require at least one existing genre and accept multiple selections. Validate all names before saving and store each assignment once. Verify empty and unknown selections return 400 Problem Details through the API and field errors in Blazor. A rejected request creates no movie, link, or genre rows.
 
 **Completion** Pending.
 
 ### CA-32 Replace genre assignments on edit and update genre reads
 
 - [ ] API edits and Blazor forms prefill or replace the full set of assignments. Verify an invalid replacement preserves the previous set. Return genre names as an array in movie summaries and details. Match the single-name genre filter against any assignment before counting and paging. Verify a movie with multiple matching query conditions appears once. Update the grid and details to show all genre names, define and test a deterministic grid sort for multiple genres, and update API examples and tests for the collection contract.
+
+**Completion** Pending.
+
+### CA-49 Add a repeatable pagination practice catalog
+
+11 movies expose the default page boundary. 101 movies expose the size cap and leave one item on the second capped page.
+
+- [ ] Provide an opt-in SQL script or equivalent that adds 101 identifiable test movies to a development or disposable database after Phase 3 migrations. Include duplicate titles and a filtered subset of at least 11 movies. Re-running it preserves existing data and does not add duplicates.
+- [ ] Document requests for the default page, filtered second page, capped first and second pages, and a page past the end. Verify the script against SQL Server before Phase 4.
+
+**Completion** Pending.
+
+### CA-50 Review and rebalance test files
+
+- [ ] Review all unit and integration test files once the Phase 3 implementation is complete. Group related behavior into 4–15 declared xUnit test methods per file, counting each theory as one method. Fixture and helper files are excluded.
+- [ ] Keep existing coverage and document the full Release result, including intentionally skipped tests, before Phase 4.
 
 **Completion** Pending.
 
