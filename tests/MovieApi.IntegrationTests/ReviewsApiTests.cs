@@ -13,6 +13,7 @@ using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
 
+/// <summary>Verifies review endpoints and review persistence against SQL Server.</summary>
 public class ReviewsApiTests(WebApplicationFactory<WeatherForecastController> factory)
     : IClassFixture<WebApplicationFactory<WeatherForecastController>>
 {

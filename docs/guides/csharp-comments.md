@@ -1,6 +1,8 @@
 # Write C# comments for DocFX and IntelliSense
 
-Use XML documentation for a public contract. Write a short `summary`, use `param` for meaningful inputs, and explain observable results with `returns`. Use `remarks` for extra context and `see` for related types. Match parameter names exactly. Keep text readable in IntelliSense.
+Give every new or modified C# class and interface an explicit XML `<summary>`, including implementation and test classes. Describe its responsibility in one or two sentences and keep the summary to 2–3 lines unless more detail is requested. Review existing summaries when the type's responsibility changes. Use `<inheritdoc />` on members when inherited documentation is sufficient. Write a summary directly on the class or interface so DocFX has a type description to render.
+
+For public members, use `param` for meaningful inputs and `returns` for observable results. Use `remarks` for extra context and `see` for related types. Match parameter names exactly. Keep text readable in IntelliSense.
 
 ```csharp
 /// <summary>Assigns an actor a role in a movie.</summary>

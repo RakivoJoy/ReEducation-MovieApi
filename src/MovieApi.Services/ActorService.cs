@@ -8,7 +8,7 @@ using MovieApi.Service.Contracts;
 
 namespace MovieApi.Services;
 
-/// <inheritdoc />
+/// <summary>Queries and updates actor profiles and saves new actors through the unit of work.</summary>
 public sealed class ActorService(IUnitOfWork work) : IActorService
 {
     public Task<List<ActorDto>> ListAsync(CancellationToken cancellationToken) =>

@@ -262,7 +262,7 @@ If a project has additional requirements, follow its README, project documentati
 ### Documentation guides
 
 - Follow the [DocFX guide](docs/guides/docfx.md) when adding documentation pages, API cross-references, or site navigation.
-- Follow the [C# comments guide](docs/guides/csharp-comments.md) when adding XML documentation or explanatory comments.
+- Give each new or modified C# class and interface an explicit XML `<summary>`. Keep it to 2–3 lines. Follow the [C# comments guide](docs/guides/csharp-comments.md).
 - Follow the [Mermaid guide](docs/guides/mermaid.md) when adding or updating diagrams.
 
 When project requirements conflict, identify the conflict rather than silently choosing an interpretation.

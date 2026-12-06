@@ -7,7 +7,7 @@ using MovieApi.Service.Contracts;
 
 namespace MovieApi.Services;
 
-/// <inheritdoc />
+/// <summary>Delegates review queries, creation, and deletion to the review repository.</summary>
 public sealed class ReviewService(IUnitOfWork work) : IReviewService
 {
     public Task<List<ReviewDto>?> ListAsync(int movieId, CancellationToken cancellationToken) =>

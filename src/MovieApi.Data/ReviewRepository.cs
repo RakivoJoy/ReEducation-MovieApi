@@ -10,7 +10,7 @@ using MovieApi.Repositories;
 
 namespace MovieApi.Data;
 
-/// <summary>Persists reviews and handles SQL Server constraint races.</summary>
+/// <summary>Persists reviews and handles the case where a movie is deleted during review creation.</summary>
 public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
 {
     private const int SqlServerConstraintViolation = 547;

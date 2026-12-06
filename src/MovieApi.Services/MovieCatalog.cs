@@ -10,7 +10,7 @@ using MovieApi.Service.Contracts;
 
 namespace MovieApi.Services;
 
-/// <summary>Provides movie catalog write operations for API and Razor component requests.</summary>
+/// <summary>Coordinates movie catalog queries, movie changes, and cast assignments through the unit of work.</summary>
 public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 {
     public Task<List<MovieDto>> ListAsync(string? genre, int? year, string? actor, CancellationToken cancellationToken) =>

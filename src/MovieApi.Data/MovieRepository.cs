@@ -10,7 +10,7 @@ using MovieApi.Models;
 
 namespace MovieApi.Data;
 
-/// <summary>Reads movie catalog summaries and details.</summary>
+/// <summary>Queries the movie catalog and stages movie additions and removals in the scoped context.</summary>
 public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
 {
     public async Task<List<MovieDto>> ListAsync(

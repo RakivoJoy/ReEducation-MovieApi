@@ -5,7 +5,7 @@ using MovieApi.Repositories;
 
 namespace MovieApi.Data;
 
-/// <inheritdoc />
+/// <summary>Shares a single EF Core context across repositories and saves their staged changes.</summary>
 public sealed class UnitOfWork(
     MovieDbContext context,
     IMovieRepository movies,
