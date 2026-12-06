@@ -236,6 +236,10 @@ public class ApiErrorTests(WebApplicationFactory<Program> factory)
         if (assigningCast)
         {
             Assert.Equal("This actor already has a role for this movie.", problem.GetProperty("detail").GetString());
+            var link = Assert.Single(await database.MovieActors.AsNoTracking()
+                .Where(item => item.MovieId == movie.Id && item.ActorId == actor.Id)
+                .ToListAsync());
+            Assert.Equal("First role", link.Role);
         }
     }
 }

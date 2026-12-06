@@ -84,7 +84,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Done |
 | CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Done |
 | CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Done |
-| CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Later |
+| CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Done |
 | CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Later |
 | CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Later |
 | CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Later |
@@ -356,9 +356,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-35 Verify duplicate actor assignment rules
 
-- [ ] One actor has at most one link per movie even under concurrency. Retain the existing ability to fill a role on a legacy link with a null role.
+- [x] One actor has at most one link per movie even under concurrency. Retain the existing ability to fill a role on a legacy link with a null role.
 
-**Completion** Pending.
+**Completion** Seven Release integration cases passed. The forced insert race verified SQL Server kept exactly one cast link with the winning role, and the legacy link test verified its null role could be filled.
 
 ### CA-36 Reject negative budgets
 
