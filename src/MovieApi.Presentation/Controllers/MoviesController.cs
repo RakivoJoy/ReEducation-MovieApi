@@ -3,11 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
 using MovieApi.Repositories;
-using MovieApi.Security;
 using MovieApi.Service.Contracts;
 
 namespace MovieApi.Controllers;
@@ -61,7 +59,6 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 for a new link, 204 for filling a role, 404 for a missing resource, or 409 for an assigned role.</returns>
     [HttpPost("{movieId:int}/actors/{actorId:int}")]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PostMovieActor(
         int movieId, int actorId, MovieActorCreateDto request, CancellationToken cancellationToken)
     {
@@ -85,7 +82,6 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the movie summary and a location for the new resource.</returns>
     [HttpPost]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken)
     {
         var summary = await services.Movies.CreateAsync(request, cancellationToken);
@@ -98,7 +94,6 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken) =>
         await services.Movies.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();
 
@@ -107,7 +102,6 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken) =>
         await services.Movies.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
 }

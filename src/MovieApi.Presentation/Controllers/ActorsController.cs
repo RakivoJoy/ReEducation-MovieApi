@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
-using MovieApi.Security;
 using MovieApi.Service.Contracts;
 
 namespace MovieApi.Controllers;
@@ -40,7 +38,6 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the profile and its resource location.</returns>
     [HttpPost]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto request, CancellationToken cancellationToken)
     {
         var actor = await services.Actors.CreateAsync(request, cancellationToken);
@@ -53,7 +50,6 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the actor is missing.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PutActor(int id, ActorUpdateDto request, CancellationToken cancellationToken)
     {
         return await services.Actors.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();

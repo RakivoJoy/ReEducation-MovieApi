@@ -15,7 +15,9 @@ dotnet user-secrets set 'EntraWeb:ClientSecret' '<development-credential>' --pro
 
 Run `dotnet run --project src/MovieApi --launch-profile https` and open `https://localhost:7062/movies`. Choose **Sign in** and verify that the browser returns to the catalog with your account name. Then choose **Sign out** and verify that Entra returns you to the public catalog with the **Sign in** link visible again. Keep the production credential in the deployment secret store.
 
-## Configure API access
+## Optional bearer authorization for a separate branch
+
+Catalog API reads and writes are open for the classroom walkthrough. Swagger can call them without an access token. Blazor editor pages still require editor sign-in. To restore bearer protection on another branch, reapply the `ApiCatalogEditor` policy to the catalog write actions and configure the API registration below.
 
 1. Register a separate single-tenant **API** application in the same tenant. In the Microsoft Graph app manifest, set `api.requestedAccessTokenVersion` to `2`.
 2. Under **Expose an API**, set its Application ID URI to `api://<api-client-id>` and create the delegated scope `Catalog.Write`. Define the user app role `Catalog.Editor` on this registration and assign it to the editors.

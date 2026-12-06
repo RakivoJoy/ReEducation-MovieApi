@@ -13,6 +13,8 @@ The source is **Övning 5: MovieAPI – Clean Architecture**, pages 1–9, inclu
 
 ### Manual checks
 
+For the classroom walkthrough, the catalog API accepts anonymous writes through Swagger. The live Entra check applies to the Blazor editor pages in this configuration.
+
 - **Phase 1.** Press F5 and open the movie catalog, search, open details, and open Swagger directly. Use a disposable SQL Server database to apply both existing migrations, restart twice, and confirm the demo catalog stays intact.
 - **Phase 2.** Run the movie, actor, and review smoke requests in Swagger or an HTTP client. Check an existing read, a missing resource, an invalid request, and the Entra write policy where configured. Check the Blazor details and grid, and exercise an editor form with a configured editor.
 - **Phase 3.** Query a list with no paging parameters, then request a filtered page and a pageSize above 100. Inspect X-Pagination. Upgrade a disposable copy of a populated database and verify that each legacy genre becomes an assignment. Create a movie with two existing genres including Documentary, edit its selections, and confirm both genre filters find it before the edit. Verify a request containing an unknown genre leaves the movie and its assignments intact.
