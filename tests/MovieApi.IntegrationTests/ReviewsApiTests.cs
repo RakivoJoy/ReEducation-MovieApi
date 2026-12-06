@@ -68,6 +68,24 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    public async Task ReviewCreationAcceptsBothInclusiveRatingBoundaries(int rating)
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+        var request = new ReviewCreateDto { ReviewerName = "Boundary review", Comment = "Review", Rating = rating };
+
+        using var response = await client.PostAsJsonAsync($"{MoviesRoute}/{movie.Id}/reviews", request);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var persisted = await client.GetFromJsonAsync<ReviewDto>(response.Headers.Location);
+        Assert.Equal(rating, persisted?.Rating);
+    }
+
     [Fact]
     public async Task CreateReviewPropagatesRatingConstraintFailureWhenMovieExists()
     {

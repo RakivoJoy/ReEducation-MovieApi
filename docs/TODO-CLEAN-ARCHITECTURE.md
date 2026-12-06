@@ -80,7 +80,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-31 | 3 | 5 | Require existing genres on movie creation | 10 | 9 | 7 | 630 | Done |
 | CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Done |
 | CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Done |
-| CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Later |
+| CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Done |
 | CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Later |
 | CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Later |
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Later |
@@ -332,10 +332,10 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-50 Review and rebalance test files
 
-- [ ] Review all unit and integration test files once the Phase 3 implementation is complete. Group related behavior into 4–15 declared xUnit test methods per file, counting each theory as one method. Fixture and helper files are excluded.
-- [ ] Keep existing coverage and document the full Release result, including intentionally skipped tests, before Phase 4.
+- [x] Review all unit and integration test files once the Phase 3 implementation is complete. Group related behavior into 4–15 declared xUnit test methods per file, counting each theory as one method. Fixture and helper files are excluded.
+- [x] Keep existing coverage and document the full Release result, including intentionally skipped tests, before Phase 4.
 
-**Completion** Pending.
+**Completion** The 17 files containing xUnit tests now hold 4–13 declared test methods each. All existing cases were retained, with additional dependency and rating-boundary coverage. The complete Release suite ran with CI warnings treated as errors: 163 passed, 0 failed, and 2 classroom bearer-authorization theories were intentionally skipped.
 
 ### CA-33 Enforce the ordinary review limit
 
