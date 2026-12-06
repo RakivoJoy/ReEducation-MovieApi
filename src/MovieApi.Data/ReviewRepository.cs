@@ -32,12 +32,12 @@ public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<ReviewDto?> CreateAsync(
+    public async Task<ReviewCreationResult> CreateAsync(
         int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
     {
         if (!await MovieExistsAsync(movieId, cancellationToken))
         {
-            return null;
+            return new(ReviewCreationStatus.MissingMovie);
         }
 
         var review = new Review
@@ -62,10 +62,11 @@ public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
                 throw;
             }
 
-            return null;
+            return new(ReviewCreationStatus.MissingMovie);
         }
 
-        return new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating);
+        return new(ReviewCreationStatus.Created,
+            new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating));
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>

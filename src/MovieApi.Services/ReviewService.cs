@@ -15,7 +15,7 @@ public sealed class ReviewService(IUnitOfWork work) : IReviewService
     public Task<ReviewDto?> FindAsync(int id, CancellationToken cancellationToken) =>
         work.Reviews.FindAsync(id, cancellationToken);
 
-    public Task<ReviewDto?> CreateAsync(int movieId, ReviewCreateDto request, CancellationToken cancellationToken) =>
+    public Task<ReviewCreationResult> CreateAsync(int movieId, ReviewCreateDto request, CancellationToken cancellationToken) =>
         work.Reviews.CreateAsync(movieId, request, cancellationToken);
 
     public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>

@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
 using MovieApi.Presentation;
+using MovieApi.Repositories;
 using MovieApi.Service.Contracts;
 
 namespace MovieApi.Controllers;
@@ -40,10 +42,14 @@ public class ReviewsController(IServiceManager services) : ControllerBase
     public async Task<ActionResult<ReviewDto>> PostReview(
         int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
     {
-        var review = await services.Reviews.CreateAsync(movieId, request, cancellationToken);
-        return review is null
-            ? NotFound()
-            : CreatedAtAction(nameof(GetReview), new { id = review.Id }, review);
+        var result = await services.Reviews.CreateAsync(movieId, request, cancellationToken);
+        return result.Status switch
+        {
+            ReviewCreationStatus.Created => CreatedAtAction(nameof(GetReview),
+                new { id = result.Review!.Id }, result.Review),
+            ReviewCreationStatus.MissingMovie => NotFound(),
+            _ => throw new InvalidOperationException($"Unexpected review creation result: {result.Status}")
+        };
     }
 
     /// <summary>Reads an individual review by its own identifier.</summary>
