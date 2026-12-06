@@ -89,7 +89,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Done |
 | CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Done |
 | CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Done |
-| CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | In progress |
+| CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Done |
 | CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Later |
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Later |
@@ -386,9 +386,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-40 Define the protected JSON Patch contract
 
-- [ ] Use the .NET 10 System.Text.Json JsonPatchDocument on an allowlisted request model. Accept application/json-patch+json. Confirm the editor policy protects the endpoint and document the allowed fields and operations.
+- [x] Use the .NET 10 System.Text.Json JsonPatchDocument on an allowlisted request model. Accept application/json-patch+json. Confirm the editor policy protects the endpoint and document the allowed fields and operations.
 
-**Completion** Pending.
+**Completion** The endpoint accepts `application/json-patch+json` and applies allowlisted replacements with the .NET 10 library. Sixteen Release PATCH cases passed, including explicit null for content rating and rejection of requests lacking the expected audience, write scope, or editor role. The [manual regression checklist](guides/manual-regression-tests.md#movie-patch) lists supported operations and fields.
 
 ### CA-41 Apply movie and details changes together
 

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
@@ -43,6 +44,69 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(movie.Details?.Language, saved.Details?.Language);
         Assert.Equal(movie.Details?.Id, saved.Details?.Id);
         Assert.Equal(movie.Title, saved.Title);
+    }
+
+    [Fact]
+    public async Task PatchCanExplicitlyClearTheOptionalContentRating()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+        using var set = await SendPatchAsync(editor, movie.Id, """
+            [{ "op": "replace", "path": "/contentRating", "value": "PG" }]
+            """);
+        set.EnsureSuccessStatusCode();
+        var route = $"{MoviesRoute}/{movie.Id}";
+        var rated = await editor.GetFromJsonAsync<MovieDetailDto>(route);
+
+        // Act
+        using var cleared = await SendPatchAsync(editor, movie.Id, """
+            [{ "op": "replace", "path": "/contentRating", "value": null }]
+            """);
+
+        // Assert
+        Assert.Equal("PG", rated?.ContentRating);
+        Assert.Equal(HttpStatusCode.NoContent, cleared.StatusCode);
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>(route);
+        Assert.NotNull(saved);
+        Assert.Null(saved.ContentRating);
+    }
+
+    [Theory]
+    [InlineData(null, null, false, HttpStatusCode.Unauthorized)]
+    [InlineData("Catalog.Write", "Catalog.Viewer", false, HttpStatusCode.Forbidden)]
+    [InlineData("Catalog.Read", "Catalog.Editor", false, HttpStatusCode.Forbidden)]
+    [InlineData("Catalog.Write", "Catalog.Editor", true, HttpStatusCode.Unauthorized)]
+    public async Task PatchRequiresTheBearerAudienceWriteScopeAndEditorRole(
+        string? scope, string? role, bool wrongAudience, HttpStatusCode expected)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+        if (scope is not null)
+        {
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", CatalogTestTokens.Create(scope, role, wrongAudience));
+        }
+
+        // Act
+        using var response = await SendPatchAsync(client, movie.Id, """
+            [
+              { "op": "replace", "path": "/duration", "value": 105 },
+              { "op": "replace", "path": "/details/synopsis", "value": "Unauthorized edit." }
+            ]
+            """);
+
+        // Assert
+        Assert.Equal(expected, response.StatusCode);
+        var saved = await client.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
+        Assert.NotNull(saved);
+        Assert.Equal(movie.Duration, saved.Duration);
+        Assert.Equal(movie.Details?.Synopsis, saved.Details?.Synopsis);
     }
 
     [Fact]
