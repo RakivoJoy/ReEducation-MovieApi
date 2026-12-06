@@ -208,11 +208,36 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(10, await database.Reviews.CountAsync(review => review.MovieId == movieId));
     }
 
+    [Fact]
+    public async Task OlderMovieKeepsExistingReviewsAboveTheLimit()
+    {
+        // Arrange
+        using var timedFactory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddSingleton<TimeProvider>(new FixedReviewClock())));
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(timedFactory, testDatabase);
+        using var client = CreateClient(app);
+        var movieId = await SeedNineReviewsAsync(app, testDatabase, releaseYear: 2005);
+        var request = new ReviewCreateDto { ReviewerName = "Extra reviewer", Comment = "Review", Rating = 4 };
+
+        // Act
+        using var response = await client.PostAsJsonAsync($"{MoviesRoute}/{movieId}/reviews", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await using var database = testDatabase.CreateContext();
+        Assert.Equal(9, await database.Reviews.CountAsync(review => review.MovieId == movieId));
+        Assert.False(await database.Reviews.AnyAsync(review =>
+            review.MovieId == movieId && review.ReviewerName == request.ReviewerName));
+    }
+
     private static async Task<int> SeedNineReviewsAsync(
-        WebApplicationFactory<Program> app, SqlServerTestDatabase testDatabase)
+        WebApplicationFactory<Program> app, SqlServerTestDatabase testDatabase, int? releaseYear = null)
     {
         var movie = await AddMovieWithRelationsAsync(app);
         await using var database = testDatabase.CreateContext();
+        var storedMovie = await database.Movies.FindAsync(movie.Id);
+        storedMovie!.Year = releaseYear ?? DateTime.UtcNow.Year;
         database.Reviews.AddRange(Enumerable.Range(2, 8).Select(number => new Review
         {
             MovieId = movie.Id, ReviewerName = $"Reviewer {number}", Comment = "Review", Rating = 4

@@ -20,6 +20,9 @@ namespace MovieApi.IntegrationTests;
 public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
+    private static readonly string[] ScienceFiction = ["Science fiction"];
+    private static readonly string[] DocumentaryAndScienceFiction = ["Documentary", "Science fiction"];
+
     [Fact]
     public async Task PatchUpdatesMovieAndDetailsTogether()
     {
@@ -164,7 +167,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         Assert.NotNull(saved);
         Assert.Equal(movie.Duration, saved.Duration);
         Assert.Equal(movie.Details?.Synopsis, saved.Details?.Synopsis);
-        Assert.Equal(new[] { "Science fiction" }, saved.Genres);
+        Assert.Equal(ScienceFiction, saved.Genres);
     }
 
     [Fact]
@@ -243,12 +246,12 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         Assert.NotNull(saved);
         if (expected == HttpStatusCode.NoContent)
         {
-            Assert.Equal(new[] { "Documentary", "Science fiction" }, saved.Genres);
+            Assert.Equal(DocumentaryAndScienceFiction, saved.Genres);
             Assert.Equal(budget, saved.Details?.Budget);
         }
         else
         {
-            Assert.Equal(new[] { "Science fiction" }, saved.Genres);
+            Assert.Equal(ScienceFiction, saved.Genres);
             Assert.Equal(movie.Details?.Budget, saved.Details?.Budget);
         }
     }
@@ -278,7 +281,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
         var saved = await editor.GetFromJsonAsync<MovieDetailDto>(route);
         Assert.NotNull(saved);
-        Assert.Equal(new[] { "Science fiction" }, saved.Genres);
+        Assert.Equal(ScienceFiction, saved.Genres);
         Assert.Equal(movie.Details?.Budget, saved.Details?.Budget);
     }
 

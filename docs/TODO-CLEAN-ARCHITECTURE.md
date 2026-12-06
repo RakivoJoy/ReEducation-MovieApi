@@ -92,7 +92,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Done |
 | CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Done |
-| CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Later |
+| CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Done |
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Later |
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Later |
@@ -404,9 +404,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-43 Verify service rules with unit tests
 
-- [ ] At least three unit tests exercise service behavior independently of ASP.NET Core and SQL Server. Cover the two review limits and at least one documentary or uniqueness rule, alongside integration tests for persistence races.
+- [x] At least three unit tests exercise service behavior independently of ASP.NET Core and SQL Server. Cover the two review limits and at least one documentary or uniqueness rule, alongside integration tests for persistence races.
 
-**Completion** Pending.
+**Completion** Eight service unit cases cover the ordinary and older-movie review limits plus the cast limit for movies with Documentary among their assigned genres. SQL Server integration cases verify that existing reviews above the cap survive and that competing writes cannot bypass the limits. The full CI-mode Release suite passed 213 cases (31 unit and 182 integration) with two existing classroom authorization skips.
 
 ### CA-44 Write the exercise reflection and final review guide
 
