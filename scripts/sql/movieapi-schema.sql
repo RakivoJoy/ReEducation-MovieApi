@@ -198,7 +198,17 @@ IF NOT EXISTS (
     WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
 )
 BEGIN
-    EXEC(N'DECLARE @whitespace nvarchar(25) = N'' '' + NCHAR(9) + NCHAR(10) + NCHAR(11)
+    EXEC(N'-- A primary key (PK) uniquely identifies a row. Movies and Genres each use Id as their PK.
+    -- MovieGenres is the join table. Its composite PK (MovieId, GenreId) allows each pair once.
+    -- Each foreign key (FK) requires an existing parent row and links to that parent by Id.
+    -- Each parent can have many links. Together those two one-to-many relationships let a
+    -- movie have several genres and let several movies share the same genre.
+    -- Deleting a movie cascades to its links. A genre with existing links cannot be deleted.
+    -- The unique index on Genres.Name prevents duplicate names under its case-insensitive
+    -- collation. The GenreId index supports looking up links from the genre side.
+
+    -- Trim legacy names and validate their storage size before copying them into nvarchar(100).
+    DECLARE @whitespace nvarchar(25) = N'' '' + NCHAR(9) + NCHAR(10) + NCHAR(11)
         + NCHAR(12) + NCHAR(13) + NCHAR(133) + NCHAR(160) + NCHAR(5760)
         + NCHAR(8192) + NCHAR(8193) + NCHAR(8194) + NCHAR(8195) + NCHAR(8196)
         + NCHAR(8197) + NCHAR(8198) + NCHAR(8199) + NCHAR(8200) + NCHAR(8201)
@@ -212,9 +222,11 @@ BEGIN
     )
         THROW 50002, ''Movie genre migration requires nonblank legacy genre names of at most 100 characters.'', 1;
 
+    -- Insert standard names first so legacy movies reuse the canonical spelling when possible.
     INSERT INTO [Genres] ([Name])
     VALUES (N''Documentary''), (N''Drama''), (N''Fantasy''), (N''Mystery''), (N''Science fiction'');
 
+    -- The temporary mapping keeps one old genre name per movie while the new links are built.
     DECLARE @legacyGenres TABLE (
         [MovieId] int PRIMARY KEY,
         [Name] nvarchar(100) COLLATE Latin1_General_100_CI_AS_SC NOT NULL
@@ -223,12 +235,14 @@ BEGIN
     SELECT [Id], TRIM(@whitespace FROM [Genre])
     FROM [Movies];
 
+    -- Group names case-insensitively and use a binary sort to choose a consistent spelling.
     INSERT INTO [Genres] ([Name])
     SELECT MIN(legacy.[Name] COLLATE Latin1_General_100_BIN2)
     FROM @legacyGenres AS legacy
     WHERE NOT EXISTS (SELECT 1 FROM [Genres] AS genre WHERE genre.[Name] = legacy.[Name])
     GROUP BY legacy.[Name];
 
+    -- Resolve every old name to a genre ID before the migration drops the legacy column.
     INSERT INTO [MovieGenres] ([MovieId], [GenreId])
     SELECT legacy.[MovieId], genre.[Id]
     FROM @legacyGenres AS legacy
