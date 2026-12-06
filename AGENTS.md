@@ -178,11 +178,12 @@ When creating a backlog, use the [ICE backlog template](docs/templates/ICE-BACKL
 
 ### Atomic commits for backlog work
 
-- Work on one backlog item at a time. Include its ID in every commit for that item. Keep unrelated changes and other tickets out of the staged diff.
-- Split larger tickets into smaller commits, each with one independently verifiable purpose. Identify those steps before editing when the split is apparent. A small ticket can fit in one commit.
-- Keep each commit buildable. Include the implementation, tests, and wiring needed to verify that step. Keep tightly coupled changes together when splitting them would break the build or leave behavior that cannot be exercised.
-- Review the staged diff and run relevant checks before committing each step. Use a commit subject that describes what that step changes, so a reviewer can understand the sequence from the Git history.
-- Update the backlog with the implementation commits. Keep the item **In progress** while work or required checks are pending. Mark it **Done** when all acceptance criteria have been verified. A later verification commit may record a check that was pending.
+- Work on one backlog ticket at a time. Every backlog commit must belong to exactly one ticket and include only that ticket's ID in the subject. This applies to planning, implementation, tests, and backlog status updates.
+- Prefer several small commits within a ticket whenever the work can be split into independently verifiable steps. Identify those steps before editing. Use one commit when the ticket has a single cohesive change.
+- Sequence dependent tickets so each has its own commits. Commit shared groundwork under the ticket that owns it, then use it in later tickets. When a change spans layers, plan buildable intermediate steps such as adding a compatible contract before switching callers.
+- Keep each commit buildable. Include the implementation, tests, and wiring needed to verify its purpose. Keep tightly coupled changes within the same ticket together when splitting them would break the build or leave the behavior untestable.
+- Before each commit, review the staged diff against the named ticket and run the relevant checks. Stage only changes needed for that step. Use a subject that describes what the step changes.
+- Keep the ticket **In progress** while work or required checks are pending. Mark it **Done** in its own final implementation or verification commit after all acceptance criteria have been verified.
 
 For example, CA-16 could have been delivered as three commits:
 
