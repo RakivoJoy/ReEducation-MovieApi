@@ -10,6 +10,7 @@ The source is [Övning 5: MovieAPI – Clean Architecture](course-requirements.m
 | 2 | Repository and service boundaries | Del 2, Del 3, Del 4 service contracts, Del 8, Del 9 | CA-08–CA-23, CA-47 |
 | 3 | Pagination and genres | Del 4 paging and metadata, Del 5 | CA-24–CA-32, CA-49–CA-50 |
 | 4 | Business rules, PATCH, and reflection | Del 6, Del 7, Del 10, with Del 9 error checks | CA-33–CA-44 |
+| After Phase 4 | README cleanup and test rationale | Documentation and testing follow-up | CA-51–CA-52 |
 
 ### Manual checks
 
@@ -93,6 +94,8 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Later |
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Later |
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
+| CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Later |
+| CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Later |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
 
@@ -323,12 +326,12 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-49 Add a repeatable pagination practice catalog
 
-11 movies expose the default page boundary. 101 movies expose the size cap and leave one item on the second capped page.
+100 practice movies give the ten-row Blazor grid ten full pages. The separate API integration tests use 101 movies to exercise the size cap and a nonempty second capped page.
 
-- [x] Provide an opt-in SQL script or equivalent that adds 101 identifiable test movies to a development or disposable database after Phase 3 migrations. Include duplicate titles and a filtered subset of at least 11 movies. Re-running it preserves existing data and does not add duplicates.
-- [x] Document requests for the default page, filtered second page, capped first and second pages, and a page past the end. Verify the script against SQL Server before Phase 4.
+- [x] Provide an opt-in SQL script that seeds 100 identifiable test movies with distinct titles and a filtered subset of at least 11 movies. Re-running it preserves existing data and does not add duplicates.
+- [x] Document the Blazor title search and requests for the default page, filtered second page, capped first page, and a page past the end.
 
-**Completion** On a disposable SQL Server database, the first run inserted 101 practice movies and the second inserted zero. An existing movie and its genre stayed intact. The running API returned all five page results documented in the README.
+**Completion** The original 101-row script passed the API smoke checks. The follow-up seeded exactly 100 practice movies into `MovieApiDev`, which already held five demo movies. A second run inserted zero rows. Headless Chrome verified the first and tenth pages of the filtered Blazor grid. A disposable SQL Server check verified that the script recognizes previously seeded titles without duplicating them.
 
 ### CA-50 Review and rebalance test files
 
@@ -408,6 +411,26 @@ Use a typed creation result across the existing review layers, then enforce the 
 ### CA-44 Write the exercise reflection and final review guide
 
 - [ ] Explain how this differs from Exercise 3, the benefits and costs of layers, and how to apply the approach in a real project. Link manual tests and record the full verification result.
+
+**Completion** Pending.
+
+### CA-51 Streamline the root README and organize detailed documentation
+
+Start after CA-44 and the Phase 4 checkpoint.
+
+- [ ] Keep the root README focused on the project overview, essential setup, and links to detailed documentation.
+- [ ] Move the Practice pagination walkthrough to `docs/guides/`, preserving the commands and expected results. Record the reasoning behind `X-Pagination` in a numbered ADR and link it to the guide.
+- [ ] Move other feature details to decision records or guides as appropriate and verify the README links.
+
+**Completion** Pending.
+
+### CA-52 Explain the purpose of complex and edge-case tests
+
+Review tests whose purpose or setup takes time to understand. Start with the actor-deleted-before-cast-insert test, then review similar concurrency, migration, and boundary tests.
+
+- [ ] For each selected test, identify the behavior it protects, the regression it would catch, and what the simpler success-path tests miss.
+- [ ] Explain why the test needs any unusual setup, such as a save interceptor to place the actor deletion between lookup and insert. Put brief explanations next to the relevant code and link to a guide if several tests use the same technique.
+- [ ] Flag tests whose purpose duplicates existing coverage. Simplify their setup only where the same regression is still exercised, and verify any changed tests with the Release suite.
 
 **Completion** Pending.
 

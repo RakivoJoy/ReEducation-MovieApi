@@ -19,13 +19,28 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class MoviesController(IServiceManager services) : ControllerBase
 {
-    /// <summary>Lists movie summaries matching all supplied filters.</summary>
+    /// <summary>Lists a page of movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
     /// <param name="year">The optional release year.</param>
     /// <param name="actor">The optional cast actor name.</param>
-    /// <param name="pagination">The requested page and page size.</param>
-    /// <param name="cancellationToken">Cancels work for the request.</param>
-    /// <returns>The current page of summaries, or an empty list.</returns>
+    /// <param name="pagination">The paging options read from the query string.</param>
+    /// <param name="cancellationToken">
+    /// ASP.NET Core supplies <see cref="HttpContext.RequestAborted"/>. Passing it through the service
+    /// lets EF Core cancel the count or page query if the client disconnects.
+    /// </param>
+    /// <returns>The page as a JSON array, with totals and page information in the X-Pagination header.</returns>
+    /// <remarks>
+    /// <para>
+    /// <see cref="FromQueryAttribute"/> tells the model binder to read values from the part of the URL
+    /// after the question mark. For <c>GET /api/movies?genre=Drama&amp;page=2&amp;pageSize=20</c>,
+    /// it binds <c>genre</c> to the string parameter and puts the two integers in <see cref="PaginationQuery"/>.
+    /// </para>
+    /// <para>
+    /// Missing paging values default to page 1 and size 10. The controller's API validation
+    /// returns HTTP 400 for invalid values such as <c>page=0</c>. Converting to <see cref="PageRequest"/>
+    /// caps the page size at 100 before the service receives it.
+    /// </para>
+    /// </remarks>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,

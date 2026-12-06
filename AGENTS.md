@@ -176,6 +176,12 @@ Do not rewrite unrelated code or perform broad refactoring without justification
 
 When creating a backlog, use the [ICE backlog template](docs/templates/ICE-BACKLOG.md) for scoring, status, and acceptance criteria. Follow the format of an existing backlog when updating it.
 
+### Codex commit identity
+
+- For every commit Codex creates, use the subject prefix `Codex:` and set both the Git author and committer to `Codex <codex@local.invalid>`. Set the identity for the commit command only.
+- Enable the repository's commit-message hook once per clone using `git config --local core.hooksPath scripts/git-hooks`. It checks both identities on commits with a `Codex:` subject. If the clone already uses custom hooks, integrate this check into the existing hook setup.
+- Run `git -c user.name=Codex -c user.email=codex@local.invalid commit -m "Codex: ..."`. Before committing, verify `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` with the same overrides. If inherited environment variables override the identity, set the author and committer explicitly for that invocation.
+
 ### Atomic commits for backlog work
 
 - Work on one backlog ticket at a time. Every backlog commit must belong to exactly one ticket and include only that ticket's ID in the subject. This applies to planning, implementation, tests, and backlog status updates.
@@ -261,6 +267,10 @@ This file contains general development preferences.
 If a project has additional requirements, follow its README, project documentation, existing code conventions and more specific AGENT.md files.
 
 ### Documentation guides
+
+- Keep the root `README.md` focused on the project overview, essential setup, and links.
+- Record significant decisions in `docs/ADR/ADR-XX-Topic.md`. Include Context, Decision, and Consequences. A brief verification example can live in the ADR. When a decision changes, link the earlier record to its replacement.
+- Put repeatable walkthroughs, commands, and expected results in `docs/guides/` and link to them from the README or related ADR. For example, record why the API uses `X-Pagination` in an ADR and document the practice dataset and page checks in a guide.
 
 - Follow the [DocFX guide](docs/guides/docfx.md) when adding documentation pages, API cross-references, or site navigation.
 - Give each new or modified C# class and interface an explicit XML `<summary>`. Keep it to 2–3 lines. Follow the [C# comments guide](docs/guides/csharp-comments.md).

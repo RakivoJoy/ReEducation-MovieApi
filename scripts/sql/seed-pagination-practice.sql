@@ -1,5 +1,5 @@
 -- Run explicitly against a development or disposable database after applying MovieApi migrations.
--- These movies use a reserved title prefix and intentionally include a title tie.
+-- Seeds 100 movies with a reserved title prefix for the ten-row Blazor grid.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
@@ -24,13 +24,11 @@ DECLARE @practice TABLE (
 WITH numbers AS (
     SELECT 1 AS [Number]
     UNION ALL
-    SELECT [Number] + 1 FROM numbers WHERE [Number] < 101
+    SELECT [Number] + 1 FROM numbers WHERE [Number] < 100
 )
 INSERT INTO @practice ([Number], [Title], [Duration])
 SELECT [Number],
-       CASE WHEN [Number] <= 2 THEN N'Pagination practice 001 (title tie)'
-            ELSE N'Pagination practice ' + RIGHT(N'000' + CONVERT(nvarchar(3), [Number]), 3)
-       END,
+       N'Pagination practice ' + RIGHT(N'000' + CONVERT(nvarchar(3), [Number]), 3),
        80 + [Number]
 FROM numbers;
 
@@ -43,7 +41,10 @@ SELECT practice.[Title], 2090, practice.[Duration], N'PG', NEWID()
 FROM @practice AS practice
 WHERE NOT EXISTS (
     SELECT 1 FROM [Movies] AS movie
-    WHERE movie.[Title] = practice.[Title] AND movie.[Year] = 2090 AND movie.[Duration] = practice.[Duration]
+    WHERE movie.[Year] = 2090 AND movie.[Duration] = practice.[Duration]
+      AND (movie.[Title] = practice.[Title]
+           -- The first version gave these two rows the same title.
+           OR (practice.[Number] <= 2 AND movie.[Title] = N'Pagination practice 001 (title tie)'))
 );
 
 INSERT INTO [MovieGenres] ([MovieId], [GenreId])
