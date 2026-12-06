@@ -81,7 +81,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Done |
 | CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Done |
 | CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Done |
-| CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | In progress |
+| CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Done |
 | CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Later |
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Later |
 | CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Later |
@@ -341,9 +341,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 Use a typed creation result across the existing review layers, then enforce the limit and verify both the HTTP boundary and concurrent requests.
 
-- [ ] The tenth review succeeds, the eleventh returns 409, and two concurrent requests cannot push a movie past the cap.
+- [x] The tenth review succeeds, the eleventh returns 409, and two concurrent requests cannot push a movie past the cap.
 
-**Completion** Pending.
+**Completion** The service supplies the ordinary limit of ten. A transaction-owned SQL Server lock for each movie keeps the count and insert together across concurrent requests. SQL Server integration tests verified that the tenth review returns 201, the eleventh returns 409 Problem Details, and competing requests leave exactly ten rows. The full Release suite passed 165 tests with two intentional classroom authorization skips.
 
 ### CA-34 Enforce the lower limit for older movies
 

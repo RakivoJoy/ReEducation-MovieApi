@@ -9,7 +9,7 @@ using MovieApi.Repositories;
 
 namespace MovieApi.Data;
 
-/// <summary>Persists reviews and handles the case where a movie is deleted during review creation.</summary>
+/// <summary>Persists reviews and serializes review creation for each movie.</summary>
 public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
 {
     private const int SqlServerConstraintViolation = 547;
@@ -33,11 +33,29 @@ public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
     }
 
     public async Task<ReviewCreationResult> CreateAsync(
-        int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
+        int movieId, ReviewCreateDto request, int maximumReviews, CancellationToken cancellationToken)
     {
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        var lockResource = $"MovieApi.CreateReview:{movieId}";
+
+        // The lock spans the count and insert across requests and application instances.
+        // SQL Server releases the per-movie lock when the transaction commits or rolls back.
+        await context.Database.ExecuteSqlInterpolatedAsync($"""
+            DECLARE @result int;
+            EXEC @result = sys.sp_getapplock @Resource = {lockResource},
+                @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000;
+            IF @result < 0 THROW 50008, 'Could not acquire the review creation lock.', 1;
+            """, cancellationToken);
+
         if (!await MovieExistsAsync(movieId, cancellationToken))
         {
             return new(ReviewCreationStatus.MissingMovie);
+        }
+
+        var existingReviews = await context.Reviews.CountAsync(review => review.MovieId == movieId, cancellationToken);
+        if (existingReviews >= maximumReviews)
+        {
+            return new(ReviewCreationStatus.LimitReached);
         }
 
         var review = new Review
@@ -65,6 +83,7 @@ public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
             return new(ReviewCreationStatus.MissingMovie);
         }
 
+        await transaction.CommitAsync(cancellationToken);
         return new(ReviewCreationStatus.Created,
             new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating));
     }

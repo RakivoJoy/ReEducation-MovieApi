@@ -12,8 +12,9 @@ public interface IReviewRepository
 
     Task<ReviewDto?> FindAsync(int id, CancellationToken cancellationToken);
 
-    /// <summary>Creates a review and reports whether the parent movie was found.</summary>
-    Task<ReviewCreationResult> CreateAsync(int movieId, ReviewCreateDto request, CancellationToken cancellationToken);
+    /// <summary>Creates a review if the movie exists and has room under the supplied limit.</summary>
+    Task<ReviewCreationResult> CreateAsync(
+        int movieId, ReviewCreateDto request, int maximumReviews, CancellationToken cancellationToken);
 
     Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
 }

@@ -9,5 +9,6 @@ public sealed record ReviewCreationResult(ReviewCreationStatus Status, ReviewDto
 public enum ReviewCreationStatus
 {
     Created,
-    MissingMovie
+    MissingMovie,
+    LimitReached
 }

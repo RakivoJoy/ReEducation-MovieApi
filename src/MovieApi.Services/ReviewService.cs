@@ -6,9 +6,11 @@ using MovieApi.Service.Contracts;
 
 namespace MovieApi.Services;
 
-/// <summary>Delegates review queries, creation, and deletion to the review repository.</summary>
+/// <summary>Coordinates review operations and supplies the ordinary movie review limit.</summary>
 public sealed class ReviewService(IUnitOfWork work) : IReviewService
 {
+    private const int OrdinaryReviewLimit = 10;
+
     public Task<PagedResult<ReviewDto>?> ListAsync(int movieId, PageRequest page, CancellationToken cancellationToken) =>
         work.Reviews.ListAsync(movieId, page, cancellationToken);
 
@@ -16,7 +18,7 @@ public sealed class ReviewService(IUnitOfWork work) : IReviewService
         work.Reviews.FindAsync(id, cancellationToken);
 
     public Task<ReviewCreationResult> CreateAsync(int movieId, ReviewCreateDto request, CancellationToken cancellationToken) =>
-        work.Reviews.CreateAsync(movieId, request, cancellationToken);
+        work.Reviews.CreateAsync(movieId, request, OrdinaryReviewLimit, cancellationToken);
 
     public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>
         work.Reviews.DeleteAsync(id, cancellationToken);
