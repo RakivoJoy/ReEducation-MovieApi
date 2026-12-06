@@ -1,4 +1,3 @@
-﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,8 +11,8 @@ namespace MovieApi.Data;
 /// <summary>Persists actor profiles through the scoped database context.</summary>
 public sealed class ActorRepository(MovieDbContext context) : IActorRepository
 {
-    public Task<List<ActorDto>> ListAsync(CancellationToken cancellationToken) =>
-        Project(context.Actors.OrderBy(actor => actor.Id)).ToListAsync(cancellationToken);
+    public Task<PagedResult<ActorDto>> ListAsync(PageRequest page, CancellationToken cancellationToken) =>
+        Project(context.Actors.OrderBy(actor => actor.Id)).ToPageAsync(page, cancellationToken);
 
     public Task<ActorDto?> FindAsync(int id, CancellationToken cancellationToken) =>
         Project(context.Actors.Where(actor => actor.Id == id)).SingleOrDefaultAsync(cancellationToken);

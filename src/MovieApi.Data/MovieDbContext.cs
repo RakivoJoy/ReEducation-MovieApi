@@ -3,10 +3,12 @@ using MovieApi.Models;
 
 namespace MovieApi.Data;
 
-/// <summary>Maps movies, details, reviews, actors, and cast links to SQL Server.</summary>
+/// <summary>Maps movies, details, reviews, actors, genres, and their links to SQL Server.</summary>
 public class MovieDbContext(DbContextOptions<MovieDbContext> options) : DbContext(options)
 {
     public DbSet<Movie> Movies => Set<Movie>();
+    public DbSet<Genre> Genres => Set<Genre>();
+    public DbSet<MovieGenre> MovieGenres => Set<MovieGenre>();
     public DbSet<MovieDetails> MovieDetails => Set<MovieDetails>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Actor> Actors => Set<Actor>();
@@ -17,6 +19,22 @@ public class MovieDbContext(DbContextOptions<MovieDbContext> options) : DbContex
     {
         modelBuilder.Entity<MovieDetails>().Property(details => details.Budget).HasPrecision(19, 4);
         modelBuilder.Entity<Movie>().Property(movie => movie.ContentRating).HasMaxLength(5);
+        modelBuilder.Entity<Movie>().Property(movie => movie.CatalogVersion).IsConcurrencyToken();
+
+        modelBuilder.Entity<Genre>(genre =>
+        {
+            // Use the same name comparison on every database for lookups and uniqueness.
+            genre.Property(item => item.Name).HasMaxLength(Genre.MaximumNameLength)
+                .UseCollation("Latin1_General_100_CI_AS_SC");
+            genre.HasIndex(item => item.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<Movie>().HasMany(movie => movie.Genres).WithMany()
+            .UsingEntity<MovieGenre>(
+                genre => genre.HasOne<Genre>().WithMany().HasForeignKey(link => link.GenreId)
+                    .OnDelete(DeleteBehavior.Restrict),
+                movie => movie.HasOne<Movie>().WithMany().HasForeignKey(link => link.MovieId),
+                join => join.HasKey(link => new { link.MovieId, link.GenreId }));
 
         modelBuilder.Entity<Movie>()
             .HasOne(movie => movie.Details)

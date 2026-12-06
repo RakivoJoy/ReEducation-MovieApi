@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
+using MovieApi.Presentation;
 using MovieApi.Service.Contracts;
 
 namespace MovieApi.Controllers;
@@ -12,13 +13,17 @@ namespace MovieApi.Controllers;
 [Route("api/actors")]
 public class ActorsController(IServiceManager services) : ControllerBase
 {
-    /// <summary>Lists standalone actor profiles ordered by identifier.</summary>
+    /// <summary>Lists a page of standalone actor profiles ordered by identifier.</summary>
+    /// <param name="pagination">The requested page and page size.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The actor profiles, or an empty list.</returns>
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors(CancellationToken cancellationToken)
+    public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors(
+        [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)
     {
-        return await services.Actors.ListAsync(cancellationToken);
+        var result = await services.Actors.ListAsync(pagination.ToPageRequest(), cancellationToken);
+        PaginationHeaders.Write(Response, result);
+        return Ok(result.Items);
     }
 
     /// <summary>Reads a standalone actor profile.</summary>

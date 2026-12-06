@@ -1,6 +1,6 @@
 # MovieAPI Clean Architecture refactor backlog
 
-The source is **Övning 5: MovieAPI – Clean Architecture**, pages 1–9, including the project-reference diagram and pagination example. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
+The source is [Övning 5: MovieAPI – Clean Architecture](course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
 
 ## Phase and PR checkpoints
 
@@ -8,8 +8,9 @@ The source is **Övning 5: MovieAPI – Clean Architecture**, pages 1–9, inclu
 | --- | --- | --- | --- |
 | 1 | Project split | Del 1 | CA-01–CA-07 |
 | 2 | Repository and service boundaries | Del 2, Del 3, Del 4 service contracts, Del 8, Del 9 | CA-08–CA-23, CA-47 |
-| 3 | Pagination and genres | Del 4 paging and metadata, Del 5 | CA-24–CA-32 |
+| 3 | Pagination and genres | Del 4 paging and metadata, Del 5 | CA-24–CA-32, CA-49–CA-50 |
 | 4 | Business rules, PATCH, and reflection | Del 6, Del 7, Del 10, with Del 9 error checks | CA-33–CA-44 |
+| After Phase 4 | README cleanup and test rationale | Documentation and testing follow-up | CA-51–CA-52 |
 
 ### Manual checks
 
@@ -35,9 +36,9 @@ At each checkpoint, run the full xUnit suite with the existing Release verificat
 
 ### Impact on completed work
 
-CA-29 through CA-32 are pending, so the planned single-genre relationship has no completed migration to undo. The existing scalar Movie.Genre column and its historical migrations are the starting point for the upgrade. Keep those migrations and add the conversion in CA-29.
+CA-29 adds a third migration that backfills reusable assignments from the historical `Movie.Genre` column. The original migrations stay available for clean installs and populated upgrades.
 
-CA-03 and CA-06 established the current scalar DTO contract and demo seed data. Update them in CA-29 through CA-32. CA-08 and CA-17 through CA-21 established the repository, services, controller, forms, details, and grid boundaries. Keep those boundaries and adapt their movie genre payloads, queries, validation, and UI tests in the genre tickets. The Phase 1 and Phase 2 outcomes still describe the behavior verified at those checkpoints.
+CA-29 through CA-32 replace the scalar DTO contract from CA-03 and update the demo seed data from CA-06. The repository, service, controller, and Blazor boundaries established in Phase 2 carry the new collection contract. The Phase 1 and Phase 2 outcomes describe their respective checkpoints.
 
 ## ICE prioritization
 
@@ -69,16 +70,18 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Done |
 | CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Done |
 | CA-47 | 2 | Phase checkpoint | Verify and record the Phase 2 handoff | 9 | 9 | 7 | 567 | In progress |
-| CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Later |
-| CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
-| CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Later |
-| CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Later |
-| CA-27 | 3 | 4 paging | Page reviews for a movie in SQL Server | 8 | 9 | 8 | 576 | Later |
-| CA-28 | 3 | 4 paging | Apply list pagination to the retained sample endpoint | 5 | 8 | 8 | 320 | Later |
-| CA-29 | 3 | 5 | Add Genre and MovieGenre and migrate existing assignments | 10 | 9 | 5 | 450 | Later |
-| CA-30 | 3 | 5 | Seed a reusable set of genres | 8 | 9 | 8 | 576 | Later |
-| CA-31 | 3 | 5 | Require existing genres on movie creation | 10 | 9 | 7 | 630 | Later |
-| CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Later |
+| CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Done |
+| CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Done |
+| CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Done |
+| CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Done |
+| CA-27 | 3 | 4 paging | Page reviews for a movie in SQL Server | 8 | 9 | 8 | 576 | Done |
+| CA-28 | 3 | 4 paging | Apply list pagination to the retained sample endpoint | 5 | 8 | 8 | 320 | Done |
+| CA-29 | 3 | 5 | Add Genre and MovieGenre and migrate existing assignments | 10 | 9 | 5 | 450 | Done |
+| CA-30 | 3 | 5 | Seed a reusable set of genres | 8 | 9 | 8 | 576 | Done |
+| CA-31 | 3 | 5 | Require existing genres on movie creation | 10 | 9 | 7 | 630 | Done |
+| CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Done |
+| CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Done |
+| CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Done |
 | CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Later |
 | CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Later |
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Later |
@@ -91,6 +94,8 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Later |
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Later |
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
+| CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Later |
+| CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Later |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
 
@@ -259,67 +264,81 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-48 Review Phase 3 and reassess Phase 4
 
-Start after the Phase 2 checkpoint. Review the later phases against the resulting code and confirm what belongs in each PR.
+- [x] Confirm Phase 3 ticket order and acceptance criteria for pagination compatibility, `X-Pagination`, and upgrading a populated SQL Server database to multiple genres per movie.
+- [x] Defer the detailed Phase 4 review until the genre model and its API contract are available.
+- [x] Record Phase 3 approval and confirm the branch includes PR #28.
 
-- [ ] Confirm Phase 3 ticket order and acceptance criteria for pagination compatibility, `X-Pagination`, and upgrading a populated SQL Server database to multiple genres per movie.
-- [ ] Decide whether to review Phase 4 now or after Phase 3. If reviewed now, confirm the dependencies and scope for business rules, PATCH, and the exercise reflection.
-- [ ] Record the Phase 3 approval decision and any deferred work before opening a fresh Phase 3 branch from refreshed `origin/main`.
-
-**Completion** Pending CA-47 and phase review.
+**Completion** Phase 3 was approved on the branch descended from `92fc894`, the PR #28 merge. Del 4 applies paging to all retained endpoints that return lists. Del 5 is extended with the teacher's approval to let each movie have multiple reusable genres. CA-47's interactive walkthrough and live Entra check retain their pending status.
 
 ### CA-24 Define pagination inputs and metadata
 
-- [ ] Define a query model bound with FromQuery and PagedResult<T>. Verify page=1, pageSize=10, cap 100, invalid nonpositive values and metadata field names.
+- [x] Define a query model bound with FromQuery and PagedResult<T>. Verify page=1, pageSize=10, cap 100, invalid nonpositive values and metadata field names.
 
-**Completion** Pending.
+**Completion** Unit tests cover defaults, the size cap, a wide offset, and page totals. HTTP tests verify binding, invalid input, and JSON metadata fields.
 
 ### CA-25 Page the movie list in SQL Server
 
-- [ ] Apply existing filters before counting and paging. Verify defaults, capped sizes, deterministic ordering, filtered totalItems and an empty page beyond the result set. CA-32 updates the genre predicate to match any assignment and rechecks counts and page boundaries.
+- [x] Apply existing filters before counting and paging. Verify defaults, capped sizes, deterministic ordering, filtered totalItems and an empty page beyond the result set. CA-32 updates the genre predicate to match any assignment and rechecks counts and page boundaries.
 
-**Completion** Pending.
+**Completion** SQL Server tests cover filtered totals, title ties across page boundaries, empty and out-of-range pages, and the 100-item cap with a 101-row catalog.
 
 ### CA-26 Page the actor list in SQL Server
 
-- [ ] Apply the shared paging contract and stable ordering to actor lists. Verify data and metadata agree.
+- [x] Apply the shared paging contract and stable ordering to actor lists. Verify data and metadata agree.
 
-**Completion** Pending.
+**Completion** SQL Server integration coverage verified identifier ordering, default size, the second page, and the total actor count.
 
 ### CA-27 Page reviews for a movie in SQL Server
 
-- [ ] Apply paging within one movie and preserve the distinction between an empty collection and a nonexistent movie.
+- [x] Apply paging within one movie and preserve the distinction between an empty collection and a nonexistent movie.
 
-**Completion** Pending.
+**Completion** SQL Server integration coverage verified that totals are scoped to one movie and that an empty review list and a missing movie retain their distinct HTTP responses.
 
 ### CA-28 Apply list pagination to the retained sample endpoint
 
-- [ ] The WeatherForecast sample is also a top-level list. Use the same defaults and metadata and update its tests and HTTP examples. Related cast and review collections inside a movie detail response retain their shape.
+- [x] The WeatherForecast sample is also a top-level list. Use the same defaults and metadata and update its tests and HTTP examples. Related cast and review collections inside a movie detail response retain their shape.
 
-**Completion** Pending.
+**Completion** Forecast responses keep their five-day horizon and share the HTTP paging contract. Tests cover the default, partial last page, out-of-range page, and the existing 406 behavior.
 
 ### CA-29 Add Genre and MovieGenre and migrate existing assignments
 
-- [ ] Create Genre and MovieGenre with required foreign keys and enforce one link per movie and genre pair. Backfill one assignment per movie from its legacy genre, reusing a shared Genre row for equal names. Detect blank or unmappable legacy data before removing the old column. Verify fresh migration and populated upgrade, including shared genre reuse and preservation of movie data.
+- [x] Create Genre and MovieGenre with required foreign keys and enforce one link per movie and genre pair. Backfill one assignment per movie from its legacy genre, reusing a shared Genre row for equal names. Detect blank or unmappable legacy data before removing the old column. Verify fresh migration and populated upgrade, including shared genre reuse and preservation of movie data.
 
-**Completion** Pending.
+**Completion** The third SQL Server migration validates legacy values, trims recognized whitespace, and shares genre rows by case-insensitive name. Tests cover fresh install, populated upgrades, rollback and recovery after invalid data, and downgrade protection. The generated idempotent SQL applied twice to a disposable database. DocFX built the updated relationship diagram with zero warnings.
 
 ### CA-30 Seed a reusable set of genres
 
-- [ ] Ensure Documentary and the demo genres exist in both empty and populated development databases. Seed fresh demo movies with valid genre assignments. Repeat initialization to verify that neither genres nor links are duplicated and existing assignments are preserved.
+- [x] Ensure Documentary and the demo genres exist in both empty and populated development databases. Seed fresh demo movies with valid genre assignments. Repeat initialization to verify that neither genres nor links are duplicated and existing assignments are preserved.
 
-**Completion** Pending.
+**Completion** The migration supplies the five reference genres. Development startup restores missing reference genres under its seed lock and preserves existing movie assignments. SQL Server tests verified both concurrent and repeated startup.
 
 ### CA-31 Require existing genres on movie creation
 
-- [ ] Authorized API and Blazor creation require at least one existing genre and accept multiple selections. Validate all names before saving and store each assignment once. Verify empty and unknown selections return 400 Problem Details through the API and field errors in Blazor. A rejected request creates no movie, link, or genre rows.
+- [x] Classroom API creation and authorized Blazor creation require at least one existing genre and accept multiple selections. Validate all names before saving and store each assignment once. Verify empty and unknown selections return 400 Problem Details through the API and field errors in Blazor. A rejected request creates no movie, link, or genre rows.
 
-**Completion** Pending.
+**Completion** Classroom HTTP and authorized Blazor test-host requests can create movies with multiple existing genres. Empty and unknown choices produce field errors, and rejected writes leave all catalog tables unchanged.
 
 ### CA-32 Replace genre assignments on edit and update genre reads
 
-- [ ] API edits and Blazor forms prefill or replace the full set of assignments. Verify an invalid replacement preserves the previous set. Return genre names as an array in movie summaries and details. Match the single-name genre filter against any assignment before counting and paging. Verify a movie with multiple matching query conditions appears once. Update the grid and details to show all genre names, define and test a deterministic grid sort for multiple genres, and update API examples and tests for the collection contract.
+- [x] API edits and Blazor forms prefill or replace the full set of assignments. Verify an invalid replacement preserves the previous set. Return genre names as an array in movie summaries and details. Match the single-name genre filter against any assignment before counting and paging. Verify a movie with multiple matching query conditions appears once. Update the grid and details to show all genre names, define and test a deterministic grid sort for multiple genres, and update API examples and tests for the collection contract.
 
-**Completion** Pending.
+**Completion** HTTP and Blazor tests verified replacement, preservation on invalid writes, canonical arrays, filtered counts, and concurrent edit conflicts. Headless Chrome verified the grid sorts by the alphabetically first genre in both directions. The repository uses movie ID to break ties.
+
+### CA-49 Add a repeatable pagination practice catalog
+
+100 practice movies give the ten-row Blazor grid ten full pages. The separate API integration tests use 101 movies to exercise the size cap and a nonempty second capped page.
+
+- [x] Provide an opt-in SQL script that seeds 100 identifiable test movies with distinct titles and a filtered subset of at least 11 movies. Re-running it preserves existing data and does not add duplicates.
+- [x] Document the Blazor title search and requests for the default page, filtered second page, capped first page, and a page past the end.
+
+**Completion** The original 101-row script passed the API smoke checks. The follow-up seeded exactly 100 practice movies into `MovieApiDev`, which already held five demo movies. A second run inserted zero rows. Headless Chrome verified the first and tenth pages of the filtered Blazor grid. A disposable SQL Server check verified that the script recognizes previously seeded titles without duplicating them.
+
+### CA-50 Review and rebalance test files
+
+- [x] Review all unit and integration test files once the Phase 3 implementation is complete. Group related behavior into 4–15 declared xUnit test methods per file, counting each theory as one method. Fixture and helper files are excluded.
+- [x] Keep existing coverage and document the full Release result, including intentionally skipped tests, before Phase 4.
+
+**Completion** The 17 files containing xUnit tests now hold 4–13 declared test methods each. All existing cases were retained, with additional dependency and rating-boundary coverage. The complete Release suite ran with CI warnings treated as errors: 163 passed, 0 failed, and 2 classroom bearer-authorization theories were intentionally skipped.
 
 ### CA-33 Enforce the ordinary review limit
 
@@ -390,6 +409,26 @@ Start after the Phase 2 checkpoint. Review the later phases against the resultin
 ### CA-44 Write the exercise reflection and final review guide
 
 - [ ] Explain how this differs from Exercise 3, the benefits and costs of layers, and how to apply the approach in a real project. Link manual tests and record the full verification result.
+
+**Completion** Pending.
+
+### CA-51 Streamline the root README and organize detailed documentation
+
+Start after CA-44 and the Phase 4 checkpoint.
+
+- [ ] Keep the root README focused on the project overview, essential setup, and links to detailed documentation.
+- [ ] Move the Practice pagination walkthrough to `docs/guides/`, preserving the commands and expected results. Record the reasoning behind `X-Pagination` in a numbered ADR and link it to the guide.
+- [ ] Move other feature details to decision records or guides as appropriate and verify the README links.
+
+**Completion** Pending.
+
+### CA-52 Explain the purpose of complex and edge-case tests
+
+Review tests whose purpose or setup takes time to understand. Start with the actor-deleted-before-cast-insert test, then review similar concurrency, migration, and boundary tests.
+
+- [ ] For each selected test, identify the behavior it protects, the regression it would catch, and what the simpler success-path tests miss.
+- [ ] Explain why the test needs any unusual setup, such as a save interceptor to place the actor deletion between lookup and insert. Put brief explanations next to the relevant code and link to a guide if several tests use the same technique.
+- [ ] Flag tests whose purpose duplicates existing coverage. Simplify their setup only where the same regression is still exercised, and verify any changed tests with the Release suite.
 
 **Completion** Pending.
 

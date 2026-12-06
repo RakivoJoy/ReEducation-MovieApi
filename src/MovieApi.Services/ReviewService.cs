@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MovieApi.DTOs;
@@ -10,8 +9,8 @@ namespace MovieApi.Services;
 /// <summary>Delegates review queries, creation, and deletion to the review repository.</summary>
 public sealed class ReviewService(IUnitOfWork work) : IReviewService
 {
-    public Task<List<ReviewDto>?> ListAsync(int movieId, CancellationToken cancellationToken) =>
-        work.Reviews.ListAsync(movieId, cancellationToken);
+    public Task<PagedResult<ReviewDto>?> ListAsync(int movieId, PageRequest page, CancellationToken cancellationToken) =>
+        work.Reviews.ListAsync(movieId, page, cancellationToken);
 
     public Task<ReviewDto?> FindAsync(int id, CancellationToken cancellationToken) =>
         work.Reviews.FindAsync(id, cancellationToken);

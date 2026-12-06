@@ -5,4 +5,8 @@ Start with the [architecture overview](architecture/overview.md) for MovieApi's 
 - [C# comments guide](guides/csharp-comments.md)
 - [Mermaid guide](guides/mermaid.md)
 
-Document API requirements and their acceptance criteria here. Record architecture decisions in `adr/` and describe the context, the decision, and its consequences.
+Document API requirements and their acceptance criteria here.
+
+- **Root README** covers the project overview, essential setup, and links to detailed documentation.
+- **Decision records** in `docs/ADR/ADR-XX-Topic.md` capture the context, decision, and consequences. Include a short verification example where it helps explain the decision. Link a superseded record to its replacement.
+- **Guides** in `docs/guides/` cover repeatable tasks with commands and expected results. For pagination, the ADR explains why the API uses `X-Pagination`. The guide explains how to seed practice data and verify the first and last pages.

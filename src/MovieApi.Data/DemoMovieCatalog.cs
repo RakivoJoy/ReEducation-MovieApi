@@ -1,17 +1,21 @@
+using System.Collections.Generic;
 using MovieApi.Models;
 
 namespace MovieApi.Data;
 
+/// <summary>Defines the reference genres and sample movies used by development startup.</summary>
 internal static class DemoMovieCatalog
 {
-    public static Movie[] Create()
+    internal static IReadOnlyList<string> GenreNames { get; } = ["Documentary", "Drama", "Fantasy", "Mystery", "Science fiction"];
+
+    public static Movie[] Create(IReadOnlyDictionary<string, Genre> genres)
     {
         var amyAdams = new Actor { Name = "Amy Adams", BirthYear = 1974 };
         var arrival = new Movie
         {
             Title = "Arrival",
             Year = 2016,
-            Genre = "Science fiction",
+            Genres = { genres["Science fiction"] },
             Duration = 116,
             Details = new MovieDetails
             {
@@ -30,7 +34,7 @@ internal static class DemoMovieCatalog
         {
             Title = "Enchanted",
             Year = 2007,
-            Genre = "Fantasy",
+            Genres = { genres["Fantasy"] },
             Duration = 107,
             Details = new MovieDetails
             {
@@ -51,7 +55,7 @@ internal static class DemoMovieCatalog
             enchanted,
             new Movie
             {
-                Title = "Songs of the Salt Marsh", Year = 2023, Genre = "Documentary", Duration = 82,
+                Title = "Songs of the Salt Marsh", Year = 2023, Genres = { genres["Documentary"] }, Duration = 82,
                 ContentRating = "G",
                 Details = new MovieDetails
                 {
@@ -63,7 +67,7 @@ internal static class DemoMovieCatalog
             },
             new Movie
             {
-                Title = "The Night Tram", Year = 1999, Genre = "Mystery", Duration = 103,
+                Title = "The Night Tram", Year = 1999, Genres = { genres["Mystery"] }, Duration = 103,
                 ContentRating = "PG-13",
                 Details = new MovieDetails
                 {
@@ -75,7 +79,7 @@ internal static class DemoMovieCatalog
             },
             new Movie
             {
-                Title = "A Seat at the Table", Year = 2018, Genre = "Drama", Duration = 96,
+                Title = "A Seat at the Table", Year = 2018, Genres = { genres["Drama"] }, Duration = 96,
                 ContentRating = "PG",
                 Details = new MovieDetails
                 {

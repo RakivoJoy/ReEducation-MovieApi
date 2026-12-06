@@ -8,12 +8,12 @@
 <PageTitle>Edit movie</PageTitle>
 <h1>Edit movie</h1>
 
-@if (Input is not null)
+@if (Input is not null && editContext is not null)
 {
-    <EditForm Model="Input" FormName="edit-movie" OnValidSubmit="SaveAsync">
+    <EditForm EditContext="editContext" FormName="edit-movie" OnValidSubmit="SaveAsync">
         <DataAnnotationsValidator />
         <ValidationSummary />
-        <MovieFields @bind-Value="Input" />
+        <MovieFields @bind-Value="Input" GenreNames="genreNames" />
         <button type="submit">Save changes</button>
         <a href="@($"/movies/{Id}")">Cancel</a>
     </EditForm>
@@ -29,8 +29,19 @@
     [CascadingParameter]
     private HttpContext RequestContext { get; set; } = default!;
 
+    private EditContext editContext = default!;
+    private ValidationMessageStore messages = default!;
+    private string[] genreNames = [];
+
     protected override async Task OnParametersSetAsync()
     {
+        // Keep a posted form registered even if the movie was deleted after the GET.
+        if (Input is not null)
+        {
+            Input.Genres ??= [];
+            InitializeValidation(Input);
+        }
+
         var movie = await Movies.FindSummaryAsync(Id, RequestContext.RequestAborted);
         if (movie is null)
         {
@@ -43,7 +54,7 @@
         {
             Title = movie.Title,
             Year = movie.Year,
-            Genre = movie.Genre,
+            Genres = movie.Genres,
             Duration = movie.Duration,
             ContentRating = movie.ContentRating
         };
@@ -52,6 +63,19 @@
         {
             Input.ContentRating = null;
         }
+
+        if (editContext is null)
+        {
+            InitializeValidation(Input);
+        }
+
+        genreNames = await Movies.ListGenreNamesAsync(RequestContext.RequestAborted);
+    }
+
+    private void InitializeValidation(MovieCreateDto input)
+    {
+        editContext = new EditContext(input);
+        messages = new ValidationMessageStore(editContext);
     }
 
     private async Task SaveAsync()
@@ -61,20 +85,29 @@
         {
             Title = input.Title,
             Year = input.Year,
-            Genre = input.Genre,
+            Genres = input.Genres,
             Duration = input.Duration,
             // The browser always submits a selection. Null explicitly clears the rating.
             ContentRating = input.ContentRating
         };
 
-        if (await Movies.UpdateAsync(Id, update, RequestContext.RequestAborted))
+        var result = await Movies.UpdateAsync(Id, update, RequestContext.RequestAborted);
+        switch (result.Status)
         {
-            Navigation.NavigateTo($"/movies/{Id}");
-        }
-        else
-        {
-            // The movie can disappear between the page lookup and the update.
-            Navigation.NotFound();
+            case MovieWriteStatus.Saved:
+                Navigation.NavigateTo($"/movies/{Id}");
+                break;
+            case MovieWriteStatus.Missing:
+                Navigation.NotFound();
+                break;
+            case MovieWriteStatus.InvalidGenres:
+                messages.Add(editContext.Field(nameof(MovieCreateDto.Genres)), result.GenreError!);
+                editContext.NotifyValidationStateChanged();
+                break;
+            case MovieWriteStatus.Conflict:
+                messages.Add(editContext.Field(string.Empty), "The movie changed during this edit. Reload it and try again.");
+                editContext.NotifyValidationStateChanged();
+                break;
         }
     }
 }

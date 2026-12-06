@@ -11,6 +11,10 @@
 @if (movie is not null)
 {
     <p>Delete <strong>@movie.Title</strong> (@movie.Year) and its reviews and cast links?</p>
+    @if (deleteConflict)
+    {
+        <p role="alert">The movie changed during this request. Reload it and try again.</p>
+    }
     @* The form posts a confirmation only. The route and database determine what is deleted. *@
     <EditForm Model="confirmation" FormName="delete-movie" OnValidSubmit="DeleteAsync">
         <button type="submit">Delete movie</button>
@@ -21,6 +25,7 @@
 @code {
     private readonly object confirmation = new();
     private MovieDto? movie;
+    private bool deleteConflict;
 
     [Parameter]
     public int Id { get; set; }
@@ -39,13 +44,19 @@
 
     private async Task DeleteAsync()
     {
-        if (await Movies.DeleteAsync(Id, RequestContext.RequestAborted))
+        var result = await Movies.DeleteAsync(Id, RequestContext.RequestAborted);
+        switch (result)
         {
-            Navigation.NavigateTo("/movies");
-        }
-        else
-        {
-            Navigation.NotFound();
+            case MovieWriteStatus.Saved:
+                Navigation.NavigateTo("/movies");
+                break;
+            case MovieWriteStatus.Missing:
+                Navigation.NotFound();
+                break;
+            case MovieWriteStatus.Conflict:
+                deleteConflict = true;
+                RequestContext.Response.StatusCode = StatusCodes.Status409Conflict;
+                break;
         }
     }
 }

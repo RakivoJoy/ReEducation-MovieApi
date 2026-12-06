@@ -48,7 +48,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         // Assert using a fresh scope so the result comes from SQL Server.
         await using var reader = app.Services.CreateAsyncScope();
         var otherWork = reader.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        Assert.Empty(await otherWork.Actors.ListAsync(CancellationToken.None));
+        Assert.Empty((await otherWork.Actors.ListAsync(new PageRequest(), CancellationToken.None)).Items);
     }
 
     [Fact]
@@ -60,7 +60,8 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         await using var reader = app.Services.CreateAsyncScope();
         var work = writer.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var otherWork = reader.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        var movie = new Movie { Title = "Arrival", Year = 2016, Duration = 116 };
+        movie.Genres.Add((await work.Movies.FindGenreAsync("Science fiction", CancellationToken.None))!);
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
 
         // The directly resolved repository and the Unit of Work use the same scoped context.
@@ -71,8 +72,8 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         Assert.Same(work.Movies, writer.ServiceProvider.GetRequiredService<IMovieRepository>());
         Assert.NotSame(work.Movies, otherWork.Movies);
         // The reader has its own context and checks what SQL Server can see before the save.
-        Assert.Empty(await otherWork.Movies.ListAsync(null, null, null, CancellationToken.None));
-        Assert.Empty(await otherWork.Actors.ListAsync(CancellationToken.None));
+        Assert.Empty((await otherWork.Movies.ListAsync(null, null, null, new PageRequest(), CancellationToken.None)).Items);
+        Assert.Empty((await otherWork.Actors.ListAsync(new PageRequest(), CancellationToken.None)).Items);
 
         await work.CompleteAsync(CancellationToken.None);
 
@@ -126,7 +127,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
 
         // Assert before calling CompleteAsync again.
         Assert.True(updated);
-        var saved = Assert.Single(await otherWork.Actors.ListAsync(CancellationToken.None));
+        var saved = Assert.Single((await otherWork.Actors.ListAsync(new PageRequest(), CancellationToken.None)).Items);
         Assert.Equal("Amy Adams (updated)", saved.Name);
     }
 
@@ -142,7 +143,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         {
             Title = "Arrival",
             Year = 2016,
-            Genre = "Science fiction",
+            Genres = { (await work.Movies.FindGenreAsync("Science fiction", CancellationToken.None))! },
             Duration = 116,
             Reviews = { new Review { ReviewerName = "Alex", Comment = "Invalid rating", Rating = 0 } }
         });
@@ -154,7 +155,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         // A fresh context reads the database independently of the failed writer's change tracker.
         await using var reader = app.Services.CreateAsyncScope();
         var otherWork = reader.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        Assert.Empty(await otherWork.Movies.ListAsync(null, null, null, CancellationToken.None));
+        Assert.Empty((await otherWork.Movies.ListAsync(null, null, null, new PageRequest(), CancellationToken.None)).Items);
     }
 
     [Fact]

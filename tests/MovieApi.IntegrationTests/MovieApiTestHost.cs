@@ -13,6 +13,7 @@ using MovieApi.Models;
 
 namespace MovieApi.IntegrationTests;
 
+/// <summary>Starts disposable catalog test hosts and builds common test data.</summary>
 internal static class MovieApiTestHost
 {
     internal const string MoviesRoute = "/api/movies";
@@ -65,6 +66,9 @@ internal static class MovieApiTestHost
         return client;
     }
 
+    internal static Task<Genre> FindGenreAsync(MovieDbContext database, string name = "Drama") =>
+        database.Genres.SingleAsync(genre => genre.Name == name);
+
     internal static async Task<Movie> AddMovieWithRelationsAsync(WebApplicationFactory<Program> app)
     {
         await using var scope = app.Services.CreateAsyncScope();
@@ -73,7 +77,7 @@ internal static class MovieApiTestHost
         {
             Title = "Arrival",
             Year = 2016,
-            Genre = "Science fiction",
+            Genres = { await FindGenreAsync(database, "Science fiction") },
             Duration = 116,
             Details = new MovieDetails { Synopsis = "A linguist makes first contact.", Language = "English", Budget = 47_000_000m },
             Reviews = { new Review { ReviewerName = "Alex", Comment = "Thoughtful", Rating = 5 } },

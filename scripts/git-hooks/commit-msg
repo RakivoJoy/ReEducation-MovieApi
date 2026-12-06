@@ -1,0 +1,26 @@
+#!/bin/sh
+
+IFS= read -r subject < "$1"
+case "$subject" in
+    Codex:*) ;;
+    *) exit 0 ;;
+esac
+
+author=$(git var GIT_AUTHOR_IDENT) || exit 1
+committer=$(git var GIT_COMMITTER_IDENT) || exit 1
+
+case "$author" in
+    'Codex <codex@local.invalid> '*) ;;
+    *)
+        echo 'Codex commits require author Codex <codex@local.invalid>.' >&2
+        exit 1
+        ;;
+esac
+
+case "$committer" in
+    'Codex <codex@local.invalid> '*) ;;
+    *)
+        echo 'Codex commits require committer Codex <codex@local.invalid>.' >&2
+        exit 1
+        ;;
+esac

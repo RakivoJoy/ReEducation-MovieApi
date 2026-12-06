@@ -3,4 +3,6 @@
 - `MovieApi.UnitTests` covers deterministic logic in isolation.
 - `MovieApi.IntegrationTests` exercises HTTP routes and middleware through an in-memory ASP.NET Core host.
 
+Group related behavior into files with 4–15 declared tests. Count an xUnit theory as one test method even when it runs several data rows. Fixtures and helpers do not count toward the range.
+
 Run both xUnit projects from the repository root with `dotnet test MovieApi.slnx`. CI runs them through `scripts/verify.ps1`.

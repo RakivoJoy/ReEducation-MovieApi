@@ -11,6 +11,7 @@ using Xunit;
 
 namespace MovieApi.IntegrationTests;
 
+/// <summary>Exercises migration discovery and relational constraints against SQL Server.</summary>
 public sealed class MovieDatabaseTests
 {
     [Fact]
@@ -18,7 +19,7 @@ public sealed class MovieDatabaseTests
     {
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
-        string[] expected = ["20261127090738_InitialSqlServer", "20261202104142_AddMovieContentRating"];
+        string[] expected = ["20261127090738_InitialSqlServer", "20261202104142_AddMovieContentRating", "20261206141651_NormalizeMovieGenres"];
 
         await database.Database.MigrateAsync();
         var applied = await database.Database.GetAppliedMigrationsAsync();
@@ -39,12 +40,12 @@ public sealed class MovieDatabaseTests
 
         // Act
         await database.Database.MigrateAsync();
-        var movie = await database.Movies.SingleAsync();
+        var movie = await database.Movies.Include(movie => movie.Genres).SingleAsync();
 
         // Assert
         Assert.Equal("Existing film", movie.Title);
         Assert.Equal(2024, movie.Year);
-        Assert.Equal("Drama", movie.Genre);
+        Assert.Equal("Drama", Assert.Single(movie.Genres).Name);
         Assert.Equal(110, movie.Duration);
         Assert.Null(movie.ContentRating);
     }
@@ -56,7 +57,7 @@ public sealed class MovieDatabaseTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.Database.MigrateAsync();
-        var movie = CreateMovie("First movie");
+        var movie = CreateMovie("First movie", await MovieApiTestHost.FindGenreAsync(database));
         movie.Details = new MovieDetails { Synopsis = "Synopsis", Language = "English", Budget = 1000m };
         database.Movies.Add(movie);
         await database.SaveChangesAsync();
@@ -82,8 +83,8 @@ public sealed class MovieDatabaseTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.Database.MigrateAsync();
-        var movie = CreateMovie("First movie");
-        var otherMovie = CreateMovie("Second movie");
+        var movie = CreateMovie("First movie", await MovieApiTestHost.FindGenreAsync(database));
+        var otherMovie = CreateMovie("Second movie", await MovieApiTestHost.FindGenreAsync(database));
         var sharedActor = new Actor { Name = "Shared actor", BirthYear = 1984 };
         movie.Actors.Add(sharedActor);
         movie.Actors.Add(new Actor { Name = "Another actor", BirthYear = 1990 });
@@ -117,7 +118,7 @@ public sealed class MovieDatabaseTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.Database.MigrateAsync();
-        var movie = CreateMovie("First movie");
+        var movie = CreateMovie("First movie", await MovieApiTestHost.FindGenreAsync(database));
         movie.Reviews.Add(new Review { ReviewerName = "Reviewer", Comment = "Review", Rating = rating });
         database.Movies.Add(movie);
 
@@ -129,11 +130,11 @@ public sealed class MovieDatabaseTests
         Assert.Equal(547, sqlError.Number);
     }
 
-    private static Movie CreateMovie(string title) => new()
+    private static Movie CreateMovie(string title, Genre genre) => new()
     {
         Title = title,
         Year = 2024,
-        Genre = "Drama",
+        Genres = { genre },
         Duration = 110
     };
 }

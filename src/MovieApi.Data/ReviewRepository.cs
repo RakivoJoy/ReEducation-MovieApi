@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,16 +14,15 @@ public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
 {
     private const int SqlServerConstraintViolation = 547;
 
-    public Task<List<ReviewDto>?> ListAsync(int movieId, CancellationToken cancellationToken)
+    public async Task<PagedResult<ReviewDto>?> ListAsync(int movieId, PageRequest page, CancellationToken cancellationToken)
     {
-        // Starting from the movie gives null for a missing movie and an empty list for a movie with no reviews.
-        return context.Movies
-            .Where(movie => movie.Id == movieId)
-            .Select(movie => movie.Reviews
-                .OrderBy(review => review.Id)
-                .Select(review => new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating))
-                .ToList())
-            .SingleOrDefaultAsync(cancellationToken);
+        var result = await context.Reviews.Where(review => review.MovieId == movieId)
+            .OrderBy(review => review.Id)
+            .Select(review => new ReviewDto(review.Id, review.ReviewerName, review.Comment, review.Rating))
+            .ToPageAsync(page, cancellationToken);
+
+        // A nonzero count already establishes that the parent exists, even beyond the last page.
+        return result.TotalItems == 0 && !await MovieExistsAsync(movieId, cancellationToken) ? null : result;
     }
 
     public Task<ReviewDto?> FindAsync(int id, CancellationToken cancellationToken)

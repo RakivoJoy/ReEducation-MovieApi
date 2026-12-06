@@ -1,3 +1,4 @@
+@using System
 @using MovieApi.DTOs
 @* Editor carries the parent binding's field prefix into this reusable group of inputs. *@
 @inherits Editor<MovieCreateDto>
@@ -14,9 +15,15 @@
     <div id="year-error"><ValidationMessage For="() => Value.Year" /></div>
 </div>
 <div>
-    <label for="genre">Genre</label>
-    <InputText id="genre" @bind-Value="Value.Genre" aria-describedby="genre-error" />
-    <div id="genre-error"><ValidationMessage For="() => Value.Genre" /></div>
+    <label for="genres">Genres</label>
+    @* An array binds a multiple select. Static form posts carry one value per selected option. *@
+    <InputSelect id="genres" @bind-Value="Value.Genres" aria-describedby="genres-error">
+        @foreach (var genre in GenreNames)
+        {
+            <option value="@genre" selected="@(Value.Genres is { } selected && Array.IndexOf(selected, genre) >= 0)">@genre</option>
+        }
+    </InputSelect>
+    <div id="genres-error"><ValidationMessage For="() => Value.Genres" /></div>
 </div>
 <div>
     <label for="duration">Runtime (minutes)</label>
@@ -37,3 +44,8 @@
     </InputSelect>
     <div id="content-rating-error"><ValidationMessage For="() => Value.ContentRating" /></div>
 </div>
+
+@code {
+    [Parameter]
+    public string[] GenreNames { get; set; } = [];
+}

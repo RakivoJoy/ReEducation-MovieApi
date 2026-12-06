@@ -154,7 +154,6 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory
             ["_handler"] = editing ? "edit-movie" : "create-movie",
             ["Input.Title"] = title,
             ["Input.Year"] = "1700",
-            ["Input.Genre"] = "",
             ["Input.Duration"] = "0",
             ["__RequestVerificationToken"] = token
         });
@@ -167,7 +166,7 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains($"value=\"{title}\"", html, StringComparison.Ordinal);
         Assert.Contains("value=\"1700\"", html, StringComparison.Ordinal);
-        foreach (var field in new[] { "title", "genre", "year", "duration" })
+        foreach (var field in new[] { "title", "genres", "year", "duration" })
         {
             Assert.Contains($"id=\"{field}-error\"><div class=\"validation-message\"", html, StringComparison.Ordinal);
         }
@@ -236,13 +235,68 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory
 
         using var response = await viewer.PostAsync($"/movies/{movie.Id}/edit", form);
         await using var database = testDatabase.CreateContext();
-        var saved = await database.Movies.SingleAsync(item => item.Id == movie.Id);
+        var saved = await database.Movies.Include(item => item.Genres).SingleAsync(item => item.Id == movie.Id);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(movie.Title, saved.Title);
         Assert.Equal(movie.Year, saved.Year);
-        Assert.Equal(movie.Genre, saved.Genre);
+        Assert.Equal(Assert.Single(movie.Genres).Name, Assert.Single(saved.Genres).Name);
         Assert.Equal(movie.Duration, saved.Duration);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EditorFormsSaveMultipleGenresAndShowTheirSelection(bool editing)
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateBrowserClient(app, isEditor: true);
+        var movie = editing ? await AddMovieWithRelationsAsync(app) : null;
+        var path = editing ? $"/movies/{movie!.Id}/edit" : "/movies/create";
+        var token = await GetFormTokenAsync(client, path);
+        using var form = MovieForm(editing ? "edit-movie" : "create-movie", "Two genres", token,
+            genres: ["Documentary", "Drama"]);
+
+        using var response = await client.PostAsync(path, form);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        await using var database = testDatabase.CreateContext();
+        var saved = await database.Movies.Include(item => item.Genres).SingleAsync();
+        string[] expected = ["Documentary", "Drama"];
+        Assert.Equal(expected, saved.Genres.Select(genre => genre.Name).Order());
+        var editForm = await client.GetStringAsync($"/movies/{saved.Id}/edit");
+        Assert.Contains("value=\"Documentary\" selected", editForm, StringComparison.Ordinal);
+        Assert.Contains("value=\"Drama\" selected", editForm, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EditorFormsReportUnknownGenresOnTheField(bool editing)
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateBrowserClient(app, isEditor: true);
+        var movie = editing ? await AddMovieWithRelationsAsync(app) : null;
+        var path = editing ? $"/movies/{movie!.Id}/edit" : "/movies/create";
+        var token = await GetFormTokenAsync(client, path);
+        using var form = MovieForm(editing ? "edit-movie" : "create-movie", "Uncommitted title", token,
+            genres: ["Drama", "Unknown genre"]);
+
+        using var response = await client.PostAsync(path, form);
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("id=\"genres-error\"><div class=\"validation-message\"", html, StringComparison.Ordinal);
+        Assert.Contains("Select an existing genre.", html, StringComparison.Ordinal);
+        await using var database = testDatabase.CreateContext();
+        var saved = await database.Movies.Include(item => item.Genres).SingleOrDefaultAsync();
+        Assert.Equal(movie?.Title, saved?.Title);
+        if (saved is not null)
+        {
+            Assert.Equal("Science fiction", Assert.Single(saved.Genres).Name);
+        }
     }
 
     private static HttpClient CreateBrowserClient(WebApplicationFactory<Program> app, bool? isEditor)
@@ -286,14 +340,14 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory
         return WebUtility.HtmlDecode(token.Groups[1].Value);
     }
 
-    private static FormUrlEncodedContent MovieForm(string handler, string title, string? token, string? rating = null)
+    private static FormUrlEncodedContent MovieForm(string handler, string title, string? token,
+        string? rating = null, string[]? genres = null)
     {
         var fields = new Dictionary<string, string>
         {
             ["_handler"] = handler,
             ["Input.Title"] = title,
             ["Input.Year"] = "2024",
-            ["Input.Genre"] = "Drama",
             ["Input.Duration"] = "110"
         };
         if (token is not null)
@@ -306,7 +360,8 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory
             fields["Input.ContentRating"] = rating;
         }
 
-        return new FormUrlEncodedContent(fields);
+        return new FormUrlEncodedContent(fields.Concat((genres ?? ["Drama"])
+            .Select(name => KeyValuePair.Create("Input.Genres", name))));
     }
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
