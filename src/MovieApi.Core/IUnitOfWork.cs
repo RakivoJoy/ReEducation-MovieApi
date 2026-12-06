@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace MovieApi.Repositories;
 
-/// <summary>Provides repositories that share a persistence scope.</summary>
+/// <summary>Provides repositories in a shared persistence scope and saves staged changes.</summary>
 public interface IUnitOfWork
 {
     IMovieRepository Movies { get; }

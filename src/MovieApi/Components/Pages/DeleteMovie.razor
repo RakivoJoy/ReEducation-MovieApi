@@ -1,10 +1,8 @@
 @page "/movies/{Id:int}/delete"
 @attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
 @using MovieApi.DTOs
-@using MovieApi.Repositories
-@using MovieApi.Services
-@inject MovieCatalog Catalog
-@inject IMovieRepository Queries
+@using MovieApi.Service.Contracts
+@inject IMovieService Movies
 @inject NavigationManager Navigation
 
 <PageTitle>Delete movie</PageTitle>
@@ -32,7 +30,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        movie = await Queries.FindSummaryAsync(Id, RequestContext.RequestAborted);
+        movie = await Movies.FindSummaryAsync(Id, RequestContext.RequestAborted);
         if (movie is null)
         {
             Navigation.NotFound();
@@ -41,7 +39,7 @@
 
     private async Task DeleteAsync()
     {
-        if (await Catalog.DeleteAsync(Id, RequestContext.RequestAborted))
+        if (await Movies.DeleteAsync(Id, RequestContext.RequestAborted))
         {
             Navigation.NavigateTo("/movies");
         }

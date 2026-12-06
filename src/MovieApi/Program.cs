@@ -18,6 +18,7 @@ using MovieApi.Data;
 using MovieApi.Extensions;
 using MovieApi.Repositories;
 using MovieApi.Security;
+using MovieApi.Service.Contracts;
 using MovieApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -103,7 +104,10 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<ICastAssignmentRepository, CastAssignmentRepository>();
-builder.Services.AddScoped<MovieCatalog>();
+builder.Services.AddScoped<IMovieService, MovieCatalog>();
+builder.Services.AddScoped<IActorService, ActorService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IServiceManager, ServiceManager>();
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IActorRepository, ActorRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();

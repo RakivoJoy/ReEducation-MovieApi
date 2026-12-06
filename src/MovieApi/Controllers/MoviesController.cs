@@ -8,17 +8,17 @@ using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
 using MovieApi.Repositories;
 using MovieApi.Security;
-using MovieApi.Services;
+using MovieApi.Service.Contracts;
 
 namespace MovieApi.Controllers;
 
 // ASP.NET Core replaces [controller] with the class name minus the Controller suffix.
 // ApiController enables automatic request binding and returns HTTP 400 for invalid model state.
-// Dependency injection supplies the scoped unit of work and movie catalog through the primary constructor.
+// Dependency injection supplies the scoped service manager through the primary constructor.
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
-public class MoviesController(IUnitOfWork work, MovieCatalog catalog) : ControllerBase
+public class MoviesController(IServiceManager services) : ControllerBase
 {
     /// <summary>Lists movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
@@ -30,7 +30,7 @@ public class MoviesController(IUnitOfWork work, MovieCatalog catalog) : Controll
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
         CancellationToken cancellationToken) =>
-        Ok(await work.Movies.ListAsync(genre, year, actor, cancellationToken));
+        Ok(await services.Movies.ListAsync(genre, year, actor, cancellationToken));
 
     /// <summary>Reads a movie's detailed representation through the details route.</summary>
     /// <param name="id">The movie identifier.</param>
@@ -50,7 +50,7 @@ public class MoviesController(IUnitOfWork work, MovieCatalog catalog) : Controll
 
     private async Task<ActionResult<MovieDetailDto>> FindMovieDetailAsync(int id, CancellationToken cancellationToken)
     {
-        var movieDetail = await work.Movies.FindDetailAsync(id, cancellationToken);
+        var movieDetail = await services.Movies.FindDetailAsync(id, cancellationToken);
         return movieDetail is null ? NotFound() : movieDetail;
     }
 
@@ -65,7 +65,7 @@ public class MoviesController(IUnitOfWork work, MovieCatalog catalog) : Controll
     public async Task<IActionResult> PostMovieActor(
         int movieId, int actorId, MovieActorCreateDto request, CancellationToken cancellationToken)
     {
-        var result = await work.CastAssignments.AssignRoleAsync(movieId, actorId, request.Role, cancellationToken);
+        var result = await services.Movies.AssignRoleAsync(movieId, actorId, request.Role, cancellationToken);
         return result switch
         {
             CastAssignmentResult.Created => StatusCode(StatusCodes.Status201Created),
@@ -84,7 +84,7 @@ public class MoviesController(IUnitOfWork work, MovieCatalog catalog) : Controll
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken)
     {
-        var summary = await catalog.CreateAsync(request, cancellationToken);
+        var summary = await services.Movies.CreateAsync(request, cancellationToken);
         return CreatedAtAction(nameof(GetMovie), new { id = summary.Id }, summary);
     }
 
@@ -96,7 +96,7 @@ public class MoviesController(IUnitOfWork work, MovieCatalog catalog) : Controll
     [HttpPut("{id:int}")]
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken) =>
-        await catalog.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();
+        await services.Movies.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();
 
     /// <summary>Deletes a movie.</summary>
     /// <param name="id">The movie identifier.</param>
@@ -105,5 +105,5 @@ public class MoviesController(IUnitOfWork work, MovieCatalog catalog) : Controll
     [HttpDelete("{id:int}")]
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken) =>
-        await catalog.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
+        await services.Movies.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
 }
