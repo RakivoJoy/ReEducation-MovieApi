@@ -233,6 +233,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         var movie = await AddMovieWithRelationsAsync(app);
 
         // Act
+        // Adding Documentary comes first, while the stored budget still exceeds its limit.
         using var response = await SendPatchAsync(editor, movie.Id, $$"""
             [
               { "op": "replace", "path": "/genres", "value": ["Science fiction", "Documentary"] },

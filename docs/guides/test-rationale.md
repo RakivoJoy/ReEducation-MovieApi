@@ -16,3 +16,29 @@ In `PostMovieActorReturnsNotFoundWhenActorDisappearsBeforeInsert`, the actor exi
 | `LosingPatchCannotOverwriteAConcurrentEdit` | A details-only PATCH or a catalog PUT commits before the losing PATCH saves. Checking the persisted title, synopsis, and language catches partial writes and confirms that a details-only change advances the version. |
 | `DuplicateTitleReturnsConflictIncludingWhenAnotherWriteWinsTheRace` | The winner can insert the title immediately before the request saves. This catches implementations that reject existing duplicates during lookup and then fail to handle a collision at save time. |
 | `ConcurrentCreatesCompeteForTheLastReviewSlot` and `ConcurrentCastAssignmentsCompeteForTheTenthDocumentarySlot` | At nine rows both requests would have capacity if they counted independently. Holding the first request before its insert gives the second an opportunity to compete. A 201, a 409, and exactly ten persisted rows together show the cap holds under contention. |
+
+## Migration fixtures
+
+Apply the exact older migration through EF Core's `IMigrator`, then use SQL to insert rows in that schema. The current entity model expects the new schema, and current API validation can prevent creating the legacy values the migration must handle. A fresh database that migrates successfully exercises schema creation with an empty catalog.
+
+| Test | What the arrangement exposes |
+| --- | --- |
+| `UpgradeSharesGenresAndKeepsExistingMovieData` | Two old genre strings differ in case or surrounding whitespace. After the upgrade both movies must share one genre ID and retain their movie fields. |
+| `InvalidLegacyGenreAbortsUpgradeAndCanBeCorrected` | A blank or oversized legacy genre stops the upgrade before its history advances. Correcting the source row and retrying proves the interrupted migration can run again. |
+| `DowngradeRejectsLossOfMultipleAssignments` | A movie with two genre links cannot fit into the old single-genre column. The downgrade must fail and keep both links. |
+| `UpgradeRejectsLegacyCollisionsAndOversizedTitles` | The old schema permits case and trailing-space variants or a title longer than 200 characters. The migration must report the specific incompatibility, preserve both stored titles, and succeed after correction. |
+
+## Boundary fixtures
+
+| Test | What the arrangement exposes |
+| --- | --- |
+| `ListPagesMoviesAndReportsTheEffectiveSize` | 101 reverse-ordered titles give a one-item final page with the 100-item cap. This catches counting after paging, sorting after slicing, or overflowing the offset for a very large page number. |
+| `ReviewLimitUsesTheStoredYearAndTheClock` | The injected UTC clock fixes the release-year boundary. Starting one review below each cap checks that the last allowed insert succeeds and the next one returns a conflict. |
+| `OlderMovieKeepsExistingReviewsAboveTheLimit` | The fixture creates a movie already over the cap, as can happen when a movie ages into the lower limit. The rejection must preserve all existing reviews. |
+| `PatchValidatesTheFinalGenreAndBudgetTogether` | The patch adds Documentary before lowering the existing high budget. Success at exactly 1,000,000 requires validating the complete edit. Rejection above the limit must leave the genre and budget intact. |
+
+## Coverage overlap
+
+- Both rows of `PostMovieActorSavesRoleForNewAndExistingLinks` repeat the invalid-role and missing-resource checks. Those three requests do not depend on whether the target link already exists. The new-link and null-role cases still exercise different write paths.
+- `TenthReviewIsCreatedAndEleventhReturnsConflict` and the 20-year case of `ReviewLimitUsesTheStoredYearAndTheClock` repeat the ordinary-cap statuses and row count. The first also checks the creation location and conflict Problem Details. The theory checks the exact age threshold against the older movie.
+- The review policy unit cases and age-boundary API cases both check the selected cap. The unit cases isolate the service's policy from SQL Server. The API cases also verify the stored release year, injected clock, and persisted rows.

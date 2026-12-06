@@ -95,7 +95,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Done |
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Done |
-| CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | In progress |
+| CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
 
@@ -430,11 +430,11 @@ The repository owner moved this documentation follow-up ahead of their CA-44 ref
 
 Review tests whose purpose or setup takes time to understand. Start with the actor-deleted-before-cast-insert test, then review similar concurrency, migration, and boundary tests.
 
-- [ ] For each selected test, identify the behavior it protects, the regression it would catch, and what the simpler success-path tests miss.
-- [ ] Explain why the test needs any unusual setup, such as a save interceptor to place the actor deletion between lookup and insert. Put brief explanations next to the relevant code and link to a guide if several tests use the same technique.
-- [ ] Flag tests whose purpose duplicates existing coverage. Simplify their setup only where the same regression is still exercised, and verify any changed tests with the Release suite.
+- [x] For each selected test, identify the behavior it protects, the regression it would catch, and what the simpler success-path tests miss.
+- [x] Explain why the test needs any unusual setup, such as a save interceptor to place the actor deletion between lookup and insert. Put brief explanations next to the relevant code and link to a guide if several tests use the same technique.
+- [x] Flag tests whose purpose duplicates existing coverage. Simplify their setup only where the same regression is still exercised, and verify any changed tests with the Release suite.
 
-**Completion** Pending.
+**Completion** The [integration test rationale](guides/test-rationale.md) documents the save interceptor, legacy migration fixtures, pagination and business-rule boundaries, and overlap in the cast and review tests. The actor-deletion test uses the host's existing migration step and retains the independent context that forces the failure. The CI-mode Release suite passed 213 cases with two existing classroom authorization skips. The guide built into DocFX with zero warnings and errors.
 
 ### CA-45 Explore periodic review-limit enforcement
 

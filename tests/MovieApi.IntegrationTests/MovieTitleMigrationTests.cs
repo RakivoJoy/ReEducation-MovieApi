@@ -24,6 +24,7 @@ public class MovieTitleMigrationTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.GetService<IMigrator>().MigrateAsync(PreviousMigration);
+        // The old schema accepts both inputs. The new collation treats the case and trailing-space variant as a duplicate.
         var incompatibleTitle = duplicate ? "sAmE tItLe " : new string('A', 201);
         await database.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO [Movies] ([Title], [Year], [Duration], [CatalogVersion])

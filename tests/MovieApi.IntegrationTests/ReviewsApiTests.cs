@@ -130,6 +130,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         await using var database = testDatabase.CreateContext();
         var storedMovie = await database.Movies.FindAsync(movie.Id);
         storedMovie!.Year = releaseYear;
+        // The shared fixture starts with one review. Seed enough to leave one slot at either cap.
         database.Reviews.AddRange(Enumerable.Range(2, limit - 2).Select(number => new Review
         {
             MovieId = movie.Id, ReviewerName = $"Reviewer {number}", Comment = "Review", Rating = 4
@@ -217,6 +218,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(timedFactory, testDatabase);
         using var client = CreateClient(app);
+        // Seed the state an existing movie can reach when it ages into the lower cap.
         var movieId = await SeedNineReviewsAsync(app, testDatabase, releaseYear: 2005);
         var request = new ReviewCreateDto { ReviewerName = "Extra reviewer", Comment = "Review", Rating = 4 };
 
