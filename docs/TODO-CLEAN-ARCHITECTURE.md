@@ -86,7 +86,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Done |
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Done |
 | CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Later |
-| CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Later |
+| CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Done |
 | CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Later |
 | CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Later |
 | CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Later |
@@ -368,9 +368,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-37 Limit documentary cast size
 
-- [ ] Allow ten actors and reject an eleventh even under concurrent assignment. Adding Documentary to the assigned genres also validates existing cast size.
+- [x] Allow ten actors and reject an eleventh even under concurrent assignment. Adding Documentary to the assigned genres also validates existing cast size.
 
-**Completion** Pending.
+**Completion** Twenty-four focused Release integration cases passed. Contending assignments left ten links, and adding Documentary through PUT accepted ten and rejected eleven. Cast inserts advance the same version movie edits check, so a concurrent genre change cannot invalidate a cast decision at commit.
 
 ### CA-38 Limit documentary budgets
 

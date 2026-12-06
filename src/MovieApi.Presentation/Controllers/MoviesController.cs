@@ -94,6 +94,10 @@ public class MoviesController(IServiceManager services) : ControllerBase
             CastAssignmentResult.RoleAlreadyAssigned => Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 detail: "This actor already has a role for this movie."),
+            CastAssignmentResult.LimitReached => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "The movie has reached its cast size limit."),
+            CastAssignmentResult.MovieChanged => MovieChanged(),
             _ => throw new InvalidOperationException($"Unexpected cast assignment result: {result}")
         };
     }

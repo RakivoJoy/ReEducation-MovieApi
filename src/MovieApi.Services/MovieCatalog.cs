@@ -13,6 +13,8 @@ namespace MovieApi.Services;
 /// <summary>Coordinates movie catalog queries, movie changes, and cast assignments through the unit of work.</summary>
 public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 {
+    private const int DocumentaryCastLimit = 10;
+
     public Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
         CancellationToken cancellationToken) => work.Movies.ListAsync(genre, year, actor, page, cancellationToken);
 
@@ -24,7 +26,8 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 
     public Task<CastAssignmentResult> AssignRoleAsync(
         int movieId, int actorId, string role, CancellationToken cancellationToken) =>
-        work.CastAssignments.AssignRoleAsync(movieId, actorId, role, cancellationToken);
+        work.CastAssignments.AssignRoleAsync(movieId, actorId, role,
+            genres => IsDocumentary(genres) ? DocumentaryCastLimit : null, cancellationToken);
 
     public Task<(List<Movie> Items, int Total)> ReadPageAsync(string? title, int startIndex, int? count,
         Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken) =>
@@ -78,6 +81,12 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
             return new(MovieWriteStatus.InvalidGenres, GenreError: error);
         }
 
+        if (IsDocumentary(genres) && await work.CastAssignments.CountAsync(id, cancellationToken) > DocumentaryCastLimit)
+        {
+            return new(MovieWriteStatus.InvalidGenres,
+                GenreError: $"A documentary can have at most {DocumentaryCastLimit} cast members.");
+        }
+
         // Replace the set by its differences to preserve links the movie already has.
         foreach (var genre in movie.Genres.Where(genre => !genres.Contains(genre)).ToArray())
         {
@@ -111,6 +120,9 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 
         return new(MovieWriteStatus.Saved);
     }
+
+    private static bool IsDocumentary(IEnumerable<Genre> genres) =>
+        genres.Any(genre => string.Equals(genre.Name, "Documentary", StringComparison.OrdinalIgnoreCase));
 
     private async Task<(HashSet<Genre> Genres, string? Error)> ResolveGenresAsync(
         string[]? names, CancellationToken cancellationToken)
