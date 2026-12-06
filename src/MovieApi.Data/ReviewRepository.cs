@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -33,7 +34,7 @@ public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
     }
 
     public async Task<ReviewCreationResult> CreateAsync(
-        int movieId, ReviewCreateDto request, int maximumReviews, CancellationToken cancellationToken)
+        int movieId, ReviewCreateDto request, Func<int, int> maximumReviewsForYear, CancellationToken cancellationToken)
     {
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         var lockResource = $"MovieApi.CreateReview:{movieId}";
@@ -47,13 +48,16 @@ public sealed class ReviewRepository(MovieDbContext context) : IReviewRepository
             IF @result < 0 THROW 50008, 'Could not acquire the review creation lock.', 1;
             """, cancellationToken);
 
-        if (!await MovieExistsAsync(movieId, cancellationToken))
+        var releaseYear = await context.Movies.Where(movie => movie.Id == movieId)
+            .Select(movie => (int?)movie.Year)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (releaseYear is null)
         {
             return new(ReviewCreationStatus.MissingMovie);
         }
 
         var existingReviews = await context.Reviews.CountAsync(review => review.MovieId == movieId, cancellationToken);
-        if (existingReviews >= maximumReviews)
+        if (existingReviews >= maximumReviewsForYear(releaseYear.Value))
         {
             return new(ReviewCreationStatus.LimitReached);
         }

@@ -6,7 +6,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using MovieApi.Data;
 using MovieApi.DTOs;
 using MovieApi.Models;
@@ -113,6 +115,48 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(10, await database.Reviews.CountAsync(review => review.MovieId == movieId));
     }
 
+    [Theory]
+    [InlineData(2006, 10)]
+    [InlineData(2005, 5)]
+    public async Task ReviewLimitUsesTheStoredYearAndTheClock(int releaseYear, int limit)
+    {
+        // Arrange
+        using var timedFactory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddSingleton<TimeProvider>(new FixedReviewClock())));
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(timedFactory, testDatabase);
+        using var client = CreateClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+        await using var database = testDatabase.CreateContext();
+        var storedMovie = await database.Movies.FindAsync(movie.Id);
+        storedMovie!.Year = releaseYear;
+        database.Reviews.AddRange(Enumerable.Range(2, limit - 2).Select(number => new Review
+        {
+            MovieId = movie.Id, ReviewerName = $"Reviewer {number}", Comment = "Review", Rating = 4
+        }));
+        await database.SaveChangesAsync();
+        var route = $"{MoviesRoute}/{movie.Id}/reviews";
+        var request = new ReviewCreateDto { ReviewerName = "Next reviewer", Comment = "Review", Rating = 4 };
+
+        // Act
+        using var atLimit = await client.PostAsJsonAsync(route, request);
+        using var overLimit = await client.PostAsJsonAsync(route, request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, atLimit.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, overLimit.StatusCode);
+        Assert.Equal(limit, await database.Reviews.CountAsync(review => review.MovieId == movie.Id));
+        Assert.True(await database.Reviews.AnyAsync(review => review.MovieId == movie.Id && review.ReviewerName == "Alex"));
+    }
+
+    /// <summary>
+    /// Keeps the review age boundary independent of the year when the tests run.
+    /// </summary>
+    private sealed class FixedReviewClock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    }
+
     [Fact]
     public async Task ConcurrentCreatesCompeteForTheLastReviewSlot()
     {
@@ -192,7 +236,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
 
         // Act and assert. Calling the repository directly exercises the SQL constraint.
         await Assert.ThrowsAsync<DbUpdateException>(() =>
-            repository.CreateAsync(movie.Id, review, maximumReviews: 10, CancellationToken.None));
+            repository.CreateAsync(movie.Id, review, _ => 10, CancellationToken.None));
         Assert.Empty(await database.Reviews.ToListAsync());
     }
 }

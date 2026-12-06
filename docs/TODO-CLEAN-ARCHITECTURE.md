@@ -83,7 +83,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Done |
 | CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Done |
 | CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Done |
-| CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Later |
+| CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Done |
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Later |
 | CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Later |
 | CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Later |
@@ -350,9 +350,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-34 Enforce the lower limit for older movies
 
-- [ ] Use the stored release year and an injectable clock. Verify a movie exactly 20 release years old uses the ordinary cap and one older than 20 permits at most five reviews. Existing reviews stay intact.
+- [x] Use the stored release year and an injectable clock. Verify a movie exactly 20 release years old uses the ordinary cap and one older than 20 permits at most five reviews. Existing reviews stay intact.
 
-**Completion** Pending.
+**Completion** Review creation applies the service's UTC-year policy to the stored release year under the existing per-movie review lock. The nine Release review integration cases passed, including both age boundaries and preservation of existing reviews.
 
 ### CA-35 Verify duplicate actor assignment rules
 
