@@ -47,4 +47,4 @@ erDiagram
 - Deleting a movie cascades to its details, reviews, cast links, and genre assignments. Genre rows are reusable across movies. SQL Server restricts deletion of a genre that is still assigned to a movie.
 - Deleting an actor cascades to its cast links.
 
-[SQL Server schema](../../scripts/sql/movieapi-schema.sql) · [EF mappings](../../src/MovieApi.Data/MovieDbContext.cs)
+[SQL Server schema](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/scripts/sql/movieapi-schema.sql) · [EF mappings](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/src/MovieApi.Data/MovieDbContext.cs)

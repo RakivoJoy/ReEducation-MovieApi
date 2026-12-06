@@ -301,7 +301,7 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 - [x] Create Genre and MovieGenre with required foreign keys and enforce one link per movie and genre pair. Backfill one assignment per movie from its legacy genre, reusing a shared Genre row for equal names. Detect blank or unmappable legacy data before removing the old column. Verify fresh migration and populated upgrade, including shared genre reuse and preservation of movie data.
 
-**Completion** The third SQL Server migration validates legacy values, trims recognized whitespace, and shares genre rows by case-insensitive name. Tests cover fresh install, populated upgrades, rollback and recovery after invalid data, and downgrade protection. The generated idempotent SQL applied twice to a disposable database.
+**Completion** The third SQL Server migration validates legacy values, trims recognized whitespace, and shares genre rows by case-insensitive name. Tests cover fresh install, populated upgrades, rollback and recovery after invalid data, and downgrade protection. The generated idempotent SQL applied twice to a disposable database. DocFX built the updated relationship diagram with zero warnings.
 
 ### CA-30 Seed a reusable set of genres
 
