@@ -181,6 +181,7 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         var before = await client.GetFromJsonAsync<MovieDetailDto>(movieRoute);
 
         // Act
+        // These input and lookup checks run in both rows. Only the valid request depends on the existing link.
         using var invalid = await client.PostAsJsonAsync(castRoute, new { Role = "" });
         using var missingActor = await client.PostAsJsonAsync($"{movieRoute}/actors/{actor.Id + 1}", new { Role = "Lead" });
         using var missingMovie = await client.PostAsJsonAsync($"{MoviesRoute}/{movie.Id + 1}/actors/{actor.Id}", new { Role = "Lead" });
@@ -240,7 +241,8 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
-        // Delete through the separate context after lookup succeeds so the request reaches the foreign-key check.
+        // Delete after lookup so this 404 exercises the insert's foreign-key failure.
+        // An actor missing from the start would return 404 from the lookup.
         var deleteActor = new BeforeSave(async cancellationToken =>
         {
             await database.Actors.Where(candidate => candidate.Id == actor.Id).ExecuteDeleteAsync(cancellationToken);

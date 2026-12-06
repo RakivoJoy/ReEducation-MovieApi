@@ -94,6 +94,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
     [Fact]
     public async Task TenthReviewIsCreatedAndEleventhReturnsConflict()
     {
+        // The age-boundary theory also checks the ordinary cap. This case verifies the HTTP Location and Problem Details.
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
@@ -121,6 +122,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
     public async Task ReviewLimitUsesTheStoredYearAndTheClock(int releaseYear, int limit)
     {
         // Arrange
+        // The policy unit tests check the cap in isolation. Here the fixed UTC year exercises the stored year and row count.
         using var timedFactory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.AddSingleton<TimeProvider>(new FixedReviewClock())));
         await using var testDatabase = new SqlServerTestDatabase();

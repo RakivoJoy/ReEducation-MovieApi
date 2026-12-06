@@ -19,7 +19,7 @@ public class MovieGenreMigrationTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.GetService<IMigrator>().MigrateAsync(PreviousMigration);
-        // Insert using the legacy column so the upgrade has to reconcile case and surrounding whitespace.
+        // The current model expects genre links. Insert legacy strings directly to exercise case and whitespace normalization.
         await database.Database.ExecuteSqlRawAsync("""
             INSERT INTO [Movies] ([Title], [Year], [Duration], [ContentRating], [Genre])
             VALUES (N'First', 2024, 110, N'PG', N'  Historical  '),

@@ -431,10 +431,10 @@ The repository owner moved this documentation follow-up ahead of their CA-44 ref
 Review tests whose purpose or setup takes time to understand. Start with the actor-deleted-before-cast-insert test, then review similar concurrency, migration, and boundary tests.
 
 - [x] For each selected test, identify the behavior it protects, the regression it would catch, and what the simpler success-path tests miss.
-- [x] Explain why the test needs any unusual setup, such as a save interceptor to place the actor deletion between lookup and insert. Put brief explanations next to the relevant code and link to a guide if several tests use the same technique.
+- [x] Explain unusual setup next to the relevant test code. Document shared techniques alongside the test helper that implements them.
 - [x] Flag tests whose purpose duplicates existing coverage. Simplify their setup only where the same regression is still exercised, and verify any changed tests with the Release suite.
 
-**Completion** The [integration test rationale](guides/test-rationale.md) documents the save interceptor, legacy migration fixtures, pagination and business-rule boundaries, and overlap in the cast and review tests. The actor-deletion test uses the host's existing migration step and retains the independent context that forces the failure. The CI-mode Release suite passed 213 cases with two existing classroom authorization skips. The guide built into DocFX with zero warnings and errors.
+**Completion** The integration test files explain the save interceptor, legacy migration fixtures, pagination and business-rule boundaries, and overlap in the cast and review tests. The actor-deletion test uses the host's existing migration step and retains the independent context that forces the failure. The CI-mode Release suite passed 213 cases with two existing classroom authorization skips.
 
 ### CA-45 Explore periodic review-limit enforcement
 

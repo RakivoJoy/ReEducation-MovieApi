@@ -131,6 +131,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         }));
         using var loser = CreateClient(losingApp);
 
+        // Exercise both a shared new link and a shared original link to catch mixed genre sets.
         var loserGenres = overlapping ? new[] { "Drama", "Fantasy" } : new[] { "Drama", "Science fiction" };
         using var conflict = await loser.PutAsJsonAsync(route, UpdateInput(loserGenres));
 

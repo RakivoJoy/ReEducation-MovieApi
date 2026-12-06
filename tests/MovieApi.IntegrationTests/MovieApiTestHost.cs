@@ -21,7 +21,10 @@ internal static class MovieApiTestHost
     /// <summary>
     /// Runs a competing action after the request reaches its save and before EF Core issues writes.
     /// </summary>
-    /// <remarks>See docs/guides/test-rationale.md for the ordering and independent-context setup.</remarks>
+    /// <remarks>
+    /// Run competing writes through a separate context or a host without this interceptor. This avoids
+    /// re-entering the callback and lets the original write exercise the real SQL Server constraints.
+    /// </remarks>
     internal sealed class BeforeSave(Func<CancellationToken, Task> concurrentWrite) : SaveChangesInterceptor
     {
         public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
