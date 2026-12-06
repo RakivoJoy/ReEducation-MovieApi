@@ -67,6 +67,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Done |
 | CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Done |
 | CA-47 | 2 | Phase checkpoint | Verify and record the Phase 2 handoff | 9 | 9 | 7 | 567 | In progress |
+| CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Later |
 | CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
 | CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Later |
 | CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Later |
@@ -253,6 +254,16 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 - [ ] Smoke-test movie, actor, and review routes and the Blazor details, grid, and editor form in a running host. Record live Entra authorization when a configured tenant and editor are available.
 
 **Completion** The implementation at `ee0df56` passed all 115 Release tests with local SQL Server access, including API, Swagger, authorization, and Blazor integration coverage. DocFX built without warnings and generated the Presentation controller pages. The interactive walkthrough and live Entra check remain pending.
+
+### CA-48 Review Phase 3 and reassess Phase 4
+
+Start after the Phase 2 checkpoint. Review the later phases against the resulting code and confirm what belongs in each PR.
+
+- [ ] Confirm Phase 3 ticket order and acceptance criteria for pagination compatibility, `X-Pagination`, and upgrading a populated SQL Server database to multiple genres per movie.
+- [ ] Decide whether to review Phase 4 now or after Phase 3. If reviewed now, confirm the dependencies and scope for business rules, PATCH, and the exercise reflection.
+- [ ] Record the Phase 3 approval decision and any deferred work before opening a fresh Phase 3 branch from refreshed `origin/main`.
+
+**Completion** Pending CA-47 and phase review.
 
 ### CA-24 Define pagination inputs and metadata
 
