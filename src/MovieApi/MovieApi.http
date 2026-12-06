@@ -1,11 +1,21 @@
 @MovieApi_HostAddress = http://localhost:5087
 
-GET {{MovieApi_HostAddress}}/weatherforecast/
+GET {{MovieApi_HostAddress}}/weatherforecast?page=2&pageSize=2
 Accept: application/json
 
 ###
 
-GET {{MovieApi_HostAddress}}/api/movies
+GET {{MovieApi_HostAddress}}/api/movies?page=1&pageSize=10
+Accept: application/json
+
+###
+
+GET {{MovieApi_HostAddress}}/api/actors?page=1&pageSize=10
+Accept: application/json
+
+###
+
+GET {{MovieApi_HostAddress}}/api/movies/1/reviews?page=1&pageSize=10
 Accept: application/json
 
 ###

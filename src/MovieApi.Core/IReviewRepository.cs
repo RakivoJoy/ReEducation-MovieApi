@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MovieApi.DTOs;
@@ -8,8 +7,8 @@ namespace MovieApi.Repositories;
 /// <summary>Persists movie reviews.</summary>
 public interface IReviewRepository
 {
-    /// <summary>Returns null when the movie is missing and an empty list when it has no reviews.</summary>
-    Task<List<ReviewDto>?> ListAsync(int movieId, CancellationToken cancellationToken);
+    /// <summary>Returns null when the movie is missing and an empty page when it has no reviews.</summary>
+    Task<PagedResult<ReviewDto>?> ListAsync(int movieId, PageRequest page, CancellationToken cancellationToken);
 
     Task<ReviewDto?> FindAsync(int id, CancellationToken cancellationToken);
 

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MovieApi.DTOs;
@@ -11,8 +10,8 @@ namespace MovieApi.Services;
 /// <summary>Queries and updates actor profiles and saves new actors through the unit of work.</summary>
 public sealed class ActorService(IUnitOfWork work) : IActorService
 {
-    public Task<List<ActorDto>> ListAsync(CancellationToken cancellationToken) =>
-        work.Actors.ListAsync(cancellationToken);
+    public Task<PagedResult<ActorDto>> ListAsync(PageRequest page, CancellationToken cancellationToken) =>
+        work.Actors.ListAsync(page, cancellationToken);
 
     public Task<ActorDto?> FindAsync(int id, CancellationToken cancellationToken) =>
         work.Actors.FindAsync(id, cancellationToken);

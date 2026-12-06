@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
+using MovieApi.DTOs;
+using MovieApi.Presentation;
 
 namespace MovieApi.Controllers;
 
@@ -10,22 +12,29 @@ namespace MovieApi.Controllers;
 [Route("[controller]")]
 public class WeatherForecastController : ControllerBase
 {
+    private const int ForecastDays = 5;
+
     private static readonly string[] Summaries =
     [
         "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
     ];
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
-        Justification = "ASP.NET Core discovers controller actions as instance methods.")]
     [HttpGet(Name = "GetWeatherForecast")]
-    public IEnumerable<WeatherForecast> Get()
+    public ActionResult<IEnumerable<WeatherForecast>> Get([FromQuery] PaginationQuery pagination)
     {
-        return Enumerable.Range(1, 5).Select(index => new WeatherForecast
+        var page = pagination.ToPageRequest();
+        // Bound the offset to the sample's horizon before converting it for Enumerable.Range.
+        var offset = (int)Math.Min(page.Offset, ForecastDays);
+        var count = Math.Min(page.PageSize, ForecastDays - offset);
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var forecasts = Enumerable.Range(offset + 1, count).Select(index => new WeatherForecast
         {
-            Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+            Date = today.AddDays(index),
             TemperatureC = Random.Shared.Next(-20, 55),
             Summary = Summaries[Random.Shared.Next(Summaries.Length)]
         })
         .ToArray();
+        PaginationHeaders.Write(Response, new PagedResult<WeatherForecast>(forecasts, ForecastDays, page));
+        return Ok(forecasts);
     }
 }

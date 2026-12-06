@@ -72,9 +72,9 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Done |
 | CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Done |
 | CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Done |
-| CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Later |
-| CA-27 | 3 | 4 paging | Page reviews for a movie in SQL Server | 8 | 9 | 8 | 576 | Later |
-| CA-28 | 3 | 4 paging | Apply list pagination to the retained sample endpoint | 5 | 8 | 8 | 320 | Later |
+| CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Done |
+| CA-27 | 3 | 4 paging | Page reviews for a movie in SQL Server | 8 | 9 | 8 | 576 | Done |
+| CA-28 | 3 | 4 paging | Apply list pagination to the retained sample endpoint | 5 | 8 | 8 | 320 | Done |
 | CA-29 | 3 | 5 | Add Genre and MovieGenre and migrate existing assignments | 10 | 9 | 5 | 450 | Later |
 | CA-30 | 3 | 5 | Seed a reusable set of genres | 8 | 9 | 8 | 576 | Later |
 | CA-31 | 3 | 5 | Require existing genres on movie creation | 10 | 9 | 7 | 630 | Later |
@@ -281,21 +281,21 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-26 Page the actor list in SQL Server
 
-- [ ] Apply the shared paging contract and stable ordering to actor lists. Verify data and metadata agree.
+- [x] Apply the shared paging contract and stable ordering to actor lists. Verify data and metadata agree.
 
-**Completion** Pending.
+**Completion** SQL Server integration coverage verified identifier ordering, default size, the second page, and the total actor count.
 
 ### CA-27 Page reviews for a movie in SQL Server
 
-- [ ] Apply paging within one movie and preserve the distinction between an empty collection and a nonexistent movie.
+- [x] Apply paging within one movie and preserve the distinction between an empty collection and a nonexistent movie.
 
-**Completion** Pending.
+**Completion** SQL Server integration coverage verified that totals are scoped to one movie and that an empty review list and a missing movie retain their distinct HTTP responses.
 
 ### CA-28 Apply list pagination to the retained sample endpoint
 
-- [ ] The WeatherForecast sample is also a top-level list. Use the same defaults and metadata and update its tests and HTTP examples. Related cast and review collections inside a movie detail response retain their shape.
+- [x] The WeatherForecast sample is also a top-level list. Use the same defaults and metadata and update its tests and HTTP examples. Related cast and review collections inside a movie detail response retain their shape.
 
-**Completion** Pending.
+**Completion** Forecast responses keep their five-day horizon and share the HTTP paging contract. Tests cover the default, partial last page, out-of-range page, and the existing 406 behavior.
 
 ### CA-29 Add Genre and MovieGenre and migrate existing assignments
 

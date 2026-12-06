@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
+using MovieApi.Presentation;
 using MovieApi.Service.Contracts;
 
 namespace MovieApi.Controllers;
@@ -11,16 +12,23 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class ReviewsController(IServiceManager services) : ControllerBase
 {
-    /// <summary>Lists reviews for a movie ordered by review identifier.</summary>
+    /// <summary>Lists a page of reviews for a movie ordered by review identifier.</summary>
     /// <param name="movieId">The parent movie identifier.</param>
+    /// <param name="pagination">The requested page and page size.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The review list, which can be empty, or HTTP 404 if the movie is missing.</returns>
     [HttpGet("api/movies/{movieId:int}/reviews")]
-    public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews(int movieId, CancellationToken cancellationToken)
+    public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews(
+        int movieId, [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)
     {
-        var reviews = await services.Reviews.ListAsync(movieId, cancellationToken);
+        var result = await services.Reviews.ListAsync(movieId, pagination.ToPageRequest(), cancellationToken);
+        if (result is null)
+        {
+            return NotFound();
+        }
 
-        return reviews is null ? NotFound() : reviews;
+        PaginationHeaders.Write(Response, result);
+        return Ok(result.Items);
     }
 
     /// <summary>Adds a review to a movie.</summary>

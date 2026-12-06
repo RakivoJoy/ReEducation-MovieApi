@@ -48,7 +48,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         // Assert using a fresh scope so the result comes from SQL Server.
         await using var reader = app.Services.CreateAsyncScope();
         var otherWork = reader.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        Assert.Empty(await otherWork.Actors.ListAsync(CancellationToken.None));
+        Assert.Empty((await otherWork.Actors.ListAsync(new PageRequest(), CancellationToken.None)).Items);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         Assert.NotSame(work.Movies, otherWork.Movies);
         // The reader has its own context and checks what SQL Server can see before the save.
         Assert.Empty((await otherWork.Movies.ListAsync(null, null, null, new PageRequest(), CancellationToken.None)).Items);
-        Assert.Empty(await otherWork.Actors.ListAsync(CancellationToken.None));
+        Assert.Empty((await otherWork.Actors.ListAsync(new PageRequest(), CancellationToken.None)).Items);
 
         await work.CompleteAsync(CancellationToken.None);
 
@@ -126,7 +126,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
 
         // Assert before calling CompleteAsync again.
         Assert.True(updated);
-        var saved = Assert.Single(await otherWork.Actors.ListAsync(CancellationToken.None));
+        var saved = Assert.Single((await otherWork.Actors.ListAsync(new PageRequest(), CancellationToken.None)).Items);
         Assert.Equal("Amy Adams (updated)", saved.Name);
     }
 
