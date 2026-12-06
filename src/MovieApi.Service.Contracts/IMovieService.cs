@@ -16,9 +16,10 @@ public interface IMovieService
         CancellationToken cancellationToken);
     Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken);
     Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken);
-    Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken);
-    Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken);
-    Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
+    Task<string[]> ListGenreNamesAsync(CancellationToken cancellationToken);
+    Task<MovieWriteResult> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken);
+    Task<MovieWriteResult> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken);
+    Task<MovieWriteStatus> DeleteAsync(int id, CancellationToken cancellationToken);
     Task<CastAssignmentResult> AssignRoleAsync(int movieId, int actorId, string role, CancellationToken cancellationToken);
 
     Task<(List<Movie> Items, int Total)> ReadPageAsync(string? title, int startIndex, int? count,

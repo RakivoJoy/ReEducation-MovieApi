@@ -24,18 +24,18 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         await using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateEditorApiClient(app);
-        var movie = new { title = "Arrival", year = 2016, genre = "Drama", duration = 116 };
+        var movie = new { title = "Arrival", year = 2016, genres = new[] { "Drama" }, duration = 116 };
 
         // Act
         using var create = await client.PostAsJsonAsync(MoviesRoute,
-            new { movie.title, movie.year, movie.genre, movie.duration, contentRating = "PG-13" });
+            new { movie.title, movie.year, movie.genres, movie.duration, contentRating = "PG-13" });
         var created = await create.Content.ReadFromJsonAsync<MovieDto>();
         Assert.NotNull(created);
         var path = $"{MoviesRoute}/{created.Id}";
         using var preserve = await client.PutAsJsonAsync(path, movie);
         var list = await client.GetFromJsonAsync<MovieDto[]>(MoviesRoute);
         using var clear = await client.PutAsJsonAsync(path,
-            new { movie.title, movie.year, movie.genre, movie.duration, contentRating = (string?)null });
+            new { movie.title, movie.year, movie.genres, movie.duration, contentRating = (string?)null });
         var detail = await client.GetFromJsonAsync<MovieDetailDto>(path + "/details");
 
         // Assert
@@ -58,7 +58,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         await using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateEditorApiClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
-        var input = new { title = "Arrival", year = 2016, genre = "Drama", duration = 116, contentRating = rating };
+        var input = new { title = "Arrival", year = 2016, genres = new[] { "Drama" }, duration = 116, contentRating = rating };
 
         // Act
         using var create = await client.PostAsJsonAsync(MoviesRoute, input);
@@ -134,7 +134,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateEditorApiClient(app);
-        var request = new MovieCreateDto { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        var request = new MovieCreateDto { Title = "Arrival", Year = 2016, Genres = ["Science fiction"], Duration = 116 };
 
         // Act
         using var response = await client.PostAsJsonAsync(MoviesRoute, request);
@@ -165,7 +165,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         var uri = method == "POST" ? MoviesRoute : $"{MoviesRoute}/{movie.Id}";
         using var request = new HttpRequestMessage(new HttpMethod(method), uri)
         {
-            Content = JsonContent.Create(new { Title = "", Genre = "", Year = 1700, Duration = 0 })
+            Content = JsonContent.Create(new { Title = "", Genres = System.Array.Empty<string>(), Year = 1700, Duration = 0 })
         };
 
         // Act
@@ -176,7 +176,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
         var errors = problem.GetProperty("errors");
         Assert.True(errors.TryGetProperty("Title", out _));
-        Assert.True(errors.TryGetProperty("Genre", out _));
+        Assert.True(errors.TryGetProperty("Genres", out _));
         Assert.True(errors.TryGetProperty("Year", out _));
         Assert.True(errors.TryGetProperty("Duration", out _));
     }
@@ -190,7 +190,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         using var client = CreateClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var uri = $"{MoviesRoute}/{movie.Id}";
-        var request = new MovieUpdateDto { Title = "Updated title", Year = 2017, Genre = "Drama", Duration = 120 };
+        var request = new MovieUpdateDto { Title = "Updated title", Year = 2017, Genres = ["Drama"], Duration = 120 };
 
         // Act
         using var response = await client.PutAsJsonAsync(uri, request);
@@ -201,7 +201,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         Assert.NotNull(changed);
         Assert.Equal(request.Title, changed.Title);
         Assert.Equal(request.Year, changed.Year);
-        Assert.Equal(request.Genre, changed.Genre);
+        Assert.Equal(request.Genres, changed.Genres);
         Assert.Equal(request.Duration, changed.Duration);
         Assert.NotNull(changed.Details);
         Assert.Equal(movie.Details!.Id, changed.Details.Id);
@@ -280,7 +280,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
         await using var database = testDatabase.CreateContext();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         var firstActor = new Actor { Name = "Jeremy Renner", BirthYear = 1971 };
         var secondActor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
         database.AddRange(movie, firstActor, secondActor);
@@ -316,7 +316,8 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        await database.Database.MigrateAsync();
+        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         var deleteMovie = new BeforeSave(async cancellationToken =>
         {
             await database.Movies.Where(candidate => candidate.Id == movie.Id).ExecuteDeleteAsync(cancellationToken);
@@ -331,7 +332,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         using var response = update
             ? await client.PutAsJsonAsync(movieRoute, new MovieUpdateDto
             {
-                Title = "Updated title", Year = movie.Year, Genre = movie.Genre, Duration = movie.Duration
+                Title = "Updated title", Year = movie.Year, Genres = ["Drama"], Duration = movie.Duration
             })
             : await client.DeleteAsync(movieRoute);
 

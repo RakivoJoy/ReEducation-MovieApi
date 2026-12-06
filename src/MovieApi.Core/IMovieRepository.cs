@@ -19,7 +19,10 @@ public interface IMovieRepository
     Task<(List<Movie> Items, int Total)> ReadPageAsync(string? title, int startIndex, int? count,
         Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken);
 
-    /// <summary>Returns a tracked movie whose field changes are saved with the current context.</summary>
+    Task<string[]> ListGenreNamesAsync(CancellationToken cancellationToken);
+    Task<Genre?> FindGenreAsync(string name, CancellationToken cancellationToken);
+
+    /// <summary>Returns a tracked movie and its current genre assignments for editing.</summary>
     ValueTask<Movie?> FindForUpdateAsync(int id, CancellationToken cancellationToken);
 
     Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);

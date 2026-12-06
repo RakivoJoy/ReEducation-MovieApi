@@ -10,12 +10,12 @@
 <h1>Add a movie</h1>
 
 @* FormName identifies this EditForm on the POST. EditForm supplies the antiforgery token. *@
-<EditForm Model="Input" FormName="create-movie" OnValidSubmit="SaveAsync">
+<EditForm EditContext="editContext" FormName="create-movie" OnValidSubmit="SaveAsync">
     @* The validator reads the same data annotations that ASP.NET Core MVC uses for the API. *@
     <DataAnnotationsValidator />
     <ValidationSummary />
     @* Input components bind to the model and retain attempted values when validation fails. *@
-    <MovieFields @bind-Value="Input" />
+    <MovieFields @bind-Value="Input" GenreNames="genreNames" />
     <button type="submit">Create movie</button>
     <a href="/movies">Cancel</a>
 </EditForm>
@@ -28,20 +28,38 @@
     [CascadingParameter]
     private HttpContext RequestContext { get; set; } = default!;
 
-    protected override void OnInitialized()
+    private EditContext editContext = default!;
+    private ValidationMessageStore messages = default!;
+    private string[] genreNames = [];
+
+    protected override async Task OnInitializedAsync()
     {
         Input ??= new MovieCreateDto();
+        // A multiple select with no selections posts no values. Keep an empty array for InputSelect.
+        Input.Genres ??= [];
         // A browser posts an empty string for Unrated. Normalize it before validation.
         if (Input.ContentRating == "")
         {
             Input.ContentRating = null;
         }
+
+        editContext = new EditContext(Input);
+        messages = new ValidationMessageStore(editContext);
+        genreNames = await Movies.ListGenreNamesAsync(RequestContext.RequestAborted);
     }
 
     private async Task SaveAsync()
     {
-        var movie = await Movies.CreateAsync(Input, RequestContext.RequestAborted);
+        var result = await Movies.CreateAsync(Input, RequestContext.RequestAborted);
+        if (result.Status == MovieWriteStatus.InvalidGenres)
+        {
+            // The service checks that the names still exist after the form was displayed.
+            messages.Add(editContext.Field(nameof(MovieCreateDto.Genres)), result.GenreError!);
+            editContext.NotifyValidationStateChanged();
+            return;
+        }
+
         // Navigating after the POST gives the browser a result page it can refresh safely.
-        Navigation.NavigateTo($"/movies/{movie.Id}");
+        Navigation.NavigateTo($"/movies/{result.Movie!.Id}");
     }
 }

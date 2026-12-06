@@ -103,7 +103,8 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        await database.Database.MigrateAsync();
+        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         var deleteActor = new BeforeSave(async cancellationToken =>
         {
             await database.Actors.Where(candidate => candidate.Id == actor.Id).ExecuteDeleteAsync(cancellationToken);

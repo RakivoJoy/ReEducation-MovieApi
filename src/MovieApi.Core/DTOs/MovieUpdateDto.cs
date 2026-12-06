@@ -16,10 +16,10 @@ public sealed class MovieUpdateDto
     [Range(MovieFieldRules.EarliestReleaseYear, MovieFieldRules.LatestReleaseYear)]
     public int Year { get; init; }
 
-    /// <summary>The required genre, up to 100 characters.</summary>
+    /// <summary>One or more existing catalog genre names.</summary>
     [Required]
-    [StringLength(MovieFieldRules.MaximumGenreLength)]
-    public string Genre { get; init; } = string.Empty;
+    [MinLength(1, ErrorMessage = "Select at least one genre.")]
+    public string[] Genres { get; init; } = [];
 
     /// <summary>The runtime, from 1 through 1440 minutes.</summary>
     [Range(MovieFieldRules.MinimumRuntimeMinutes, MovieFieldRules.MaximumRuntimeMinutes)]

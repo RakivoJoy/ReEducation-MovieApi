@@ -1,3 +1,5 @@
+@using System
+@using System.Linq
 @using Microsoft.Extensions.DependencyInjection
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using MovieApi.Models
@@ -13,7 +15,9 @@
             <a href="@($"/movies/{context.Id}")">@context.Title</a>
         </TemplateColumn>
         <PropertyColumn Property="movie => movie.Year" Sortable="true" />
-        <PropertyColumn Property="movie => movie.Genre" Sortable="true" />
+        <TemplateColumn Title="Genres" SortBy="GenreSort">
+            @string.Join(", ", context.Genres.Select(genre => genre.Name).Order(StringComparer.OrdinalIgnoreCase))
+        </TemplateColumn>
         <PropertyColumn Property="movie => movie.Duration" Title="Runtime (minutes)" Sortable="true" />
         <TemplateColumn Title="Content rating">@(context.ContentRating ?? "Unrated")</TemplateColumn>
     </QuickGrid>
@@ -31,6 +35,8 @@ else
 
 @code {
     private static readonly GridSort<Movie> TitleSort = GridSort<Movie>.ByAscending(movie => movie.Title);
+    // Use the alphabetically first genre as the sort key, then let the repository break ties by ID.
+    private static readonly GridSort<Movie> GenreSort = GridSort<Movie>.ByAscending(movie => movie.Genres.Min(genre => genre.Name));
     // A new GET search creates a new component and starts on page one.
     private readonly PaginationState pagination = new() { ItemsPerPage = 10 };
     private bool isEmpty;

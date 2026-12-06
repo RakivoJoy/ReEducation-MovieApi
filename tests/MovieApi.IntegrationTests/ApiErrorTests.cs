@@ -74,7 +74,8 @@ public class ApiErrorTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        await database.Database.MigrateAsync();
+        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
         var concurrentWrite = new BeforeSave(async cancellationToken =>
         {

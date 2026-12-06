@@ -29,9 +29,10 @@ public class MoviePaginationTests(WebApplicationFactory<Program> factory) : ICla
         using var client = MovieApiTestHost.CreateClient(app);
         await using var scope = app.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();
+        var drama = await MovieApiTestHost.FindGenreAsync(database);
         var movies = Enumerable.Range(1, 101).Select(_ => new Movie
         {
-            Title = "Shared title", Year = 2024, Genre = "Drama", Duration = 100
+            Title = "Shared title", Year = 2024, Genres = { drama }, Duration = 100
         }).ToArray();
         database.Movies.AddRange(movies);
         await database.SaveChangesAsync();
@@ -61,7 +62,7 @@ public class MoviePaginationTests(WebApplicationFactory<Program> factory) : ICla
         await MovieApiTestHost.AddMovieWithRelationsAsync(app);
         await using var scope = app.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();
-        database.Movies.Add(new Movie { Title = "Earlier title", Genre = "Drama", Year = 2016, Duration = 100 });
+        database.Movies.Add(new Movie { Title = "Earlier title", Genres = { await MovieApiTestHost.FindGenreAsync(database) }, Year = 2016, Duration = 100 });
         await database.SaveChangesAsync();
 
         using var response = await client.GetAsync("/api/movies?genre=Science+fiction&year=2016&actor=Amy+Adams&pageSize=1");

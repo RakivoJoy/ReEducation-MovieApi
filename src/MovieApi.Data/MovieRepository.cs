@@ -19,7 +19,9 @@ public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
         IQueryable<Movie> movies = context.Movies;
         if (!string.IsNullOrWhiteSpace(genre))
         {
-            movies = movies.Where(movie => movie.Genre == genre);
+            var genreName = genre.Trim();
+            // Any becomes EXISTS in SQL, so a movie still contributes only one row to the page and count.
+            movies = movies.Where(movie => movie.Genres.Any(item => item.Name == genreName));
         }
 
         if (year.HasValue)
@@ -38,7 +40,8 @@ public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
     }
 
     private static IQueryable<MovieDto> ProjectSummaries(IQueryable<Movie> movies) =>
-        movies.Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration)
+        movies.Select(movie => new MovieDto(movie.Id, movie.Title, movie.Year,
+            movie.Genres.OrderBy(genre => genre.Name).Select(genre => genre.Name).ToArray(), movie.Duration)
         {
             ContentRating = movie.ContentRating
         });
@@ -57,7 +60,7 @@ public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
                 movie.Id,
                 movie.Title,
                 movie.Year,
-                movie.Genre,
+                movie.Genres.OrderBy(genre => genre.Name).Select(genre => genre.Name).ToArray(),
                 movie.Duration,
                 movie.Details == null
                     ? null
@@ -100,11 +103,18 @@ public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
             page = page.Take(count.Value);
         }
 
-        return (await page.ToListAsync(cancellationToken), total);
+        return (await page.Include(movie => movie.Genres).AsSplitQuery().ToListAsync(cancellationToken), total);
     }
 
-    public ValueTask<Movie?> FindForUpdateAsync(int id, CancellationToken cancellationToken) =>
-        context.Movies.FindAsync([id], cancellationToken);
+    public Task<string[]> ListGenreNamesAsync(CancellationToken cancellationToken) =>
+        context.Genres.OrderBy(genre => genre.Name).Select(genre => genre.Name).ToArrayAsync(cancellationToken);
+
+    public Task<Genre?> FindGenreAsync(string name, CancellationToken cancellationToken) =>
+        context.Genres.SingleOrDefaultAsync(genre => genre.Name == name, cancellationToken);
+
+    public async ValueTask<Movie?> FindForUpdateAsync(int id, CancellationToken cancellationToken) =>
+        await context.Movies.Include(movie => movie.Genres)
+            .SingleOrDefaultAsync(movie => movie.Id == id, cancellationToken);
 
     public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
         context.Movies.AnyAsync(movie => movie.Id == id, cancellationToken);

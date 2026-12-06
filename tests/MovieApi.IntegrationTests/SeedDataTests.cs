@@ -15,6 +15,7 @@ using Xunit;
 
 namespace MovieApi.IntegrationTests;
 
+/// <summary>Verifies repeatable catalog initialization and development feature gating.</summary>
 public class SeedDataTests
 {
     [Theory]
@@ -30,7 +31,7 @@ public class SeedDataTests
         if (hasExistingMovie)
         {
             await database.Database.MigrateAsync();
-            database.Movies.Add(new Movie { Title = "Existing movie", Year = 2024, Genre = "Drama", Duration = 100 });
+            database.Movies.Add(new Movie { Title = "Existing movie", Year = 2024, Genres = { await MovieApiTestHost.FindGenreAsync(database) }, Duration = 100 });
             await database.SaveChangesAsync();
         }
 
@@ -44,6 +45,7 @@ public class SeedDataTests
         // Assert
         Assert.Equal(firstCatalog.Select(movie => movie.Id).Order(), secondCatalog.Select(movie => movie.Id).Order());
         var movies = await database.Movies.AsNoTracking()
+            .Include(movie => movie.Genres)
             .Include(movie => movie.Details)
             .Include(movie => movie.Reviews)
             .Include(movie => movie.Actors)
@@ -71,11 +73,11 @@ public class SeedDataTests
         var enchanted = Assert.Single(movies, movie => movie.Title == "Enchanted");
         var sharedActor = Assert.Single(arrival.Actors.IntersectBy(enchanted.Actors.Select(actor => actor.Id), actor => actor.Id));
         Assert.Equal("Amy Adams", sharedActor.Name);
-        var documentary = Assert.Single(movies, movie => movie.Genre == "Documentary");
+        var documentary = Assert.Single(movies, movie => movie.Genres.Any(genre => genre.Name == "Documentary"));
         Assert.Equal("Songs of the Salt Marsh", documentary.Title);
         Assert.Equal("G", documentary.ContentRating);
         Assert.Contains(movies, movie => movie.Title == "The Night Tram" && movie.Year == 1999);
-        Assert.Contains(movies, movie => movie.Title == "A Seat at the Table" && movie.Genre == "Drama");
+        Assert.Contains(movies, movie => movie.Title == "A Seat at the Table" && movie.Genres.Any(genre => genre.Name == "Drama"));
     }
 
     [Theory]
@@ -102,6 +104,51 @@ public class SeedDataTests
         // Assert
         response.EnsureSuccessStatusCode();
         Assert.Empty(await database.Database.GetAppliedMigrationsAsync());
+    }
+
+    [Fact]
+    public async Task StartupRestoresMissingReferenceGenresInAPopulatedCatalog()
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var database = testDatabase.CreateContext();
+        await database.Database.MigrateAsync();
+        database.Movies.Add(new Movie
+        {
+            Title = "Existing", Year = 2024, Duration = 100,
+            Genres = { await MovieApiTestHost.FindGenreAsync(database) }
+        });
+        await database.SaveChangesAsync();
+        await database.Genres.Where(genre => genre.Name == "Documentary").ExecuteDeleteAsync();
+
+        await StartAndReadCatalogAsync(testDatabase);
+        await StartAndReadCatalogAsync(testDatabase);
+
+        Assert.Equal(5, await database.Genres.CountAsync());
+        Assert.True(await database.Genres.AnyAsync(genre => genre.Name == "Documentary"));
+        Assert.Equal(1, await database.MovieGenres.CountAsync());
+        Assert.Equal("Existing", (await database.Movies.SingleAsync()).Title);
+    }
+
+    [Fact]
+    public async Task RepeatedStartupDoesNotReplaceAssignmentsOnAnExistingMovie()
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var database = testDatabase.CreateContext();
+        await database.Database.MigrateAsync();
+        var documentary = await MovieApiTestHost.FindGenreAsync(database, "Documentary");
+        var custom = new Genre { Name = "Essay film" };
+        database.Movies.Add(new Movie
+        {
+            Title = "Existing", Year = 2024, Duration = 100, Genres = { documentary, custom }
+        });
+        await database.SaveChangesAsync();
+
+        await StartAndReadCatalogAsync(testDatabase);
+        var afterRestart = await StartAndReadCatalogAsync(testDatabase);
+
+        string[] expected = ["Documentary", "Essay film"];
+        Assert.Equal(expected, Assert.Single(afterRestart).Genres);
+        Assert.Equal(2, await database.MovieGenres.CountAsync());
     }
 
     private static async Task<MovieDto[]> StartAndReadCatalogAsync(SqlServerTestDatabase testDatabase)

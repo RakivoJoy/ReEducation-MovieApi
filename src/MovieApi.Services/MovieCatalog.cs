@@ -30,35 +30,69 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken) =>
         work.Movies.ReadPageAsync(title, startIndex, count, sort, cancellationToken);
 
-    public async Task<MovieDto> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken)
+    public Task<string[]> ListGenreNamesAsync(CancellationToken cancellationToken) =>
+        work.Movies.ListGenreNamesAsync(cancellationToken);
+
+    public async Task<MovieWriteResult> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken)
     {
+        var (genres, error) = await ResolveGenresAsync(input.Genres, cancellationToken);
+        if (error is not null)
+        {
+            return new(MovieWriteStatus.InvalidGenres, GenreError: error);
+        }
+
         var movie = new Movie
         {
             Title = input.Title,
             Year = input.Year,
-            Genre = input.Genre,
             Duration = input.Duration,
             ContentRating = input.ContentRating
         };
+        foreach (var genre in genres)
+        {
+            movie.Genres.Add(genre);
+        }
+
         work.Movies.Add(movie);
         await work.CompleteAsync(cancellationToken);
-        return new MovieDto(movie.Id, movie.Title, movie.Year, movie.Genre, movie.Duration)
+        var names = movie.Genres.Select(genre => genre.Name).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+        var summary = new MovieDto(movie.Id, movie.Title, movie.Year, names, movie.Duration)
         {
             ContentRating = movie.ContentRating
         };
+        return new(MovieWriteStatus.Saved, summary);
     }
 
-    public async Task<bool> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken)
+    public async Task<MovieWriteResult> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken)
     {
         var movie = await work.Movies.FindForUpdateAsync(id, cancellationToken);
         if (movie is null)
         {
-            return false;
+            return new(MovieWriteStatus.Missing);
         }
 
+        // Resolve every name before touching the tracked movie so a rejected edit leaves all fields intact.
+        var (genres, error) = await ResolveGenresAsync(request.Genres, cancellationToken);
+        if (error is not null)
+        {
+            return new(MovieWriteStatus.InvalidGenres, GenreError: error);
+        }
+
+        // Replace the set by its differences to preserve links the movie already has.
+        foreach (var genre in movie.Genres.Where(genre => !genres.Contains(genre)).ToArray())
+        {
+            movie.Genres.Remove(genre);
+        }
+
+        foreach (var genre in genres.Where(genre => !movie.Genres.Contains(genre)))
+        {
+            movie.Genres.Add(genre);
+        }
+
+        // Force a version check even for genre-only edits so concurrent replacements cannot merge two sets.
+        movie.CatalogVersion = Guid.NewGuid();
         movie.Title = request.Title;
         movie.Year = request.Year;
-        movie.Genre = request.Genre;
         movie.Duration = request.Duration;
         if (request.TryGetContentRating(out var rating))
         {
@@ -71,28 +105,53 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         }
         catch (PersistenceConcurrencyException)
         {
-            // A concurrent delete makes the resource missing. Other concurrency failures still surface.
             var movieStillExists = await work.Movies.ExistsAsync(id, cancellationToken);
-            if (movieStillExists)
-            {
-                throw;
-            }
-
-            return false;
+            return new(movieStillExists ? MovieWriteStatus.Conflict : MovieWriteStatus.Missing);
         }
 
-        return true;
+        return new(MovieWriteStatus.Saved);
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+    private async Task<(HashSet<Genre> Genres, string? Error)> ResolveGenresAsync(
+        string[]? names, CancellationToken cancellationToken)
+    {
+        var genres = new HashSet<Genre>();
+        if (names is null || names.Length == 0)
+        {
+            return (genres, "Select at least one genre.");
+        }
+
+        // SQL Server applies the same name comparison used by the unique genre index.
+        foreach (var name in names.Distinct(StringComparer.Ordinal))
+        {
+            var trimmed = name?.Trim();
+            if (string.IsNullOrEmpty(trimmed) || trimmed.Length > Genre.MaximumNameLength)
+            {
+                return (genres, $"Genre names must contain 1 to {Genre.MaximumNameLength} characters.");
+            }
+
+            var genre = await work.Movies.FindGenreAsync(trimmed, cancellationToken);
+            if (genre is null)
+            {
+                return (genres, $"Genre '{trimmed}' does not exist. Select an existing genre.");
+            }
+
+            // Both lookups run in the same scope, so aliases of one row resolve to the same tracked instance.
+            genres.Add(genre);
+        }
+
+        return (genres, null);
+    }
+
+    public async Task<MovieWriteStatus> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var movie = await work.Movies.FindForUpdateAsync(id, cancellationToken);
         if (movie is null)
         {
-            return false;
+            return MovieWriteStatus.Missing;
         }
 
-        // SQL Server cascades the delete to details, reviews, and cast links.
+        // SQL Server cascades the delete to details, reviews, cast links, and genre assignments.
         work.Movies.Remove(movie);
         try
         {
@@ -100,10 +159,11 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         }
         catch (PersistenceConcurrencyException)
         {
-            // A concurrent delete can remove the row after lookup but before this save.
-            return false;
+            return await work.Movies.ExistsAsync(id, cancellationToken)
+                ? MovieWriteStatus.Conflict
+                : MovieWriteStatus.Missing;
         }
 
-        return true;
+        return MovieWriteStatus.Saved;
     }
 }

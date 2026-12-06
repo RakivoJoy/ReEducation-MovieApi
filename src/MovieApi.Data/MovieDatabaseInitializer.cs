@@ -1,5 +1,8 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using MovieApi.Models;
 
 namespace MovieApi.Data;
 
@@ -8,15 +11,15 @@ namespace MovieApi.Data;
 /// <summary>Initializes the database and development movie catalog.</summary>
 public static class MovieDatabaseInitializer
 {
-    /// <summary>Applies migrations and seeds demo movies if the catalog is empty.</summary>
+    /// <summary>Applies migrations, ensures the demo genres exist, and seeds an empty movie catalog.</summary>
     /// <param name="database">The scoped database context to initialize.</param>
     public static void Initialize(MovieDbContext database)
     {
         database.Database.Migrate();
-        SeedEmptyCatalog(database);
+        SeedDevelopmentCatalog(database);
     }
 
-    private static void SeedEmptyCatalog(MovieDbContext database)
+    private static void SeedDevelopmentCatalog(MovieDbContext database)
     {
         using var transaction = database.Database.BeginTransaction();
         // The transaction owns the lock so a second startup checks the catalog only after the first commits or rolls back.
@@ -26,14 +29,24 @@ public static class MovieDatabaseInitializer
                 @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000;
             IF @result < 0 THROW 50001, 'Could not acquire the demo catalog seed lock.', 1;
             """);
-        // Preserve existing catalogs, including ones with only user-entered movies.
-        if (database.Movies.Any())
+        var genres = new Dictionary<string, Genre>(StringComparer.Ordinal);
+        foreach (var name in DemoMovieCatalog.GenreNames)
         {
-            return;
+            var genre = database.Genres.SingleOrDefault(item => item.Name == name);
+            if (genre is null)
+            {
+                genre = new Genre { Name = name };
+                database.Genres.Add(genre);
+            }
+
+            genres.Add(name, genre);
         }
 
-        // EF saves the related entities and creates the join rows for the shared actor.
-        database.Movies.AddRange(DemoMovieCatalog.Create());
+        // Preserve populated catalogs. EF uses the tracked genre instances when inserting join rows.
+        if (!database.Movies.Any())
+        {
+            database.Movies.AddRange(DemoMovieCatalog.Create(genres));
+        }
         database.SaveChanges();
         transaction.Commit();
     }

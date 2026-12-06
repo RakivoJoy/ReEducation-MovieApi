@@ -5,7 +5,7 @@ Accept: application/json
 
 ###
 
-GET {{MovieApi_HostAddress}}/api/movies?page=1&pageSize=10
+GET {{MovieApi_HostAddress}}/api/movies?genre=Documentary&page=1&pageSize=10
 Accept: application/json
 
 ###
@@ -26,6 +26,6 @@ Content-Type: application/json
 {
   "title": "Arrival",
   "year": 2016,
-  "genre": "Science fiction",
+  "genres": ["Science fiction", "Drama"],
   "duration": 116
 }

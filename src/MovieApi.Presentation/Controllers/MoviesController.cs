@@ -90,7 +90,13 @@ public class MoviesController(IServiceManager services) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken)
     {
-        var summary = await services.Movies.CreateAsync(request, cancellationToken);
+        var result = await services.Movies.CreateAsync(request, cancellationToken);
+        if (result.Status == MovieWriteStatus.InvalidGenres)
+        {
+            return GenreValidationProblem(result.GenreError!);
+        }
+
+        var summary = result.Movie!;
         return CreatedAtAction(nameof(GetMovie), new { id = summary.Id }, summary);
     }
 
@@ -98,16 +104,43 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="id">The movie identifier.</param>
     /// <param name="request">The replacement catalog fields.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
-    /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
+    /// <returns>HTTP 204 on success, 400 for invalid genres, 404 for a missing movie, or 409 for a concurrent edit.</returns>
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken) =>
-        await services.Movies.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();
+    public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken)
+    {
+        var result = await services.Movies.UpdateAsync(id, request, cancellationToken);
+        return result.Status switch
+        {
+            MovieWriteStatus.Saved => NoContent(),
+            MovieWriteStatus.Missing => NotFound(),
+            MovieWriteStatus.InvalidGenres => GenreValidationProblem(result.GenreError!),
+            MovieWriteStatus.Conflict => MovieChanged(),
+            _ => throw new InvalidOperationException($"Unexpected movie write result: {result.Status}")
+        };
+    }
+
+    private ActionResult GenreValidationProblem(string error)
+    {
+        ModelState.AddModelError(nameof(MovieCreateDto.Genres), error);
+        return ValidationProblem(ModelState);
+    }
+
+    private ObjectResult MovieChanged() => Problem(statusCode: StatusCodes.Status409Conflict,
+        detail: "The movie changed during this request. Reload it and try again.");
 
     /// <summary>Deletes a movie.</summary>
     /// <param name="id">The movie identifier.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
-    /// <returns>HTTP 204 on success or 404 if the movie is missing.</returns>
+    /// <returns>HTTP 204 on success, 404 if the movie is missing, or 409 for a concurrent edit.</returns>
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken) =>
-        await services.Movies.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
+    public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken)
+    {
+        return await services.Movies.DeleteAsync(id, cancellationToken) switch
+        {
+            MovieWriteStatus.Saved => NoContent(),
+            MovieWriteStatus.Missing => NotFound(),
+            MovieWriteStatus.Conflict => MovieChanged(),
+            var result => throw new InvalidOperationException($"Unexpected movie delete result: {result}")
+        };
+    }
 }

@@ -54,7 +54,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
         await using var database = testDatabase.CreateContext();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         database.Movies.Add(movie);
         await database.SaveChangesAsync();
 
@@ -75,7 +75,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.Database.MigrateAsync();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         database.Movies.Add(movie);
         await database.SaveChangesAsync();
         var repository = new ReviewRepository(database);

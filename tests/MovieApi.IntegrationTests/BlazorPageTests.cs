@@ -45,7 +45,7 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
 
         // Assert
         Assert.Contains($"href=\"/movies/{movie.Id}\">{movie.Title}", html, StringComparison.Ordinal);
-        Assert.Contains(movie.Genre, html, StringComparison.Ordinal);
+        Assert.Contains(Assert.Single(movie.Genres).Name, html, StringComparison.Ordinal);
         Assert.Contains(">2016</td>", html, StringComparison.Ordinal);
         Assert.Contains(">116</td>", html, StringComparison.Ordinal);
         Assert.Contains(">Unrated</td>", html, StringComparison.Ordinal);
@@ -61,7 +61,7 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
         await using var database = testDatabase.CreateContext();
         var movie = new Models.Movie
         {
-            Title = "Rated film", Genre = "Drama", Year = 2024, Duration = 100, ContentRating = "PG-13"
+            Title = "Rated film", Genres = { await MovieApiTestHost.FindGenreAsync(database) }, Year = 2024, Duration = 100, ContentRating = "PG-13"
         };
         database.Movies.Add(movie);
         await database.SaveChangesAsync();
@@ -118,9 +118,10 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
         await using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
         await using var database = testDatabase.CreateContext();
+        var drama = await MovieApiTestHost.FindGenreAsync(database);
         database.Movies.AddRange(Enumerable.Range(1, 12).Select(index => new Models.Movie
         {
-            Title = $"Practice {index:00}", Genre = "Drama", Year = 2024, Duration = 100
+            Title = $"Practice {index:00}", Genres = { drama }, Year = 2024, Duration = 100
         }));
         await AddMovieWithRelationsAsync(app);
         await database.SaveChangesAsync();
@@ -142,12 +143,13 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
         await using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
         await using var database = testDatabase.CreateContext();
+        var drama = await MovieApiTestHost.FindGenreAsync(database);
         var movies = Enumerable.Range(1, 12).Select(index => new Models.Movie
         {
             Title = index == 1 ? "Practice A" : "Practice Z",
-            Genre = "Drama", Year = 2024, Duration = 100
+            Genres = { drama }, Year = 2024, Duration = 100
         }).ToArray();
-        var excluded = new Models.Movie { Title = "Other film", Genre = "Drama", Year = 2024, Duration = 100 };
+        var excluded = new Models.Movie { Title = "Other film", Genres = { await MovieApiTestHost.FindGenreAsync(database) }, Year = 2024, Duration = 100 };
         database.Movies.AddRange(movies);
         database.Movies.Add(excluded);
         await database.SaveChangesAsync();
@@ -181,7 +183,7 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
         using var client = CreateClient(app);
         await AddMovieWithRelationsAsync(app);
         await using var database = testDatabase.CreateContext();
-        database.Movies.Add(new Models.Movie { Title = "Other film", Genre = "Drama", Year = 2024, Duration = 100 });
+        database.Movies.Add(new Models.Movie { Title = "Other film", Genres = { await MovieApiTestHost.FindGenreAsync(database) }, Year = 2024, Duration = 100 });
         await database.SaveChangesAsync();
 
         // Act

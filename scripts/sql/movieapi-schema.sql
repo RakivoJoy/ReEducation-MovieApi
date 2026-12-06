@@ -141,3 +141,122 @@ END;
 
 COMMIT;
 GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
+)
+BEGIN
+    ALTER TABLE [Movies] ADD [CatalogVersion] uniqueidentifier NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
+)
+BEGIN
+    CREATE TABLE [Genres] (
+        [Id] int NOT NULL IDENTITY,
+        [Name] nvarchar(100) COLLATE Latin1_General_100_CI_AS_SC NOT NULL,
+        CONSTRAINT [PK_Genres] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
+)
+BEGIN
+    CREATE TABLE [MovieGenres] (
+        [MovieId] int NOT NULL,
+        [GenreId] int NOT NULL,
+        CONSTRAINT [PK_MovieGenres] PRIMARY KEY ([MovieId], [GenreId]),
+        CONSTRAINT [FK_MovieGenres_Genres_GenreId] FOREIGN KEY ([GenreId]) REFERENCES [Genres] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_MovieGenres_Movies_MovieId] FOREIGN KEY ([MovieId]) REFERENCES [Movies] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Genres_Name] ON [Genres] ([Name]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
+)
+BEGIN
+    CREATE INDEX [IX_MovieGenres_GenreId] ON [MovieGenres] ([GenreId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
+)
+BEGIN
+    EXEC(N'DECLARE @whitespace nvarchar(25) = N'' '' + NCHAR(9) + NCHAR(10) + NCHAR(11)
+        + NCHAR(12) + NCHAR(13) + NCHAR(133) + NCHAR(160) + NCHAR(5760)
+        + NCHAR(8192) + NCHAR(8193) + NCHAR(8194) + NCHAR(8195) + NCHAR(8196)
+        + NCHAR(8197) + NCHAR(8198) + NCHAR(8199) + NCHAR(8200) + NCHAR(8201)
+        + NCHAR(8202) + NCHAR(8232) + NCHAR(8233) + NCHAR(8239) + NCHAR(8287) + NCHAR(12288);
+
+    IF EXISTS (
+        SELECT 1
+        FROM [Movies]
+        CROSS APPLY (VALUES (TRIM(@whitespace FROM [Genre]))) AS legacy([Name])
+        WHERE DATALENGTH(legacy.[Name]) = 0 OR DATALENGTH(legacy.[Name]) > 200
+    )
+        THROW 50002, ''Movie genre migration requires nonblank legacy genre names of at most 100 characters.'', 1;
+
+    INSERT INTO [Genres] ([Name])
+    VALUES (N''Documentary''), (N''Drama''), (N''Fantasy''), (N''Mystery''), (N''Science fiction'');
+
+    DECLARE @legacyGenres TABLE (
+        [MovieId] int PRIMARY KEY,
+        [Name] nvarchar(100) COLLATE Latin1_General_100_CI_AS_SC NOT NULL
+    );
+    INSERT INTO @legacyGenres ([MovieId], [Name])
+    SELECT [Id], TRIM(@whitespace FROM [Genre])
+    FROM [Movies];
+
+    INSERT INTO [Genres] ([Name])
+    SELECT MIN(legacy.[Name] COLLATE Latin1_General_100_BIN2)
+    FROM @legacyGenres AS legacy
+    WHERE NOT EXISTS (SELECT 1 FROM [Genres] AS genre WHERE genre.[Name] = legacy.[Name])
+    GROUP BY legacy.[Name];
+
+    INSERT INTO [MovieGenres] ([MovieId], [GenreId])
+    SELECT legacy.[MovieId], genre.[Id]
+    FROM @legacyGenres AS legacy
+    INNER JOIN [Genres] AS genre ON genre.[Name] = legacy.[Name];');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
+)
+BEGIN
+    DECLARE @var nvarchar(max);
+    SELECT @var = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[Movies]') AND [c].[name] = N'Genre');
+    IF @var IS NOT NULL EXEC(N'ALTER TABLE [Movies] DROP CONSTRAINT ' + @var + ';');
+    ALTER TABLE [Movies] DROP COLUMN [Genre];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206141651_NormalizeMovieGenres'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261206141651_NormalizeMovieGenres', N'10.0.15');
+END;
+
+COMMIT;
+GO

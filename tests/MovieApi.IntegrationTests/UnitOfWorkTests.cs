@@ -60,7 +60,8 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         await using var reader = app.Services.CreateAsyncScope();
         var work = writer.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var otherWork = reader.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genre = "Science fiction", Duration = 116 };
+        var movie = new Movie { Title = "Arrival", Year = 2016, Duration = 116 };
+        movie.Genres.Add((await work.Movies.FindGenreAsync("Science fiction", CancellationToken.None))!);
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
 
         // The directly resolved repository and the Unit of Work use the same scoped context.
@@ -142,7 +143,7 @@ public sealed class UnitOfWorkTests(WebApplicationFactory<Program> factory)
         {
             Title = "Arrival",
             Year = 2016,
-            Genre = "Science fiction",
+            Genres = { (await work.Movies.FindGenreAsync("Science fiction", CancellationToken.None))! },
             Duration = 116,
             Reviews = { new Review { ReviewerName = "Alex", Comment = "Invalid rating", Rating = 0 } }
         });

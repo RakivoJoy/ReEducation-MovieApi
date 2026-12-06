@@ -35,9 +35,9 @@ At each checkpoint, run the full xUnit suite with the existing Release verificat
 
 ### Impact on completed work
 
-CA-29 through CA-32 are pending, so the planned single-genre relationship has no completed migration to undo. The existing scalar Movie.Genre column and its historical migrations are the starting point for the upgrade. Keep those migrations and add the conversion in CA-29.
+CA-29 adds a third migration that backfills reusable assignments from the historical `Movie.Genre` column. The original migrations stay available for clean installs and populated upgrades.
 
-CA-03 and CA-06 established the current scalar DTO contract and demo seed data. Update them in CA-29 through CA-32. CA-08 and CA-17 through CA-21 established the repository, services, controller, forms, details, and grid boundaries. Keep those boundaries and adapt their movie genre payloads, queries, validation, and UI tests in the genre tickets. The Phase 1 and Phase 2 outcomes still describe the behavior verified at those checkpoints.
+CA-29 through CA-32 replace the scalar DTO contract from CA-03 and update the demo seed data from CA-06. The repository, service, controller, and Blazor boundaries established in Phase 2 carry the new collection contract. The Phase 1 and Phase 2 outcomes describe their respective checkpoints.
 
 ## ICE prioritization
 
@@ -75,10 +75,10 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Done |
 | CA-27 | 3 | 4 paging | Page reviews for a movie in SQL Server | 8 | 9 | 8 | 576 | Done |
 | CA-28 | 3 | 4 paging | Apply list pagination to the retained sample endpoint | 5 | 8 | 8 | 320 | Done |
-| CA-29 | 3 | 5 | Add Genre and MovieGenre and migrate existing assignments | 10 | 9 | 5 | 450 | Later |
-| CA-30 | 3 | 5 | Seed a reusable set of genres | 8 | 9 | 8 | 576 | Later |
-| CA-31 | 3 | 5 | Require existing genres on movie creation | 10 | 9 | 7 | 630 | Later |
-| CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Later |
+| CA-29 | 3 | 5 | Add Genre and MovieGenre and migrate existing assignments | 10 | 9 | 5 | 450 | Done |
+| CA-30 | 3 | 5 | Seed a reusable set of genres | 8 | 9 | 8 | 576 | Done |
+| CA-31 | 3 | 5 | Require existing genres on movie creation | 10 | 9 | 7 | 630 | Done |
+| CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Done |
 | CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Later |
 | CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Later |
 | CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Later |
@@ -299,27 +299,27 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-29 Add Genre and MovieGenre and migrate existing assignments
 
-- [ ] Create Genre and MovieGenre with required foreign keys and enforce one link per movie and genre pair. Backfill one assignment per movie from its legacy genre, reusing a shared Genre row for equal names. Detect blank or unmappable legacy data before removing the old column. Verify fresh migration and populated upgrade, including shared genre reuse and preservation of movie data.
+- [x] Create Genre and MovieGenre with required foreign keys and enforce one link per movie and genre pair. Backfill one assignment per movie from its legacy genre, reusing a shared Genre row for equal names. Detect blank or unmappable legacy data before removing the old column. Verify fresh migration and populated upgrade, including shared genre reuse and preservation of movie data.
 
-**Completion** Pending.
+**Completion** The third SQL Server migration validates legacy values, trims recognized whitespace, and shares genre rows by case-insensitive name. Tests cover fresh install, populated upgrades, rollback and recovery after invalid data, and downgrade protection. The generated idempotent SQL applied twice to a disposable database.
 
 ### CA-30 Seed a reusable set of genres
 
-- [ ] Ensure Documentary and the demo genres exist in both empty and populated development databases. Seed fresh demo movies with valid genre assignments. Repeat initialization to verify that neither genres nor links are duplicated and existing assignments are preserved.
+- [x] Ensure Documentary and the demo genres exist in both empty and populated development databases. Seed fresh demo movies with valid genre assignments. Repeat initialization to verify that neither genres nor links are duplicated and existing assignments are preserved.
 
-**Completion** Pending.
+**Completion** The migration supplies the five reference genres. Development startup restores missing reference genres under its seed lock and preserves existing movie assignments. SQL Server tests verified both concurrent and repeated startup.
 
 ### CA-31 Require existing genres on movie creation
 
-- [ ] Classroom API creation and authorized Blazor creation require at least one existing genre and accept multiple selections. Validate all names before saving and store each assignment once. Verify empty and unknown selections return 400 Problem Details through the API and field errors in Blazor. A rejected request creates no movie, link, or genre rows.
+- [x] Classroom API creation and authorized Blazor creation require at least one existing genre and accept multiple selections. Validate all names before saving and store each assignment once. Verify empty and unknown selections return 400 Problem Details through the API and field errors in Blazor. A rejected request creates no movie, link, or genre rows.
 
-**Completion** Pending.
+**Completion** Classroom HTTP and authorized Blazor test-host requests can create movies with multiple existing genres. Empty and unknown choices produce field errors, and rejected writes leave all catalog tables unchanged.
 
 ### CA-32 Replace genre assignments on edit and update genre reads
 
-- [ ] API edits and Blazor forms prefill or replace the full set of assignments. Verify an invalid replacement preserves the previous set. Return genre names as an array in movie summaries and details. Match the single-name genre filter against any assignment before counting and paging. Verify a movie with multiple matching query conditions appears once. Update the grid and details to show all genre names, define and test a deterministic grid sort for multiple genres, and update API examples and tests for the collection contract.
+- [x] API edits and Blazor forms prefill or replace the full set of assignments. Verify an invalid replacement preserves the previous set. Return genre names as an array in movie summaries and details. Match the single-name genre filter against any assignment before counting and paging. Verify a movie with multiple matching query conditions appears once. Update the grid and details to show all genre names, define and test a deterministic grid sort for multiple genres, and update API examples and tests for the collection contract.
 
-**Completion** Pending.
+**Completion** HTTP and Blazor tests verified replacement, preservation on invalid writes, canonical arrays, filtered counts, and concurrent edit conflicts. Headless Chrome verified the grid sorts by the alphabetically first genre in both directions. The repository uses movie ID to break ties.
 
 ### CA-49 Add a repeatable pagination practice catalog
 

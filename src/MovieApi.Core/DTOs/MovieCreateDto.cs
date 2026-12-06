@@ -14,10 +14,10 @@ public sealed class MovieCreateDto
     [Range(MovieFieldRules.EarliestReleaseYear, MovieFieldRules.LatestReleaseYear)]
     public int Year { get; set; }
 
-    /// <summary>The required genre, up to 100 characters.</summary>
+    /// <summary>One or more existing catalog genre names.</summary>
     [Required]
-    [StringLength(MovieFieldRules.MaximumGenreLength)]
-    public string Genre { get; set; } = string.Empty;
+    [MinLength(1, ErrorMessage = "Select at least one genre.")]
+    public string[] Genres { get; set; } = [];
 
     /// <summary>The runtime, from 1 through 1440 minutes.</summary>
     [Range(MovieFieldRules.MinimumRuntimeMinutes, MovieFieldRules.MaximumRuntimeMinutes)]
