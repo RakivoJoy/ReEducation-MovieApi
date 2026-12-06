@@ -2,6 +2,23 @@
 
 MovieAPI uses an Entra workforce tenant for OpenID Connect sign-in. ASP.NET Core stores the resulting session in an HTTP-only cookie sent over HTTPS. Public catalog pages work before you set up the tenant.
 
+## Local editor for development
+
+In VS Code, choose **Debug MovieApi (HTTPS, local editor)** in **Run and Debug**, then start debugging. If the app is already running, stop the old debug session before starting this profile.
+
+To enable the same editor from a PowerShell terminal, run these commands from the repository root.
+
+```powershell
+$env:DevelopmentAuth__Enabled = 'true'
+dotnet run --project src/MovieApi --launch-profile https
+```
+
+Open `https://localhost:7062/movies` and choose **Sign in as local editor**. The account can use the Blazor create, edit, and delete forms. **Sign out** ends the local browser session.
+
+The toggle is off by default and only applies in the `Development` environment. To return to Entra sign-in, choose a standard debug profile or set `$env:DevelopmentAuth__Enabled = 'false'` in PowerShell, then restart the app. A local editor cookie is rejected when the toggle is off. The local account receives a browser cookie. Bearer authorization continues to use the Entra API configuration.
+
+## Entra browser sign-in
+
 1. In the Entra admin center, register a single-tenant **Web** application. Add `https://localhost:7062/signin-oidc` and `https://localhost:7062/signout-callback-oidc` as Web redirect URIs.
 2. Record the tenant ID and web application client ID. Create a test credential for this registration. Under **App roles**, create a user role with value `Catalog.Editor`. Assign it to each editor under the application's **Enterprise applications** entry.
 3. Store the development settings in ASP.NET Core User Secrets from the repository root.
