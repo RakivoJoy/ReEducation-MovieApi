@@ -354,6 +354,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         var movie = await AddMovieWithRelationsAsync(app);
         using var winner = CreateEditorApiClient(app);
         var route = $"{MoviesRoute}/{movie.Id}";
+        // Commit a separate edit after the losing PATCH has staged changes to the movie and its details.
         using var racingApp = await CreateAppAsync(factory, testDatabase, new BeforeSave(async token =>
         {
             using var response = winnerUsesPatch

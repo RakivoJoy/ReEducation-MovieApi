@@ -98,6 +98,7 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
 
         // Act
         var first = client.PostAsJsonAsync($"{route}/{candidates[0].Id}", new { Role = "Narrator" }, deadline.Token);
+        // Keep the tenth slot open at the first save so an unprotected second request can also count nine links.
         await firstAtSave.Task.WaitAsync(deadline.Token);
         var second = client.PostAsJsonAsync($"{route}/{candidates[1].Id}", new { Role = "Interviewer" }, deadline.Token);
         try
@@ -239,13 +240,13 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
-        await database.Database.MigrateAsync();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
+        // Delete through the separate context after lookup succeeds so the request reaches the foreign-key check.
         var deleteActor = new BeforeSave(async cancellationToken =>
         {
             await database.Actors.Where(candidate => candidate.Id == actor.Id).ExecuteDeleteAsync(cancellationToken);
         });
         using var app = await CreateAppAsync(factory, testDatabase, deleteActor);
+        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         database.AddRange(movie, actor);
         await database.SaveChangesAsync();
         using var client = CreateEditorApiClient(app);

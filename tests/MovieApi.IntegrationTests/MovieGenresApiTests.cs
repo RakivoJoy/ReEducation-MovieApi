@@ -123,6 +123,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         var movie = await AddMovieWithRelationsAsync(app);
         using var winner = CreateClient(app);
         var route = $"{MoviesRoute}/{movie.Id}";
+        // Both editors see the original genre set. Commit the winner before the losing save can write its links.
         using var losingApp = await CreateAppAsync(factory, testDatabase, new BeforeSave(async cancellationToken =>
         {
             using var response = await winner.PutAsJsonAsync(route, UpdateInput(["Fantasy", "Science fiction"]), cancellationToken);

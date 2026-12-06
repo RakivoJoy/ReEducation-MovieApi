@@ -318,6 +318,7 @@ public class MoviesApiTests(WebApplicationFactory<Program> factory)
         await using var database = testDatabase.CreateContext();
         await database.Database.MigrateAsync();
         var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
+        // Remove the movie after it has been loaded so the staged update or delete affects zero rows.
         var deleteMovie = new BeforeSave(async cancellationToken =>
         {
             await database.Movies.Where(candidate => candidate.Id == movie.Id).ExecuteDeleteAsync(cancellationToken);

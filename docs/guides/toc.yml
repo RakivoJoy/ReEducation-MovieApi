@@ -14,3 +14,5 @@
   href: pagination-practice.md
 - name: Manual regression checklist
   href: manual-regression-tests.md
+- name: Integration test rationale
+  href: test-rationale.md

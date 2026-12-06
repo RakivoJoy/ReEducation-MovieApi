@@ -18,6 +18,10 @@ internal static class MovieApiTestHost
 {
     internal const string MoviesRoute = "/api/movies";
 
+    /// <summary>
+    /// Runs a competing action after the request reaches its save and before EF Core issues writes.
+    /// </summary>
+    /// <remarks>See docs/guides/test-rationale.md for the ordering and independent-context setup.</remarks>
     internal sealed class BeforeSave(Func<CancellationToken, Task> concurrentWrite) : SaveChangesInterceptor
     {
         public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(

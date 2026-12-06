@@ -46,6 +46,7 @@ public class MovieTitleApiTests(WebApplicationFactory<Program> factory)
             await InsertWinnerAsync(CancellationToken.None);
         }
 
+        // Make the title collide at the save boundary even if the request checked it earlier.
         using var racingApp = concurrent ? await CreateAppAsync(factory, testDatabase, new BeforeSave(InsertWinnerAsync)) : null;
         using var editor = CreateEditorApiClient(racingApp ?? app);
         var route = $"{MoviesRoute}/{movie.Id}";

@@ -206,6 +206,7 @@ public class ApiErrorTests(WebApplicationFactory<Program> factory)
         await database.Database.MigrateAsync();
         var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
+        // Change the database after the request passes its checks to exercise the SQL constraint failure.
         var concurrentWrite = new BeforeSave(async cancellationToken =>
         {
             if (assigningCast)
