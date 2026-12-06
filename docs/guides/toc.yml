@@ -1,3 +1,5 @@
+- name: Local development and verification
+  href: local-development.md
 - name: DocFX
   href: docfx.md
 - name: C# comments

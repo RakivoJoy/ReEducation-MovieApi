@@ -2,6 +2,8 @@
 
 Start with the [architecture overview](architecture/overview.md) for MovieApi's request path, UML diagrams, and SQL Server schema. The [DocFX site](index.md) provides the generated C# API reference. Follow the [DocFX guide](guides/docfx.md) to build it locally or download a PR artifact.
 
+- [Local development and verification](guides/local-development.md)
+- [Blazor learning backlog](TODO-BLAZOR.md)
 - [C# comments guide](guides/csharp-comments.md)
 - [Mermaid guide](guides/mermaid.md)
 - [ADR 01 · Unique movie titles](ADR/ADR-01-Unique-Movie-Titles.md)
