@@ -102,7 +102,8 @@ builder.Services.AddAuthorizationBuilder()
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
 
-builder.Services.AddControllers().AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
+builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
+    .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
 builder.Services.AddScoped<ICastAssignmentRepository, CastAssignmentRepository>();
 builder.Services.AddScoped<IMovieService, MovieCatalog>();
 builder.Services.AddScoped<IActorService, ActorService>();

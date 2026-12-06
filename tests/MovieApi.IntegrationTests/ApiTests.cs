@@ -114,6 +114,17 @@ public class ApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task WeatherForecastRejectsAnUnsupportedResponseFormat()
+    {
+        using var client = CreateClient(factory);
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/xml");
+
+        using var response = await client.GetAsync("/WeatherForecast");
+
+        Assert.Equal(HttpStatusCode.NotAcceptable, response.StatusCode);
+    }
+
     private static HttpClient CreateClient(WebApplicationFactory<Program> app)
     {
         return app.CreateClient(new WebApplicationFactoryClientOptions

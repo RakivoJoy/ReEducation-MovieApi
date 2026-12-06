@@ -70,8 +70,12 @@ public class MoviesController(IServiceManager services) : ControllerBase
         {
             CastAssignmentResult.Created => StatusCode(StatusCodes.Status201Created),
             CastAssignmentResult.Updated => NoContent(),
-            CastAssignmentResult.ResourceMissing => NotFound(),
-            CastAssignmentResult.RoleAlreadyAssigned => Conflict(),
+            CastAssignmentResult.ResourceMissing => Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "The movie, actor, or cast assignment no longer exists."),
+            CastAssignmentResult.RoleAlreadyAssigned => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "This actor already has a role for this movie."),
             _ => throw new InvalidOperationException($"Unexpected cast assignment result: {result}")
         };
     }

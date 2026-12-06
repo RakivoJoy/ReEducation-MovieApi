@@ -65,7 +65,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-20 | 2 | 4 services, 8 | Route Blazor forms and details through services | 9 | 9 | 7 | 567 | Done |
 | CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Done |
 | CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Done |
-| CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Later |
+| CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Done |
 | CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Later |
 | CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Later |
 | CA-26 | 3 | 4 paging | Page the actor list in SQL Server | 8 | 9 | 8 | 576 | Later |
@@ -242,9 +242,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-23 Map application failures to Problem Details
 
-- [ ] Services return typed outcomes and controllers translate them to HTTP. Verify Problem Details and appropriate 400, 404 and 409 responses, and 406 for an unsupported requested response format. Preserve bearer 401/403 behavior.
+- [x] Services return typed outcomes and controllers translate them to HTTP. Verify Problem Details and appropriate 400, 404 and 409 responses, and 406 for an unsupported requested response format. Preserve bearer 401/403 behavior.
 
-**Completion** Pending.
+**Completion** MVC renders validation and missing-resource responses as Problem Details. The cast endpoint maps its service result to 404 or 409 with a reason, and unsupported response formats return 406. The new negotiation test failed before the change. Release verification passed all 115 tests with local SQL Server access, including bearer authorization and concurrent cast assignment.
 
 ### CA-24 Define pagination inputs and metadata
 

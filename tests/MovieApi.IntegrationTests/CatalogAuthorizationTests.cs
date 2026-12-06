@@ -57,5 +57,9 @@ public class CatalogAuthorizationTests(WebApplicationFactory<Program> factory)
 
         // Assert
         Assert.Equal(expectedStatus, response.StatusCode);
+        if (expectedStatus == HttpStatusCode.BadRequest)
+        {
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        }
     }
 }
