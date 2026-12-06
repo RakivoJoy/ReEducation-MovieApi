@@ -14,7 +14,7 @@
             "launchSettingsProfile": "https",
             "console": "internalConsole",
             "serverReadyAction": {
-                "action": "openExternally",
+                "action": "debugWithChrome",
                 "pattern": "\\bNow listening on:\\s+(https://\\S+)",
                 // Change the path after %s to select a different start page.
                 "uriFormat": "%s/movies"

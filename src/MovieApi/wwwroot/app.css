@@ -1,0 +1,152 @@
+:root {
+    --canvas: #f3f5f8;
+    --surface: #fff;
+    --ink: #17243b;
+    --muted: #475569;
+    --line: #d3dae5;
+    --accent: #244ba0;
+    --accent-hover: #183775;
+    --radius: 0.65rem;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 1rem/1.55 system-ui, sans-serif;
+}
+
+main {
+    width: min(72rem, calc(100% - 2rem));
+    margin: clamp(1.5rem, 5vw, 4rem) auto;
+}
+
+h1 {
+    margin-block: 0 1.25rem;
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+}
+
+h2 {
+    margin-block-start: 1.75rem;
+}
+
+a {
+    color: var(--accent);
+    text-underline-offset: 0.18em;
+}
+
+:is(a, button, input, select, [tabindex]):focus-visible {
+    outline: 3px solid #4779dd;
+    outline-offset: 3px;
+}
+
+body > nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 0.85rem max(1rem, calc((100% - 72rem) / 2));
+    color: #e2e8f0;
+    background: var(--ink);
+}
+
+body > nav > a {
+    color: #fff;
+}
+
+body > nav > a:first-child {
+    margin-inline-end: auto;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+:is(button[type="submit"], input:not([type="hidden"]), select) {
+    min-height: 2.65rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    padding: 0.45rem 0.75rem;
+}
+
+button[type="submit"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+button[type="submit"]:hover {
+    background: var(--accent-hover);
+}
+
+main form > div {
+    margin-block-end: 1rem;
+}
+
+main form > div > label {
+    display: block;
+    margin-block-end: 0.25rem;
+    font-weight: 650;
+}
+
+.catalog-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-block-end: 1.25rem;
+}
+
+.catalog-search input {
+    width: min(100%, 22rem);
+}
+
+.catalog-results {
+    overflow-x: auto;
+    margin-block-end: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.catalog-results table {
+    width: 100%;
+    min-width: 39rem;
+    border-collapse: collapse;
+}
+
+.catalog-results :is(th, td) {
+    padding: 0.7rem 0.9rem;
+    text-align: start;
+}
+
+.catalog-results th {
+    background: #e7edf7;
+    color: var(--muted);
+}
+
+.catalog-results td {
+    border-block-start: 1px solid var(--line);
+}
+
+.catalog-results tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.catalog-results tbody tr:is(:hover, :focus-within) {
+    background: #edf3ff;
+}
+
+.validation-message, .validation-errors {
+    color: #a3202a;
+}
