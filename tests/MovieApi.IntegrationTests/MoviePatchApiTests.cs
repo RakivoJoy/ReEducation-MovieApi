@@ -119,6 +119,39 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
+    [Theory]
+    [InlineData(-1, HttpStatusCode.BadRequest)]
+    [InlineData(0, HttpStatusCode.NoContent)]
+    [InlineData(1, HttpStatusCode.NoContent)]
+    public async Task PatchValidatesBudgetBeforeSavingChanges(int budget, HttpStatusCode expected)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+
+        // Act
+        using var response = await SendPatchAsync(editor, movie.Id, $$"""
+            [
+              { "op": "replace", "path": "/duration", "value": 105 },
+              { "op": "replace", "path": "/details/budget", "value": {{budget}} }
+            ]
+            """);
+
+        // Assert
+        Assert.Equal(expected, response.StatusCode);
+        if (expected == HttpStatusCode.BadRequest)
+        {
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        }
+
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
+        Assert.NotNull(saved);
+        Assert.Equal(expected == HttpStatusCode.NoContent ? 105 : movie.Duration, saved.Duration);
+        Assert.Equal(expected == HttpStatusCode.NoContent ? budget : movie.Details?.Budget, saved.Details?.Budget);
+    }
+
     private static async Task<HttpResponseMessage> SendPatchAsync(
         HttpClient client, int movieId, string body, string mediaType = "application/json-patch+json")
     {

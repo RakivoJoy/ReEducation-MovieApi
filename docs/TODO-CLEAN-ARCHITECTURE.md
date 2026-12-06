@@ -85,7 +85,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Done |
 | CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Done |
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Done |
-| CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Later |
+| CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Done |
 | CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Done |
 | CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Later |
 | CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Later |
@@ -362,9 +362,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-36 Reject negative budgets
 
-- [ ] Verify zero and positive budgets are accepted and negative budgets fail before persistence. Repeat the check through the final PATCH path.
+- [x] Verify zero and positive budgets are accepted and negative budgets fail before persistence. Repeat the check through the final PATCH path.
 
-**Completion** Pending.
+**Completion** The service rejects a negative budget before staging updates. Seven PATCH integration cases passed, including zero, a positive budget, and a negative budget that left both the movie and its details unchanged.
 
 ### CA-37 Limit documentary cast size
 

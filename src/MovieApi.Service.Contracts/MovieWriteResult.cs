@@ -3,7 +3,8 @@ using MovieApi.DTOs;
 namespace MovieApi.Service.Contracts;
 
 /// <summary>Describes a movie write outcome for both HTTP and Blazor callers.</summary>
-public sealed record MovieWriteResult(MovieWriteStatus Status, MovieDto? Movie = null, string? GenreError = null);
+public sealed record MovieWriteResult(
+    MovieWriteStatus Status, MovieDto? Movie = null, string? GenreError = null, string? BudgetError = null);
 
 /// <summary>Identifies the observable outcome of a movie catalog write.</summary>
 public enum MovieWriteStatus
@@ -12,5 +13,6 @@ public enum MovieWriteStatus
     Missing,
     InvalidGenres,
     Conflict,
-    InvalidPatch
+    InvalidPatch,
+    InvalidBudget
 }

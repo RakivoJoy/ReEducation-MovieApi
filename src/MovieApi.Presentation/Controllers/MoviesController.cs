@@ -169,6 +169,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
             MovieWriteStatus.Missing => Problem(statusCode: StatusCodes.Status404NotFound, detail: "The movie does not exist."),
             MovieWriteStatus.InvalidPatch => ValidationProblem(ModelState),
             MovieWriteStatus.InvalidGenres => GenreValidationProblem(result.GenreError!),
+            MovieWriteStatus.InvalidBudget => BudgetValidationProblem(result.BudgetError!),
             MovieWriteStatus.Conflict => MovieChanged(),
             _ => throw new InvalidOperationException($"Unexpected movie patch result: {result.Status}")
         };
@@ -177,6 +178,12 @@ public class MoviesController(IServiceManager services) : ControllerBase
     private ActionResult GenreValidationProblem(string error)
     {
         ModelState.AddModelError(nameof(MovieCreateDto.Genres), error);
+        return ValidationProblem(ModelState);
+    }
+
+    private ActionResult BudgetValidationProblem(string error)
+    {
+        ModelState.AddModelError("Details.Budget", error);
         return ValidationProblem(ModelState);
     }
 

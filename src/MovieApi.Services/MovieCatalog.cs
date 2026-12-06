@@ -14,6 +14,7 @@ namespace MovieApi.Services;
 public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 {
     private const int DocumentaryCastLimit = 10;
+    private const decimal MaximumStoredBudget = 999_999_999_999_999.9999m;
 
     public Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
         CancellationToken cancellationToken) => work.Movies.ListAsync(genre, year, actor, page, cancellationToken);
@@ -119,6 +120,12 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
     private async Task<MovieWriteResult> SaveEditAsync(
         Movie movie, MovieUpdateDto request, MovieDetailsPatchDto? details, CancellationToken cancellationToken)
     {
+        if (details?.Budget is < 0 or > MaximumStoredBudget)
+        {
+            return new(MovieWriteStatus.InvalidBudget,
+                BudgetError: "Budget must be nonnegative and fit within the stored decimal range.");
+        }
+
         // Resolve every name before touching the tracked movie so a rejected edit leaves all fields intact.
         var (genres, error) = await ResolveGenresAsync(request.Genres, cancellationToken);
         if (error is not null)
