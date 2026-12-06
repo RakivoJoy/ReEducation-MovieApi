@@ -136,6 +136,11 @@ if (app.Environment.IsDevelopment())
     app.MapGet("/", () => Results.Redirect("/swagger/index.html")).ExcludeFromDescription();
 }
 
+// Authentication and content-type rejection can finish before the PATCH controller runs.
+app.UseWhen(context => HttpMethods.IsPatch(context.Request.Method) && context.Request.Path.StartsWithSegments("/api/movies"),
+    patch => patch.UseStatusCodePages(status =>
+        Results.Problem(statusCode: status.HttpContext.Response.StatusCode).ExecuteAsync(status.HttpContext)));
+
 app.UseAuthentication();
 app.UseAuthorization();
 // Razor component endpoints use antiforgery middleware to validate browser form submissions.

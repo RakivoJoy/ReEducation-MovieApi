@@ -3,6 +3,8 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
 using MovieApi.DTOs;
@@ -102,7 +104,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
             """);
 
         // Assert
-        Assert.Equal(expected, response.StatusCode);
+        await AssertProblemAsync(response, expected);
         var saved = await client.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
         Assert.NotNull(saved);
         Assert.Equal(movie.Duration, saved.Duration);
@@ -307,10 +309,92 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(1_000_000m, saved?.Details?.Budget);
     }
 
+    [Theory]
+    [InlineData("""[{"op": """)]
+    [InlineData("""[null]""")]
+    [InlineData("""[{"op":"replace","path":"/details/id","value":42}]""")]
+    [InlineData("""[{"op":"remove","path":"/details/synopsis"}]""")]
+    [InlineData("""[{"op":"replace","path":"/contentRating"}]""")]
+    [InlineData("""[{"op":"replace","path":"/duration","value":105},{"op":"replace","path":"/details/language","value":""}]""")]
+    [InlineData("""[{"op":"replace","path":"/details/synopsis","value":"First change."},{"op":"replace","path":"/year","value":1.5}]""")]
+    [InlineData("""[{"op":"replace","path":"/duration","value":105}]""", "application/json", HttpStatusCode.UnsupportedMediaType)]
+    public async Task InvalidPatchReturnsProblemDetailsAndPreservesBothRecords(
+        string body, string mediaType = "application/json-patch+json", HttpStatusCode expected = HttpStatusCode.BadRequest)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+
+        // Act
+        using var response = await SendPatchAsync(editor, movie.Id, body, mediaType);
+
+        // Assert
+        await AssertProblemAsync(response, expected);
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
+        Assert.NotNull(saved);
+        Assert.Equal(movie.Duration, saved.Duration);
+        Assert.Equal(movie.Year, saved.Year);
+        Assert.Equal(movie.Details?.Synopsis, saved.Details?.Synopsis);
+        Assert.Equal(movie.Details?.Language, saved.Details?.Language);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LosingPatchCannotOverwriteAConcurrentEdit(bool winnerUsesPatch)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        var movie = await AddMovieWithRelationsAsync(app);
+        using var winner = CreateEditorApiClient(app);
+        var route = $"{MoviesRoute}/{movie.Id}";
+        using var racingApp = await CreateAppAsync(factory, testDatabase, new BeforeSave(async token =>
+        {
+            using var response = winnerUsesPatch
+                ? await SendPatchAsync(winner, movie.Id, """
+                    [{ "op": "replace", "path": "/details/synopsis", "value": "Winning synopsis." }]
+                    """, cancellationToken: token)
+                : await winner.PutAsJsonAsync(route, new MovieUpdateDto
+                {
+                    Title = "Winning title", Year = movie.Year, Duration = movie.Duration, Genres = ["Science fiction"]
+                }, token);
+            response.EnsureSuccessStatusCode();
+        }));
+        using var loser = CreateEditorApiClient(racingApp);
+
+        // Act
+        using var conflict = await SendPatchAsync(loser, movie.Id, """
+            [
+              { "op": "replace", "path": "/title", "value": "Losing title" },
+              { "op": "replace", "path": "/details/language", "value": "Losing language" }
+            ]
+            """);
+
+        // Assert
+        await AssertProblemAsync(conflict, HttpStatusCode.Conflict);
+        var saved = await winner.GetFromJsonAsync<MovieDetailDto>(route);
+        Assert.NotNull(saved);
+        Assert.Equal(winnerUsesPatch ? movie.Title : "Winning title", saved.Title);
+        Assert.Equal(winnerUsesPatch ? "Winning synopsis." : movie.Details?.Synopsis, saved.Details?.Synopsis);
+        Assert.Equal(movie.Details?.Language, saved.Details?.Language);
+    }
+
+    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode expected)
+    {
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal((int)expected, problem.GetProperty("status").GetInt32());
+    }
+
     private static async Task<HttpResponseMessage> SendPatchAsync(
-        HttpClient client, int movieId, string body, string mediaType = "application/json-patch+json")
+        HttpClient client, int movieId, string body, string mediaType = "application/json-patch+json",
+        CancellationToken cancellationToken = default)
     {
         using var content = new StringContent(body, Encoding.UTF8, mediaType);
-        return await client.PatchAsync($"{MoviesRoute}/{movieId}", content);
+        return await client.PatchAsync($"{MoviesRoute}/{movieId}", content, cancellationToken);
     }
 }

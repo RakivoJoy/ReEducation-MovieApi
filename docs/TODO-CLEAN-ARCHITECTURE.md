@@ -91,7 +91,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Done |
 | CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Done |
 | CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
-| CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Later |
+| CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Done |
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Later |
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Later |
@@ -398,9 +398,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-42 Verify PATCH failures and concurrency
 
-- [ ] Cover malformed documents, unsupported paths or operations, wrong media type, unauthorized access, and concurrent edit behavior. Verify Problem Details and that failed patches leave both records unchanged.
+- [x] Cover malformed documents, unsupported paths or operations, wrong media type, unauthorized access, and concurrent edit behavior. Verify Problem Details and that failed patches leave both records unchanged.
 
-**Completion** Pending.
+**Completion** The focused Release run passed 38 cases with two existing classroom authorization skips. Malformed or unsupported documents, wrong media type, and bearer failures returned Problem Details without changing either record. Forced PATCH and PUT races returned 409 to the losing PATCH and kept the winner's changes.
 
 ### CA-43 Verify service rules with unit tests
 
