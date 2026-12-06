@@ -9,6 +9,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 using static MovieApi.IntegrationTests.MovieApiTestHost;
@@ -68,6 +69,94 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
 {
     private static readonly string[] ActorJsonProperties = ["birthYear", "id", "name"];
 
+    [Fact]
+    public async Task ConcurrentCastAssignmentsCompeteForTheTenthDocumentarySlot()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        await using var database = testDatabase.CreateContext();
+        var movie = await AddMovieWithCastAsync(database, "Documentary", 9);
+        var candidates = Enumerable.Range(1, 2)
+            .Select(number => new Actor { Name = $"Candidate {number}", BirthYear = 1980 }).ToArray();
+        database.Actors.AddRange(candidates);
+        await database.SaveChangesAsync();
+        var firstAtSave = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseFirst = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var saves = 0;
+        using var racingApp = await CreateAppAsync(factory, testDatabase, new BeforeSave(async token =>
+        {
+            if (Interlocked.Increment(ref saves) == 1)
+            {
+                firstAtSave.SetResult();
+                await releaseFirst.Task.WaitAsync(token);
+            }
+        }));
+        using var client = CreateEditorApiClient(racingApp);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var route = $"{MoviesRoute}/{movie.Id}/actors";
+
+        // Act
+        var first = client.PostAsJsonAsync($"{route}/{candidates[0].Id}", new { Role = "Narrator" }, deadline.Token);
+        // Keep the tenth slot open at the first save so an unprotected second request can also count nine links.
+        await firstAtSave.Task.WaitAsync(deadline.Token);
+        var second = client.PostAsJsonAsync($"{route}/{candidates[1].Id}", new { Role = "Interviewer" }, deadline.Token);
+        try
+        {
+            await Task.WhenAny(second, Task.Delay(TimeSpan.FromSeconds(1), deadline.Token));
+        }
+        finally
+        {
+            releaseFirst.TrySetResult();
+        }
+
+        using var firstResponse = await first;
+        using var secondResponse = await second;
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
+        Assert.Equal(10, await database.MovieActors.CountAsync(member => member.MovieId == movie.Id));
+    }
+
+    [Theory]
+    [InlineData(10, HttpStatusCode.NoContent)]
+    [InlineData(11, HttpStatusCode.BadRequest)]
+    public async Task PuttingDocumentaryGenreValidatesTheExistingCast(int castSize, HttpStatusCode expected)
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateEditorApiClient(app);
+        await using var database = testDatabase.CreateContext();
+        var movie = await AddMovieWithCastAsync(database, "Drama", castSize);
+        var request = new MovieUpdateDto
+        {
+            Title = movie.Title, Year = movie.Year, Duration = movie.Duration, Genres = ["Drama", "Documentary"]
+        };
+
+        // Act
+        using var response = await client.PutAsJsonAsync($"{MoviesRoute}/{movie.Id}", request);
+
+        // Assert
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal(expected == HttpStatusCode.NoContent, await database.Movies
+            .AnyAsync(item => item.Id == movie.Id && item.Genres.Any(genre => genre.Name == "Documentary")));
+    }
+
+    private static async Task<Movie> AddMovieWithCastAsync(MovieDbContext database, string genre, int size)
+    {
+        var movie = new Movie { Title = "Cast limit", Year = 2021, Duration = 90, Genres = { await FindGenreAsync(database, genre) } };
+        foreach (var number in Enumerable.Range(1, size))
+        {
+            movie.Actors.Add(new Actor { Name = $"Cast member {number}", BirthYear = 1980 });
+        }
+
+        database.Movies.Add(movie);
+        await database.SaveChangesAsync();
+        return movie;
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -92,6 +181,7 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         var before = await client.GetFromJsonAsync<MovieDetailDto>(movieRoute);
 
         // Act
+        // These input and lookup checks run in both rows. Only the valid request depends on the existing link.
         using var invalid = await client.PostAsJsonAsync(castRoute, new { Role = "" });
         using var missingActor = await client.PostAsJsonAsync($"{movieRoute}/actors/{actor.Id + 1}", new { Role = "Lead" });
         using var missingMovie = await client.PostAsJsonAsync($"{MoviesRoute}/{movie.Id + 1}/actors/{actor.Id}", new { Role = "Lead" });
@@ -151,13 +241,14 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
-        await database.Database.MigrateAsync();
-        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
+        // Delete after lookup so this 404 exercises the insert's foreign-key failure.
+        // An actor missing from the start would return 404 from the lookup.
         var deleteActor = new BeforeSave(async cancellationToken =>
         {
             await database.Actors.Where(candidate => candidate.Id == actor.Id).ExecuteDeleteAsync(cancellationToken);
         });
         using var app = await CreateAppAsync(factory, testDatabase, deleteActor);
+        var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         database.AddRange(movie, actor);
         await database.SaveChangesAsync();
         using var client = CreateEditorApiClient(app);

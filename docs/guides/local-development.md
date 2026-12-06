@@ -1,0 +1,43 @@
+# Local development and verification
+
+## SQL Server
+
+The Windows Development configuration uses Windows Authentication, the local default SQL Server instance, and the `MovieApiDev` database. The development connection trusts the local server certificate. From the repository root, create the local databases and apply the EF Core migrations.
+
+```powershell
+sqlcmd -S lpc:localhost -E -C -b -i scripts/sql/create-movieapi-databases.sql
+dotnet tool restore
+dotnet ef database update --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
+```
+
+Set `ConnectionStrings__MovieApi` to use another database or server. Keep credentials in environment variables or another secret store.
+
+If you apply migrations using `sqlcmd`, generate an idempotent script from the current EF Core migrations before running it against the target database.
+
+```powershell
+dotnet ef migrations script --idempotent --project src/MovieApi.Data --startup-project src/MovieApi --output scripts/sql/movieapi-schema.sql -- --environment Development
+```
+
+## Run the application
+
+```powershell
+dotnet run --project src/MovieApi --launch-profile https
+```
+
+The `http` and `https` profiles apply pending migrations and populate an empty catalog with demo data. Startup preserves existing catalog entries. Set `SeedData__Enabled` to `false` on your local profile to skip startup initialization.
+
+The public Blazor catalog is at `/movies`. The [Blazor walkthrough](blazor-walkthrough.md) covers the pages and forms. For editor sign-in, follow the [Entra configuration guide](blazor-entra.md).
+
+## Run verification
+
+```powershell
+dotnet test MovieApi.slnx -c Release
+# Or restore, build, and test with the verification script.
+pwsh -File scripts/verify.ps1
+```
+
+On Windows, the integration tests default to the local SQL Server instance. They create and remove databases named `MovieApiIntegrationTests_<id>`. Set `MOVIEAPI_TEST_SQLSERVER` to a connection string with database creation and removal permissions when targeting another development or test instance. GitHub Actions uses a disposable SQL Server container.
+
+GitHub shows separate **Build** and **xUnit tests** checks. Pull requests build automatically. Add the `run-tests` label to run the full xUnit suite on that PR and its later commits while the label is attached. For a manual run, open **Actions → Verify → Run workflow** and select the branch. CI treats build warnings as errors.
+
+The Verify workflow checks `main` nightly at 03:17 Stockholm time. It runs the suite if the current commit lacks a successful nightly or manual test run on `main`. A failure is retried the next night if the same commit is still current.

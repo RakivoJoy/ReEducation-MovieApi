@@ -206,6 +206,8 @@ public class ApiErrorTests(WebApplicationFactory<Program> factory)
         await database.Database.MigrateAsync();
         var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         var actor = new Actor { Name = "Amy Adams", BirthYear = 1974 };
+        // Race the lookup with a cast insert or movie delete. SQL Server must reject the losing write
+        // with a duplicate key or a missing foreign key, respectively.
         var concurrentWrite = new BeforeSave(async cancellationToken =>
         {
             if (assigningCast)
@@ -236,6 +238,10 @@ public class ApiErrorTests(WebApplicationFactory<Program> factory)
         if (assigningCast)
         {
             Assert.Equal("This actor already has a role for this movie.", problem.GetProperty("detail").GetString());
+            var link = Assert.Single(await database.MovieActors.AsNoTracking()
+                .Where(item => item.MovieId == movie.Id && item.ActorId == actor.Id)
+                .ToListAsync());
+            Assert.Equal("First role", link.Role);
         }
     }
 }

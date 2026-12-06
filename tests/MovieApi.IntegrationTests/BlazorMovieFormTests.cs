@@ -252,7 +252,7 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateBrowserClient(app, isEditor: true);
-        var movie = editing ? await AddMovieWithRelationsAsync(app) : null;
+        var movie = editing ? await AddMovieWithRelationsAsync(app, budget: 1_000_000m) : null;
         var path = editing ? $"/movies/{movie!.Id}/edit" : "/movies/create";
         var token = await GetFormTokenAsync(client, path);
         using var form = MovieForm(editing ? "edit-movie" : "create-movie", "Two genres", token,

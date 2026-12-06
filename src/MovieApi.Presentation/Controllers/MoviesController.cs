@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
 using MovieApi.Presentation;
 using MovieApi.Repositories;
+using MovieApi.Security;
 using MovieApi.Service.Contracts;
 
 namespace MovieApi.Controllers;
@@ -94,6 +97,10 @@ public class MoviesController(IServiceManager services) : ControllerBase
             CastAssignmentResult.RoleAlreadyAssigned => Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 detail: "This actor already has a role for this movie."),
+            CastAssignmentResult.LimitReached => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "The movie has reached its cast size limit."),
+            CastAssignmentResult.MovieChanged => MovieChanged(),
             _ => throw new InvalidOperationException($"Unexpected cast assignment result: {result}")
         };
     }
@@ -109,6 +116,11 @@ public class MoviesController(IServiceManager services) : ControllerBase
         if (result.Status == MovieWriteStatus.InvalidGenres)
         {
             return GenreValidationProblem(result.GenreError!);
+        }
+
+        if (result.Status == MovieWriteStatus.DuplicateTitle)
+        {
+            return DuplicateMovieTitle();
         }
 
         var summary = result.Movie!;
@@ -129,8 +141,45 @@ public class MoviesController(IServiceManager services) : ControllerBase
             MovieWriteStatus.Saved => NoContent(),
             MovieWriteStatus.Missing => NotFound(),
             MovieWriteStatus.InvalidGenres => GenreValidationProblem(result.GenreError!),
+            MovieWriteStatus.InvalidBudget => BudgetValidationProblem(result.BudgetError!),
+            MovieWriteStatus.DuplicateTitle => DuplicateMovieTitle(),
             MovieWriteStatus.Conflict => MovieChanged(),
             _ => throw new InvalidOperationException($"Unexpected movie write result: {result.Status}")
+        };
+    }
+
+    /// <summary>Atomically changes the allowed fields on a movie and its details.</summary>
+    /// <param name="id">The movie identifier.</param>
+    /// <param name="body">The JSON Patch operations.</param>
+    /// <param name="cancellationToken">Cancels work for the request.</param>
+    /// <returns>HTTP 204 on success, or Problem Details when the request fails.</returns>
+    [HttpPatch("{id:int}")]
+    [Consumes(MoviePatchContract.MediaType)]
+    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
+    public async Task<IActionResult> PatchMovie(int id, [FromBody] JsonElement body, CancellationToken cancellationToken)
+    {
+        var document = MoviePatchContract.Read(body, ModelState);
+        if (document is null)
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        var result = await services.Movies.PatchAsync(id, input =>
+        {
+            document.ApplyTo(input, error => ModelState.AddModelError("patch", error.ErrorMessage));
+            return ModelState.IsValid && TryValidateModel(input);
+        }, cancellationToken);
+
+        return result.Status switch
+        {
+            MovieWriteStatus.Saved => NoContent(),
+            MovieWriteStatus.Missing => Problem(statusCode: StatusCodes.Status404NotFound, detail: "The movie does not exist."),
+            MovieWriteStatus.InvalidPatch => ValidationProblem(ModelState),
+            MovieWriteStatus.InvalidGenres => GenreValidationProblem(result.GenreError!),
+            MovieWriteStatus.InvalidBudget => BudgetValidationProblem(result.BudgetError!),
+            MovieWriteStatus.DuplicateTitle => DuplicateMovieTitle(),
+            MovieWriteStatus.Conflict => MovieChanged(),
+            _ => throw new InvalidOperationException($"Unexpected movie patch result: {result.Status}")
         };
     }
 
@@ -140,8 +189,17 @@ public class MoviesController(IServiceManager services) : ControllerBase
         return ValidationProblem(ModelState);
     }
 
+    private ActionResult BudgetValidationProblem(string error)
+    {
+        ModelState.AddModelError("Details.Budget", error);
+        return ValidationProblem(ModelState);
+    }
+
     private ObjectResult MovieChanged() => Problem(statusCode: StatusCodes.Status409Conflict,
         detail: "The movie changed during this request. Reload it and try again.");
+
+    private ObjectResult DuplicateMovieTitle() => Problem(statusCode: StatusCodes.Status409Conflict,
+        detail: "A movie with this title already exists.");
 
     /// <summary>Deletes a movie.</summary>
     /// <param name="id">The movie identifier.</param>

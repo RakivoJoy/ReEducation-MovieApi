@@ -45,7 +45,7 @@ public class ListPaginationTests(WebApplicationFactory<Program> factory) : IClas
         using var app = await MovieApiTestHost.CreateAppAsync(factory, testDatabase);
         using var client = MovieApiTestHost.CreateClient(app);
         var movie = await MovieApiTestHost.AddMovieWithRelationsAsync(app);
-        await MovieApiTestHost.AddMovieWithRelationsAsync(app);
+        await MovieApiTestHost.AddMovieWithRelationsAsync(app, title: "Another reviewed film");
         await using var scope = app.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();
         var review = new Review { MovieId = movie.Id, ReviewerName = "Second", Comment = "For this movie", Rating = 4 };

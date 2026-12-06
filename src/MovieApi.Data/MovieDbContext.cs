@@ -6,6 +6,8 @@ namespace MovieApi.Data;
 /// <summary>Maps movies, details, reviews, actors, genres, and their links to SQL Server.</summary>
 public class MovieDbContext(DbContextOptions<MovieDbContext> options) : DbContext(options)
 {
+    internal const string UniqueMovieTitleIndex = "IX_Movies_Title";
+
     public DbSet<Movie> Movies => Set<Movie>();
     public DbSet<Genre> Genres => Set<Genre>();
     public DbSet<MovieGenre> MovieGenres => Set<MovieGenre>();
@@ -20,6 +22,9 @@ public class MovieDbContext(DbContextOptions<MovieDbContext> options) : DbContex
         modelBuilder.Entity<MovieDetails>().Property(details => details.Budget).HasPrecision(19, 4);
         modelBuilder.Entity<Movie>().Property(movie => movie.ContentRating).HasMaxLength(5);
         modelBuilder.Entity<Movie>().Property(movie => movie.CatalogVersion).IsConcurrencyToken();
+        modelBuilder.Entity<Movie>().Property(movie => movie.Title).HasMaxLength(Movie.MaximumTitleLength)
+            .UseCollation("Latin1_General_100_CI_AS_SC");
+        modelBuilder.Entity<Movie>().HasIndex(movie => movie.Title).HasDatabaseName(UniqueMovieTitleIndex).IsUnique();
 
         modelBuilder.Entity<Genre>(genre =>
         {

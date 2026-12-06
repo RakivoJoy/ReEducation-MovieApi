@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
 using MovieApi.Presentation;
+using MovieApi.Repositories;
 using MovieApi.Service.Contracts;
 
 namespace MovieApi.Controllers;
@@ -35,15 +38,21 @@ public class ReviewsController(IServiceManager services) : ControllerBase
     /// <param name="movieId">The parent movie identifier.</param>
     /// <param name="request">The reviewer name, comment, and rating.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
-    /// <returns>HTTP 201 with the review and its location, or 404 if the movie is missing.</returns>
+    /// <returns>HTTP 201 with the review and its location, 404 for a missing movie, or 409 at the review limit.</returns>
     [HttpPost("api/movies/{movieId:int}/reviews")]
     public async Task<ActionResult<ReviewDto>> PostReview(
         int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
     {
-        var review = await services.Reviews.CreateAsync(movieId, request, cancellationToken);
-        return review is null
-            ? NotFound()
-            : CreatedAtAction(nameof(GetReview), new { id = review.Id }, review);
+        var result = await services.Reviews.CreateAsync(movieId, request, cancellationToken);
+        return result.Status switch
+        {
+            ReviewCreationStatus.Created => CreatedAtAction(nameof(GetReview),
+                new { id = result.Review!.Id }, result.Review),
+            ReviewCreationStatus.MissingMovie => NotFound(),
+            ReviewCreationStatus.LimitReached => Problem(statusCode: StatusCodes.Status409Conflict,
+                detail: "The movie has reached its review limit."),
+            _ => throw new InvalidOperationException($"Unexpected review creation result: {result.Status}")
+        };
     }
 
     /// <summary>Reads an individual review by its own identifier.</summary>

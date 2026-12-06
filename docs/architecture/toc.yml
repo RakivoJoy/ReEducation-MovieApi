@@ -6,3 +6,11 @@
   href: database-erd.md
 - name: Cast assignment sequence
   href: cast-assignment-sequence.md
+- name: Architecture decisions
+  items:
+    - name: Unique movie titles
+      href: ../ADR/ADR-01-Unique-Movie-Titles.md
+    - name: Atomic movie PATCH
+      href: ../ADR/ADR-02-Atomic-Movie-Patch.md
+    - name: Pagination metadata
+      href: ../ADR/ADR-03-Pagination-Metadata.md

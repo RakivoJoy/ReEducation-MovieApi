@@ -19,6 +19,7 @@ public class MovieGenreMigrationTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.GetService<IMigrator>().MigrateAsync(PreviousMigration);
+        // The current model expects genre links. Insert legacy strings directly to exercise case and whitespace normalization.
         await database.Database.ExecuteSqlRawAsync("""
             INSERT INTO [Movies] ([Title], [Year], [Duration], [ContentRating], [Genre])
             VALUES (N'First', 2024, 110, N'PG', N'  Historical  '),
@@ -48,6 +49,7 @@ public class MovieGenreMigrationTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.GetService<IMigrator>().MigrateAsync(PreviousMigration);
+        // Older schemas allowed these values. The repair and retry exercise the failed migration's rollback.
         var invalidName = blank ? " \t\n " : new string('A', 101);
         await database.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO [Movies] ([Title], [Year], [Duration], [Genre]) VALUES (N'Existing', 2024, 110, {invalidName})");
@@ -88,6 +90,7 @@ public class MovieGenreMigrationTests
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
         await database.Database.MigrateAsync();
+        // Two links force the downgrade to confront a row that cannot be represented by the old column.
         await database.Database.ExecuteSqlRawAsync("""
             INSERT INTO [Movies] ([Title], [Year], [Duration], [CatalogVersion])
             VALUES (N'Existing', 2024, 110, NEWID());

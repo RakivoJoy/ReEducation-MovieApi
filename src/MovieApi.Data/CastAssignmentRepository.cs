@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,7 +10,9 @@ using MovieApi.Models;
 
 namespace MovieApi.Data;
 
-/// <summary>Assigns roles to movie cast members while preserving roles already assigned.</summary>
+/// <summary>
+/// Serializes new cast links per movie and preserves roles already assigned.
+/// </summary>
 public sealed class CastAssignmentRepository(MovieDbContext context) : ICastAssignmentRepository
 {
     private const int SqlServerConstraintViolation = 547;
@@ -18,39 +22,77 @@ public sealed class CastAssignmentRepository(MovieDbContext context) : ICastAssi
     /// <param name="movieId">The movie identifier.</param>
     /// <param name="actorId">The actor identifier.</param>
     /// <param name="role">The role to assign.</param>
+    /// <param name="castLimit">Determines the limit from the movie's current genres.</param>
     /// <param name="cancellationToken">Cancels the database operations.</param>
     /// <returns>The <see cref="CastAssignmentResult"/> describing the outcome.</returns>
     /// <remarks>Constraint failures account for inserts or deletes that race the initial checks.</remarks>
     public async Task<CastAssignmentResult> AssignRoleAsync(
-        int movieId, int actorId, string role, CancellationToken cancellationToken)
+        int movieId, int actorId, string role, Func<IEnumerable<Genre>, int?> castLimit,
+        CancellationToken cancellationToken)
     {
-        if (!await context.Movies.AnyAsync(movie => movie.Id == movieId, cancellationToken) ||
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        var resource = $"MovieApi.AssignCast:{movieId}";
+        await context.Database.ExecuteSqlInterpolatedAsync($"""
+            DECLARE @result int;
+            EXEC @result = sys.sp_getapplock @Resource = {resource},
+                @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000;
+            IF @result < 0 THROW 50009, 'Could not acquire the cast assignment lock.', 1;
+            """, cancellationToken);
+
+        var movie = await context.Movies.Include(item => item.Genres)
+            .SingleOrDefaultAsync(item => item.Id == movieId, cancellationToken);
+        if (movie is null ||
             !await context.Actors.AnyAsync(actor => actor.Id == actorId, cancellationToken))
         {
             return CastAssignmentResult.ResourceMissing;
         }
 
         var castMember = await context.MovieActors.FindAsync([movieId, actorId], cancellationToken);
+        CastAssignmentResult result;
         if (castMember is null)
         {
-            return await CreateCastLinkAsync(movieId, actorId, role, cancellationToken);
-        }
+            if (castLimit(movie.Genres) is int maximum && await CountAsync(movieId, cancellationToken) >= maximum)
+            {
+                return CastAssignmentResult.LimitReached;
+            }
 
-        if (castMember.Role is not null)
+            result = await CreateCastLinkAsync(movie, actorId, role, cancellationToken);
+        }
+        else if (castMember.Role is null)
+        {
+            result = await FillUnassignedRoleAsync(movieId, actorId, role, cancellationToken);
+        }
+        else
         {
             return CastAssignmentResult.RoleAlreadyAssigned;
         }
 
-        return await FillUnassignedRoleAsync(movieId, actorId, role, cancellationToken);
+        if (result is CastAssignmentResult.Created or CastAssignmentResult.Updated)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        return result;
     }
 
+    public Task<int> CountAsync(int movieId, CancellationToken cancellationToken) =>
+        context.MovieActors.CountAsync(member => member.MovieId == movieId, cancellationToken);
+
     private async Task<CastAssignmentResult> CreateCastLinkAsync(
-        int movieId, int actorId, string role, CancellationToken cancellationToken)
+        Movie movie, int actorId, string role, CancellationToken cancellationToken)
     {
-        context.MovieActors.Add(new MovieActor { MovieId = movieId, ActorId = actorId, Role = role });
+        // The movie version ties the cast count to any concurrent change of genre.
+        movie.CatalogVersion = Guid.NewGuid();
+        context.MovieActors.Add(new MovieActor { MovieId = movie.Id, ActorId = actorId, Role = role });
         try
         {
             await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return await context.Movies.AnyAsync(item => item.Id == movie.Id, cancellationToken)
+                ? CastAssignmentResult.MovieChanged
+                : CastAssignmentResult.ResourceMissing;
         }
         // Another request can insert the link or delete a parent after the prechecks.
         catch (DbUpdateException exception) when (

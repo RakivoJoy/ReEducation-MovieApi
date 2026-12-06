@@ -68,7 +68,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
-        var movie = await AddMovieWithRelationsAsync(app);
+        var movie = await AddMovieWithRelationsAsync(app, budget: 1_000_000m);
         var route = $"{MoviesRoute}/{movie.Id}";
 
         using var rejected = await client.PutAsJsonAsync(route, UpdateInput(["Drama", "Unknown"]));
@@ -93,7 +93,9 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         using var created = await client.PostAsJsonAsync(MoviesRoute, CreateInput(["Documentary", "Drama"]));
         created.EnsureSuccessStatusCode();
         var movie = await created.Content.ReadFromJsonAsync<MovieDto>();
-        using var other = await client.PostAsJsonAsync(MoviesRoute, CreateInput(["Mystery"]));
+        var otherMovie = CreateInput(["Mystery"]);
+        otherMovie.Title = "Mystery festival film";
+        using var other = await client.PostAsJsonAsync(MoviesRoute, otherMovie);
         other.EnsureSuccessStatusCode();
 
         foreach (var name in new[] { "documentary", "Drama" })
@@ -121,6 +123,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         var movie = await AddMovieWithRelationsAsync(app);
         using var winner = CreateClient(app);
         var route = $"{MoviesRoute}/{movie.Id}";
+        // Both editors see the original genre set. Commit the winner before the losing save can write its links.
         using var losingApp = await CreateAppAsync(factory, testDatabase, new BeforeSave(async cancellationToken =>
         {
             using var response = await winner.PutAsJsonAsync(route, UpdateInput(["Fantasy", "Science fiction"]), cancellationToken);
@@ -128,6 +131,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         }));
         using var loser = CreateClient(losingApp);
 
+        // Exercise both a shared new link and a shared original link to catch mixed genre sets.
         var loserGenres = overlapping ? new[] { "Drama", "Fantasy" } : new[] { "Drama", "Science fiction" };
         using var conflict = await loser.PutAsJsonAsync(route, UpdateInput(loserGenres));
 

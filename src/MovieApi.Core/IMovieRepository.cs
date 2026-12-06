@@ -22,7 +22,7 @@ public interface IMovieRepository
     Task<string[]> ListGenreNamesAsync(CancellationToken cancellationToken);
     Task<Genre?> FindGenreAsync(string name, CancellationToken cancellationToken);
 
-    /// <summary>Returns a tracked movie and its current genre assignments for editing.</summary>
+    /// <summary>Returns a tracked movie with its current details and genre assignments for editing.</summary>
     ValueTask<Movie?> FindForUpdateAsync(int id, CancellationToken cancellationToken);
 
     Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);

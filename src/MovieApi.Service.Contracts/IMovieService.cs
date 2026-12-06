@@ -19,6 +19,12 @@ public interface IMovieService
     Task<string[]> ListGenreNamesAsync(CancellationToken cancellationToken);
     Task<MovieWriteResult> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken);
     Task<MovieWriteResult> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken);
+    /// <summary>Updates a movie and its details if the supplied edit succeeds on a detached model.</summary>
+    /// <param name="id">The movie identifier.</param>
+    /// <param name="applyChanges">Applies and validates the requested changes, returning false on failure.</param>
+    /// <param name="cancellationToken">Cancels the catalog operations.</param>
+    /// <returns>The outcome of the edit or save.</returns>
+    Task<MovieWriteResult> PatchAsync(int id, Func<MoviePatchDto, bool> applyChanges, CancellationToken cancellationToken);
     Task<MovieWriteStatus> DeleteAsync(int id, CancellationToken cancellationToken);
     Task<CastAssignmentResult> AssignRoleAsync(int movieId, int actorId, string role, CancellationToken cancellationToken);
 

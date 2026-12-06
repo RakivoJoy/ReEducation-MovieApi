@@ -6,6 +6,8 @@ namespace MovieApi.Models;
 /// <summary>A catalog entry with genre assignments, optional details, reviews, and cast links.</summary>
 public class Movie
 {
+    public const int MaximumTitleLength = 200;
+
     public int Id { get; set; }
     public required string Title { get; set; }
     public int Year { get; set; }

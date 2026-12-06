@@ -137,7 +137,7 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
-    public async Task CatalogOrdersDuplicateTitlesByIdAtThePageBoundary()
+    public async Task CatalogOrdersMatchingTitlesBeforeApplyingThePageBoundary()
     {
         await using var testDatabase = new SqlServerTestDatabase();
         await using var app = await CreateAppAsync(factory, testDatabase);
@@ -146,7 +146,7 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
         var drama = await MovieApiTestHost.FindGenreAsync(database);
         var movies = Enumerable.Range(1, 12).Select(index => new Models.Movie
         {
-            Title = index == 1 ? "Practice A" : "Practice Z",
+            Title = $"Practice {13 - index:D2}",
             Genres = { drama }, Year = 2024, Duration = 100
         }).ToArray();
         var excluded = new Models.Movie { Title = "Other film", Genres = { await MovieApiTestHost.FindGenreAsync(database) }, Year = 2024, Duration = 100 };
@@ -156,15 +156,16 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
 
         var html = await client.GetStringAsync("/movies?q=Practice");
 
+        var byTitle = movies.OrderBy(movie => movie.Title, StringComparer.Ordinal).ToArray();
         var previousIndex = -1;
-        foreach (var movie in movies.OrderBy(movie => movie.Title, StringComparer.Ordinal).ThenBy(movie => movie.Id).Take(10))
+        foreach (var movie in byTitle.Take(10))
         {
             var index = html.IndexOf($"href=\"/movies/{movie.Id}\"", StringComparison.Ordinal);
-            Assert.True(index > previousIndex, $"Movie {movie.Id} should appear in title then ID order.");
+            Assert.True(index > previousIndex, $"Movie {movie.Id} should appear in title order.");
             previousIndex = index;
         }
 
-        foreach (var movie in movies.OrderBy(movie => movie.Id).Skip(10).Append(excluded))
+        foreach (var movie in byTitle.Skip(10).Append(excluded))
         {
             Assert.DoesNotContain($"href=\"/movies/{movie.Id}\"", html, StringComparison.Ordinal);
         }

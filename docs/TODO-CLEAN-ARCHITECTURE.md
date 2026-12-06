@@ -82,20 +82,20 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Done |
 | CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Done |
 | CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Done |
-| CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Later |
-| CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Later |
-| CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Later |
-| CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Later |
-| CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Later |
-| CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Later |
-| CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Later |
-| CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Later |
-| CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Later |
-| CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Later |
-| CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Later |
+| CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Done |
+| CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Done |
+| CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Done |
+| CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Done |
+| CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Done |
+| CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Done |
+| CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Done |
+| CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Done |
+| CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
+| CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Done |
+| CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Done |
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
-| CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Later |
-| CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Later |
+| CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Done |
+| CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
 
@@ -342,71 +342,75 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-33 Enforce the ordinary review limit
 
-- [ ] The tenth review succeeds, the eleventh returns 409, and two concurrent requests cannot push a movie past the cap.
+Use a typed creation result across the existing review layers, then enforce the limit and verify both the HTTP boundary and concurrent requests.
 
-**Completion** Pending.
+- [x] The tenth review succeeds, the eleventh returns 409, and two concurrent requests cannot push a movie past the cap.
+
+**Completion** The service supplies the ordinary limit of ten. A transaction-owned SQL Server lock for each movie keeps the count and insert together across concurrent requests. SQL Server integration tests verified that the tenth review returns 201, the eleventh returns 409 Problem Details, and competing requests leave exactly ten rows. The full Release suite passed 165 tests with two intentional classroom authorization skips.
 
 ### CA-34 Enforce the lower limit for older movies
 
-- [ ] Use the stored release year and an injectable clock. Verify a movie exactly 20 release years old uses the ordinary cap and one older than 20 permits at most five reviews. Existing reviews stay intact.
+- [x] Use the stored release year and an injectable clock. Verify a movie exactly 20 release years old uses the ordinary cap and one older than 20 permits at most five reviews. Existing reviews stay intact.
 
-**Completion** Pending.
+**Completion** Review creation applies the service's UTC-year policy to the stored release year under the existing per-movie review lock. The nine Release review integration cases passed, including both age boundaries and preservation of existing reviews.
 
 ### CA-35 Verify duplicate actor assignment rules
 
-- [ ] One actor has at most one link per movie even under concurrency. Retain the existing ability to fill a role on a legacy link with a null role.
+- [x] One actor has at most one link per movie even under concurrency. Retain the existing ability to fill a role on a legacy link with a null role.
 
-**Completion** Pending.
+**Completion** Seven Release integration cases passed. The forced insert race verified SQL Server kept exactly one cast link with the winning role, and the legacy link test verified its null role could be filled.
 
 ### CA-36 Reject negative budgets
 
-- [ ] Verify zero and positive budgets are accepted and negative budgets fail before persistence. Repeat the check through the final PATCH path.
+- [x] Verify zero and positive budgets are accepted and negative budgets fail before persistence. Repeat the check through the final PATCH path.
 
-**Completion** Pending.
+**Completion** The service rejects a negative budget before staging updates. Seven PATCH integration cases passed, including zero, a positive budget, and a negative budget that left both the movie and its details unchanged.
 
 ### CA-37 Limit documentary cast size
 
-- [ ] Allow ten actors and reject an eleventh even under concurrent assignment. Adding Documentary to the assigned genres also validates existing cast size.
+- [x] Allow ten actors and reject an eleventh even under concurrent assignment. Adding Documentary to the assigned genres also validates existing cast size.
 
-**Completion** Pending.
+**Completion** Twenty-four focused Release integration cases passed. Contending assignments left ten links, and adding Documentary through PUT accepted ten and rejected eleven. Cast inserts advance the same version movie edits check, so a concurrent genre change cannot invalidate a cast decision at commit.
 
 ### CA-38 Limit documentary budgets
 
-- [ ] Allow a budget of 1,000,000 and reject higher budgets. Validate the rule when the genre collection or details change, including when a single request changes both.
+- [x] Allow a budget of 1,000,000 and reject higher budgets. Validate the rule when the genre collection or details change, including when a single request changes both.
 
-**Completion** Pending.
+**Completion** PUT and PATCH validate the final genre and budget together. The focused Release run passed 48 cases, including genre-only, budget-only, and combined updates at and above the limit.
 
 ### CA-39 Enforce unique movie titles
 
-- [ ] Use a database-backed unique rule and map duplicates to 409. Verify create, edit and PATCH, including concurrent writes. Detect legacy collisions explicitly during rollout.
+- [x] Use a database-backed unique rule and map duplicates to 409. Verify create, edit and PATCH, including concurrent writes. Detect legacy collisions explicitly during rollout.
 
-**Completion** Pending.
+**Completion** The SQL Server index prevents duplicate titles under a consistent collation. The migration rejects legacy collisions and oversized titles before changing the schema. POST, PUT, and PATCH returned 409 for existing and concurrently inserted duplicates. The full Release suite passed 189 cases with two existing classroom authorization skips. [ADR 01](ADR/ADR-01-Unique-Movie-Titles.md) records the comparison and rollout checks.
 
 ### CA-40 Define the protected JSON Patch contract
 
-- [ ] Use the .NET 10 System.Text.Json JsonPatchDocument on an allowlisted request model. Accept application/json-patch+json. Confirm the editor policy protects the endpoint and document the allowed fields and operations.
+- [x] Use the .NET 10 System.Text.Json JsonPatchDocument on an allowlisted request model. Accept application/json-patch+json. Confirm the editor policy protects the endpoint and document the allowed fields and operations.
 
-**Completion** Pending.
+**Completion** The endpoint accepts `application/json-patch+json` and applies allowlisted replacements with the .NET 10 library. Sixteen Release PATCH cases passed, including explicit null for content rating and rejection of requests lacking the expected audience, write scope, or editor role. The [manual regression checklist](guides/manual-regression-tests.md#movie-patch) lists supported operations and fields.
 
 ### CA-41 Apply movie and details changes together
 
-- [ ] Patch a movie and its details in one API request and one atomic save. Validate the final state of the genre assignments and details together. Verify combined success, missing movie, validation errors and rollback when any operation fails.
+- [x] Patch a movie and its details in one API request and one atomic save. Validate the final state of the genre assignments and details together. Verify combined success, missing movie, validation errors and rollback when any operation fails.
 
-**Completion** Pending.
+**Completion** PATCH applies operations to a detached edit model, resolves the final genre assignments, and saves the movie and details through one unit of work. The focused Release run passed 31 cases, including a combined update, creation of missing details, a missing movie, and an invalid genre leaving both records unchanged. CA-36 and CA-38 add the budget rules to this path.
 
 ### CA-42 Verify PATCH failures and concurrency
 
-- [ ] Cover malformed documents, unsupported paths or operations, wrong media type, unauthorized access, and concurrent edit behavior. Verify Problem Details and that failed patches leave both records unchanged.
+- [x] Cover malformed documents, unsupported paths or operations, wrong media type, unauthorized access, and concurrent edit behavior. Verify Problem Details and that failed patches leave both records unchanged.
 
-**Completion** Pending.
+**Completion** The focused Release run passed 38 cases with two existing classroom authorization skips. Malformed or unsupported documents, wrong media type, and bearer failures returned Problem Details without changing either record. Forced PATCH and PUT races returned 409 to the losing PATCH and kept the winner's changes.
 
 ### CA-43 Verify service rules with unit tests
 
-- [ ] At least three unit tests exercise service behavior independently of ASP.NET Core and SQL Server. Cover the two review limits and at least one documentary or uniqueness rule, alongside integration tests for persistence races.
+- [x] At least three unit tests exercise service behavior independently of ASP.NET Core and SQL Server. Cover the two review limits and at least one documentary or uniqueness rule, alongside integration tests for persistence races.
 
-**Completion** Pending.
+**Completion** Eight service unit cases cover the ordinary and older-movie review limits plus the cast limit for movies with Documentary among their assigned genres. SQL Server integration cases verify that existing reviews above the cap survive and that competing writes cannot bypass the limits. The full CI-mode Release suite passed 213 cases (31 unit and 182 integration) with two existing classroom authorization skips.
 
 ### CA-44 Write the exercise reflection and final review guide
+
+**Owner** Repository owner. This ticket is reserved for the user's own writing.
 
 - [ ] Explain how this differs from Exercise 3, the benefits and costs of layers, and how to apply the approach in a real project. Link manual tests and record the full verification result.
 
@@ -414,23 +418,23 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-51 Streamline the root README and organize detailed documentation
 
-Start after CA-44 and the Phase 4 checkpoint.
+The repository owner moved this documentation follow-up ahead of their CA-44 reflection.
 
-- [ ] Keep the root README focused on the project overview, essential setup, and links to detailed documentation.
-- [ ] Move the Practice pagination walkthrough to `docs/guides/`, preserving the commands and expected results. Record the reasoning behind `X-Pagination` in a numbered ADR and link it to the guide.
-- [ ] Move other feature details to decision records or guides as appropriate and verify the README links.
+- [x] Keep the root README focused on the project overview, essential setup, and links to detailed documentation.
+- [x] Move the Practice pagination walkthrough to `docs/guides/`, preserving the commands and expected results. Record the reasoning behind `X-Pagination` in a numbered ADR and link it to the guide.
+- [x] Move other feature details to decision records or guides as appropriate and verify the README links.
 
-**Completion** Pending.
+**Completion** The root README links to the [local development guide](guides/local-development.md) and [pagination practice guide](guides/pagination-practice.md). [ADR 03](ADR/ADR-03-Pagination-Metadata.md) explains the header choice. Verified the README links, generated DocFX pages, and reciprocal pagination links. DocFX reported zero warnings and errors.
 
 ### CA-52 Explain the purpose of complex and edge-case tests
 
 Review tests whose purpose or setup takes time to understand. Start with the actor-deleted-before-cast-insert test, then review similar concurrency, migration, and boundary tests.
 
-- [ ] For each selected test, identify the behavior it protects, the regression it would catch, and what the simpler success-path tests miss.
-- [ ] Explain why the test needs any unusual setup, such as a save interceptor to place the actor deletion between lookup and insert. Put brief explanations next to the relevant code and link to a guide if several tests use the same technique.
-- [ ] Flag tests whose purpose duplicates existing coverage. Simplify their setup only where the same regression is still exercised, and verify any changed tests with the Release suite.
+- [x] For each selected test, identify the behavior it protects, the regression it would catch, and what the simpler success-path tests miss.
+- [x] Explain unusual setup next to the relevant test code. Document shared techniques alongside the test helper that implements them.
+- [x] Flag tests whose purpose duplicates existing coverage. Simplify their setup only where the same regression is still exercised, and verify any changed tests with the Release suite.
 
-**Completion** Pending.
+**Completion** The integration test files explain the save interceptor, legacy migration fixtures, pagination and business-rule boundaries, and overlap in the cast and review tests. The actor-deletion test uses the host's existing migration step and retains the independent context that forces the failure. The CI-mode Release suite passed 213 cases with two existing classroom authorization skips.
 
 ### CA-45 Explore periodic review-limit enforcement
 

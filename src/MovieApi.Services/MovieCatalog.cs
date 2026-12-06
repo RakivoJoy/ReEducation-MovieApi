@@ -13,6 +13,10 @@ namespace MovieApi.Services;
 /// <summary>Coordinates movie catalog queries, movie changes, and cast assignments through the unit of work.</summary>
 public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 {
+    private const int DocumentaryCastLimit = 10;
+    private const decimal DocumentaryBudgetLimit = 1_000_000m;
+    private const decimal MaximumStoredBudget = 999_999_999_999_999.9999m;
+
     public Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
         CancellationToken cancellationToken) => work.Movies.ListAsync(genre, year, actor, page, cancellationToken);
 
@@ -24,7 +28,8 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 
     public Task<CastAssignmentResult> AssignRoleAsync(
         int movieId, int actorId, string role, CancellationToken cancellationToken) =>
-        work.CastAssignments.AssignRoleAsync(movieId, actorId, role, cancellationToken);
+        work.CastAssignments.AssignRoleAsync(movieId, actorId, role,
+            genres => IsDocumentary(genres) ? DocumentaryCastLimit : null, cancellationToken);
 
     public Task<(List<Movie> Items, int Total)> ReadPageAsync(string? title, int startIndex, int? count,
         Func<IQueryable<Movie>, IOrderedQueryable<Movie>> sort, CancellationToken cancellationToken) =>
@@ -54,7 +59,15 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         }
 
         work.Movies.Add(movie);
-        await work.CompleteAsync(cancellationToken);
+        try
+        {
+            await work.CompleteAsync(cancellationToken);
+        }
+        catch (DuplicateMovieTitleException)
+        {
+            return new(MovieWriteStatus.DuplicateTitle);
+        }
+
         var names = movie.Genres.Select(genre => genre.Name).Order(StringComparer.OrdinalIgnoreCase).ToArray();
         var summary = new MovieDto(movie.Id, movie.Title, movie.Year, names, movie.Duration)
         {
@@ -71,11 +84,77 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
             return new(MovieWriteStatus.Missing);
         }
 
+        return await SaveEditAsync(movie, request, details: null, cancellationToken);
+    }
+
+    public async Task<MovieWriteResult> PatchAsync(
+        int id, Func<MoviePatchDto, bool> applyChanges, CancellationToken cancellationToken)
+    {
+        var movie = await work.Movies.FindForUpdateAsync(id, cancellationToken);
+        if (movie is null)
+        {
+            return new(MovieWriteStatus.Missing);
+        }
+
+        var input = new MoviePatchDto
+        {
+            Title = movie.Title,
+            Year = movie.Year,
+            Duration = movie.Duration,
+            ContentRating = movie.ContentRating,
+            Genres = movie.Genres.Select(genre => genre.Name).ToArray(),
+            Details = movie.Details is { } details
+                ? new MovieDetailsPatchDto
+                {
+                    Synopsis = details.Synopsis, Language = details.Language, Budget = details.Budget
+                }
+                : null
+        };
+        if (!applyChanges(input))
+        {
+            return new(MovieWriteStatus.InvalidPatch);
+        }
+
+        var request = new MovieUpdateDto
+        {
+            Title = input.Title,
+            Year = input.Year,
+            Duration = input.Duration,
+            ContentRating = input.ContentRating,
+            Genres = input.Genres
+        };
+        return await SaveEditAsync(movie, request, input.Details, cancellationToken);
+    }
+
+    private async Task<MovieWriteResult> SaveEditAsync(
+        Movie movie, MovieUpdateDto request, MovieDetailsPatchDto? details, CancellationToken cancellationToken)
+    {
+        if (details?.Budget is < 0 or > MaximumStoredBudget)
+        {
+            return new(MovieWriteStatus.InvalidBudget,
+                BudgetError: "Budget must be nonnegative and fit within the stored decimal range.");
+        }
+
         // Resolve every name before touching the tracked movie so a rejected edit leaves all fields intact.
         var (genres, error) = await ResolveGenresAsync(request.Genres, cancellationToken);
         if (error is not null)
         {
             return new(MovieWriteStatus.InvalidGenres, GenreError: error);
+        }
+
+        if (IsDocumentary(genres))
+        {
+            var finalBudget = details?.Budget ?? movie.Details?.Budget;
+            if (finalBudget > DocumentaryBudgetLimit)
+            {
+                return new(MovieWriteStatus.InvalidBudget, BudgetError: "A documentary budget cannot exceed 1,000,000.");
+            }
+
+            if (await work.CastAssignments.CountAsync(movie.Id, cancellationToken) > DocumentaryCastLimit)
+            {
+                return new(MovieWriteStatus.InvalidGenres,
+                    GenreError: $"A documentary can have at most {DocumentaryCastLimit} cast members.");
+            }
         }
 
         // Replace the set by its differences to preserve links the movie already has.
@@ -89,7 +168,7 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
             movie.Genres.Add(genre);
         }
 
-        // Force a version check even for genre-only edits so concurrent replacements cannot merge two sets.
+        // Check the movie version even when the changes only affect genres or details.
         movie.CatalogVersion = Guid.NewGuid();
         movie.Title = request.Title;
         movie.Year = request.Year;
@@ -99,18 +178,42 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
             movie.ContentRating = rating;
         }
 
+        if (details is not null)
+        {
+            if (movie.Details is { } storedDetails)
+            {
+                storedDetails.Synopsis = details.Synopsis;
+                storedDetails.Language = details.Language;
+                storedDetails.Budget = details.Budget;
+            }
+            else
+            {
+                movie.Details = new MovieDetails
+                {
+                    Synopsis = details.Synopsis, Language = details.Language, Budget = details.Budget
+                };
+            }
+        }
+
         try
         {
             await work.CompleteAsync(cancellationToken);
         }
         catch (PersistenceConcurrencyException)
         {
-            var movieStillExists = await work.Movies.ExistsAsync(id, cancellationToken);
+            var movieStillExists = await work.Movies.ExistsAsync(movie.Id, cancellationToken);
             return new(movieStillExists ? MovieWriteStatus.Conflict : MovieWriteStatus.Missing);
+        }
+        catch (DuplicateMovieTitleException)
+        {
+            return new(MovieWriteStatus.DuplicateTitle);
         }
 
         return new(MovieWriteStatus.Saved);
     }
+
+    private static bool IsDocumentary(IEnumerable<Genre> genres) =>
+        genres.Any(genre => string.Equals(genre.Name, "Documentary", StringComparison.OrdinalIgnoreCase));
 
     private async Task<(HashSet<Genre> Genres, string? Error)> ResolveGenresAsync(
         string[]? names, CancellationToken cancellationToken)
