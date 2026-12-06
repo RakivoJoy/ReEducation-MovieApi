@@ -8,5 +8,7 @@
   href: blazor-entra.md
 - name: Blazor movie catalog walkthrough
   href: blazor-walkthrough.md
+- name: Practice pagination
+  href: pagination-practice.md
 - name: Manual regression checklist
   href: manual-regression-tests.md

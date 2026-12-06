@@ -94,7 +94,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Done |
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Done |
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
-| CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Later |
+| CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | In progress |
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Later |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
@@ -418,7 +418,7 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-51 Streamline the root README and organize detailed documentation
 
-Start after CA-44 and the Phase 4 checkpoint.
+The repository owner moved this documentation follow-up ahead of their CA-44 reflection.
 
 - [ ] Keep the root README focused on the project overview, essential setup, and links to detailed documentation.
 - [ ] Move the Practice pagination walkthrough to `docs/guides/`, preserving the commands and expected results. Record the reasoning behind `X-Pagination` in a numbered ADR and link it to the guide.

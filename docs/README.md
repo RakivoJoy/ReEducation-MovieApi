@@ -6,6 +6,7 @@ Start with the [architecture overview](architecture/overview.md) for MovieApi's 
 - [Mermaid guide](guides/mermaid.md)
 - [ADR 01 · Unique movie titles](ADR/ADR-01-Unique-Movie-Titles.md)
 - [ADR 02 · Atomic movie PATCH](ADR/ADR-02-Atomic-Movie-Patch.md)
+- [ADR 03 · Pagination metadata](ADR/ADR-03-Pagination-Metadata.md)
 
 Document API requirements and their acceptance criteria here.
 

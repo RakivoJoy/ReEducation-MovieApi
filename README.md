@@ -38,24 +38,7 @@ Starting the API with the `http` or `https` launch profile applies pending migra
 
 ## Practice pagination
 
-[The optional SQL script](scripts/sql/seed-pagination-practice.sql) seeds 100 movies with the title prefix `Pagination practice` in a development or disposable database. All 100 are Drama movies from 2090, and 12 also have Documentary. Rerunning the script only inserts missing practice movies. A database seeded by the previous 101-row version can still contain that extra movie.
-
-Apply all migrations to the database the app uses. With the default local development database, run the following command and search for `Pagination practice` at `/movies`. The grid shows ten pages of ten results.
-
-```powershell
-sqlcmd -S lpc:localhost -E -C -b -d MovieApiDev -i scripts/sql/seed-pagination-practice.sql
-```
-
-If you use a separate database, pass that database to `sqlcmd -d` and point the app at it with `ConnectionStrings__MovieApi`. For the API checks below, read the JSON metadata in the `X-Pagination` response header.
-
-| Request | Expected result |
-| --- | --- |
-| `GET /api/movies?genre=Drama&year=2090` | 10 items on page 1, 100 total |
-| `GET /api/movies?genre=Documentary&year=2090&page=2` | 2 items, 12 total |
-| `GET /api/movies?genre=Drama&year=2090&pageSize=110` | 100 items, effective page size 100 |
-| `GET /api/movies?genre=Drama&year=2090&page=2&pageSize=110` | Empty array, 100 total |
-
-The automated movie pagination tests use 101 movies to cover a nonempty second capped page and stable ordering when movie titles tie.
+Seed the practice catalog and verify the Blazor and API pages with the [pagination practice guide](docs/guides/pagination-practice.md).
 
 ## Blazor catalog
 
