@@ -90,7 +90,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Later |
 | CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Later |
 | CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | In progress |
-| CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Later |
+| CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Later |
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Later |
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
@@ -392,9 +392,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-41 Apply movie and details changes together
 
-- [ ] Patch a movie and its details in one API request and one atomic save. Validate the final state of the genre assignments and details together. Verify combined success, missing movie, validation errors and rollback when any operation fails.
+- [x] Patch a movie and its details in one API request and one atomic save. Validate the final state of the genre assignments and details together. Verify combined success, missing movie, validation errors and rollback when any operation fails.
 
-**Completion** Pending.
+**Completion** PATCH applies operations to a detached edit model, resolves the final genre assignments, and saves the movie and details through one unit of work. The focused Release run passed 31 cases, including a combined update, creation of missing details, a missing movie, and an invalid genre leaving both records unchanged. CA-36 and CA-38 add the budget rules to this path.
 
 ### CA-42 Verify PATCH failures and concurrency
 

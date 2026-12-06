@@ -11,5 +11,6 @@ public enum MovieWriteStatus
     Saved,
     Missing,
     InvalidGenres,
-    Conflict
+    Conflict,
+    InvalidPatch
 }

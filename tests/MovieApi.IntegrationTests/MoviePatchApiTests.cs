@@ -1,0 +1,128 @@
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Testing;
+using MovieApi.DTOs;
+using MovieApi.Models;
+using Xunit;
+using static MovieApi.IntegrationTests.MovieApiTestHost;
+
+namespace MovieApi.IntegrationTests;
+
+/// <summary>
+/// Verifies partial movie updates, their HTTP contract, and the persisted aggregate.
+/// </summary>
+public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
+{
+    [Fact]
+    public async Task PatchUpdatesMovieAndDetailsTogether()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+
+        // Act
+        using var response = await SendPatchAsync(editor, movie.Id, """
+            [
+              { "op": "replace", "path": "/duration", "value": 105 },
+              { "op": "replace", "path": "/details/synopsis", "value": "A verified synopsis." }
+            ]
+            """);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
+        Assert.NotNull(saved);
+        Assert.Equal(105, saved.Duration);
+        Assert.Equal("A verified synopsis.", saved.Details?.Synopsis);
+        Assert.Equal(movie.Details?.Language, saved.Details?.Language);
+        Assert.Equal(movie.Details?.Id, saved.Details?.Id);
+        Assert.Equal(movie.Title, saved.Title);
+    }
+
+    [Fact]
+    public async Task PatchCanCreateDetailsForAMovieWithoutThem()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        await using var database = testDatabase.CreateContext();
+        var movie = new Movie { Title = "No details", Year = 2025, Duration = 97, Genres = { await FindGenreAsync(database) } };
+        database.Movies.Add(movie);
+        await database.SaveChangesAsync();
+
+        // Act
+        using var response = await SendPatchAsync(editor, movie.Id, """
+            [
+              { "op": "replace", "path": "/duration", "value": 105 },
+              { "op": "replace", "path": "/details", "value": { "synopsis": "New details.", "language": "English" } }
+            ]
+            """);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
+        Assert.Equal(105, saved?.Duration);
+        Assert.Equal("New details.", saved?.Details?.Synopsis);
+        Assert.Equal(0m, saved?.Details?.Budget);
+    }
+
+    [Fact]
+    public async Task InvalidFinalStateLeavesMovieAndDetailsUnchanged()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+        var movie = await AddMovieWithRelationsAsync(app);
+
+        // Act
+        using var response = await SendPatchAsync(editor, movie.Id, """
+            [
+              { "op": "replace", "path": "/duration", "value": 105 },
+              { "op": "replace", "path": "/details/synopsis", "value": "A different synopsis." },
+              { "op": "replace", "path": "/genres", "value": ["Unknown genre"] }
+            ]
+            """);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var saved = await editor.GetFromJsonAsync<MovieDetailDto>($"{MoviesRoute}/{movie.Id}");
+        Assert.NotNull(saved);
+        Assert.Equal(movie.Duration, saved.Duration);
+        Assert.Equal(movie.Details?.Synopsis, saved.Details?.Synopsis);
+        Assert.Equal(new[] { "Science fiction" }, saved.Genres);
+    }
+
+    [Fact]
+    public async Task PatchReturnsNotFoundForMissingMovie()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        using var editor = CreateEditorApiClient(app);
+
+        // Act
+        using var response = await SendPatchAsync(editor, int.MaxValue, """
+            [{ "op": "replace", "path": "/title", "value": "Missing movie" }]
+            """);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    private static async Task<HttpResponseMessage> SendPatchAsync(
+        HttpClient client, int movieId, string body, string mediaType = "application/json-patch+json")
+    {
+        using var content = new StringContent(body, Encoding.UTF8, mediaType);
+        return await client.PatchAsync($"{MoviesRoute}/{movieId}", content);
+    }
+}

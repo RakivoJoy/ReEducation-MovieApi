@@ -113,7 +113,7 @@ public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
         context.Genres.SingleOrDefaultAsync(genre => genre.Name == name, cancellationToken);
 
     public async ValueTask<Movie?> FindForUpdateAsync(int id, CancellationToken cancellationToken) =>
-        await context.Movies.Include(movie => movie.Genres)
+        await context.Movies.Include(movie => movie.Genres).Include(movie => movie.Details)
             .SingleOrDefaultAsync(movie => movie.Id == id, cancellationToken);
 
     public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
