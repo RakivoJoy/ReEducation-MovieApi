@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using MovieApi.Models;
 
 namespace MovieApi.DTOs;
 
 /// <summary>Defines shared movie field validation and display choices.</summary>
 public static class MovieFieldRules
 {
-    internal const int MaximumTitleLength = 200;
+    internal const int MaximumTitleLength = Movie.MaximumTitleLength;
     internal const int EarliestReleaseYear = 1888;
     internal const int LatestReleaseYear = 2100;
     internal const int MinimumRuntimeMinutes = 1;

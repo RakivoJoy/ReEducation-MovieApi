@@ -59,6 +59,13 @@
             return;
         }
 
+        if (result.Status == MovieWriteStatus.DuplicateTitle)
+        {
+            messages.Add(editContext.Field(nameof(MovieCreateDto.Title)), "A movie with this title already exists.");
+            editContext.NotifyValidationStateChanged();
+            return;
+        }
+
         // Navigating after the POST gives the browser a result page it can refresh safely.
         Navigation.NavigateTo($"/movies/{result.Movie!.Id}");
     }

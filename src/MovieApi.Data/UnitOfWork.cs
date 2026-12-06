@@ -1,5 +1,7 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Repositories;
 
@@ -13,6 +15,8 @@ public sealed class UnitOfWork(
     IReviewRepository reviews,
     ICastAssignmentRepository castAssignments) : IUnitOfWork
 {
+    private const int SqlServerDuplicateIndexKey = 2601;
+
     public IMovieRepository Movies => movies;
     public IActorRepository Actors => actors;
     public IReviewRepository Reviews => reviews;
@@ -27,6 +31,12 @@ public sealed class UnitOfWork(
         catch (DbUpdateConcurrencyException exception)
         {
             throw new PersistenceConcurrencyException("A staged write conflicted with a concurrent database change.", exception);
+        }
+        catch (DbUpdateException exception) when (
+            exception.InnerException is SqlException { Number: SqlServerDuplicateIndexKey } sqlException
+            && sqlException.Message.Contains($"'{MovieDbContext.UniqueMovieTitleIndex}'", StringComparison.Ordinal))
+        {
+            throw new DuplicateMovieTitleException("A movie with this title already exists.", exception);
         }
     }
 }

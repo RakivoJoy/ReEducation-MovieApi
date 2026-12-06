@@ -88,7 +88,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Done |
 | CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Done |
 | CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Done |
-| CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Later |
+| CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Done |
 | CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | In progress |
 | CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Later |
@@ -380,9 +380,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-39 Enforce unique movie titles
 
-- [ ] Use a database-backed unique rule and map duplicates to 409. Verify create, edit and PATCH, including concurrent writes. Detect legacy collisions explicitly during rollout.
+- [x] Use a database-backed unique rule and map duplicates to 409. Verify create, edit and PATCH, including concurrent writes. Detect legacy collisions explicitly during rollout.
 
-**Completion** Pending.
+**Completion** The SQL Server index prevents duplicate titles under a consistent collation. The migration rejects legacy collisions and oversized titles before changing the schema. POST, PUT, and PATCH returned 409 for existing and concurrently inserted duplicates. The full Release suite passed 189 cases with two existing classroom authorization skips. [ADR 01](ADR/ADR-01-Unique-Movie-Titles.md) records the comparison and rollout checks.
 
 ### CA-40 Define the protected JSON Patch contract
 

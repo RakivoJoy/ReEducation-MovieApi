@@ -14,5 +14,6 @@ public enum MovieWriteStatus
     InvalidGenres,
     Conflict,
     InvalidPatch,
-    InvalidBudget
+    InvalidBudget,
+    DuplicateTitle
 }

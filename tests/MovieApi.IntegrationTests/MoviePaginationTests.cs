@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
@@ -30,9 +31,9 @@ public class MoviePaginationTests(WebApplicationFactory<Program> factory) : ICla
         await using var scope = app.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();
         var drama = await MovieApiTestHost.FindGenreAsync(database);
-        var movies = Enumerable.Range(1, 101).Select(_ => new Movie
+        var movies = Enumerable.Range(1, 101).Select(number => new Movie
         {
-            Title = "Shared title", Year = 2024, Genres = { drama }, Duration = 100
+            Title = $"Paging movie {102 - number:D3}", Year = 2024, Genres = { drama }, Duration = 100
         }).ToArray();
         database.Movies.AddRange(movies);
         await database.SaveChangesAsync();
@@ -44,7 +45,8 @@ public class MoviePaginationTests(WebApplicationFactory<Program> factory) : ICla
         Assert.NotNull(items);
         var expectedIds = page == int.MaxValue
             ? []
-            : movies.Select(movie => movie.Id).Order().Skip((page - 1) * pageSize).Take(itemCount);
+            : movies.OrderBy(movie => movie.Title, StringComparer.Ordinal)
+                .Skip((page - 1) * pageSize).Take(itemCount).Select(movie => movie.Id);
         Assert.Equal(expectedIds, items.Select(movie => movie.Id));
         using var metadata = JsonDocument.Parse(Assert.Single(response.Headers.GetValues("X-Pagination")));
         Assert.Equal(101, metadata.RootElement.GetProperty("totalItems").GetInt32());

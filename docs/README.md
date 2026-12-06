@@ -4,6 +4,7 @@ Start with the [architecture overview](architecture/overview.md) for MovieApi's 
 
 - [C# comments guide](guides/csharp-comments.md)
 - [Mermaid guide](guides/mermaid.md)
+- [ADR 01 · Unique movie titles](ADR/ADR-01-Unique-Movie-Titles.md)
 
 Document API requirements and their acceptance criteria here.
 

@@ -70,13 +70,13 @@ internal static class MovieApiTestHost
         database.Genres.SingleAsync(genre => genre.Name == name);
 
     internal static async Task<Movie> AddMovieWithRelationsAsync(
-        WebApplicationFactory<Program> app, decimal budget = 47_000_000m)
+        WebApplicationFactory<Program> app, decimal budget = 47_000_000m, string title = "Arrival")
     {
         await using var scope = app.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<MovieDbContext>();
         var movie = new Movie
         {
-            Title = "Arrival",
+            Title = title,
             Year = 2016,
             Genres = { await FindGenreAsync(database, "Science fiction") },
             Duration = 116,

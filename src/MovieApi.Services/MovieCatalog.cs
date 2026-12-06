@@ -59,7 +59,15 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         }
 
         work.Movies.Add(movie);
-        await work.CompleteAsync(cancellationToken);
+        try
+        {
+            await work.CompleteAsync(cancellationToken);
+        }
+        catch (DuplicateMovieTitleException)
+        {
+            return new(MovieWriteStatus.DuplicateTitle);
+        }
+
         var names = movie.Genres.Select(genre => genre.Name).Order(StringComparer.OrdinalIgnoreCase).ToArray();
         var summary = new MovieDto(movie.Id, movie.Title, movie.Year, names, movie.Duration)
         {
@@ -195,6 +203,10 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         {
             var movieStillExists = await work.Movies.ExistsAsync(movie.Id, cancellationToken);
             return new(movieStillExists ? MovieWriteStatus.Conflict : MovieWriteStatus.Missing);
+        }
+        catch (DuplicateMovieTitleException)
+        {
+            return new(MovieWriteStatus.DuplicateTitle);
         }
 
         return new(MovieWriteStatus.Saved);

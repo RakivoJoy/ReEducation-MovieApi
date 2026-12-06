@@ -118,6 +118,11 @@ public class MoviesController(IServiceManager services) : ControllerBase
             return GenreValidationProblem(result.GenreError!);
         }
 
+        if (result.Status == MovieWriteStatus.DuplicateTitle)
+        {
+            return DuplicateMovieTitle();
+        }
+
         var summary = result.Movie!;
         return CreatedAtAction(nameof(GetMovie), new { id = summary.Id }, summary);
     }
@@ -137,6 +142,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
             MovieWriteStatus.Missing => NotFound(),
             MovieWriteStatus.InvalidGenres => GenreValidationProblem(result.GenreError!),
             MovieWriteStatus.InvalidBudget => BudgetValidationProblem(result.BudgetError!),
+            MovieWriteStatus.DuplicateTitle => DuplicateMovieTitle(),
             MovieWriteStatus.Conflict => MovieChanged(),
             _ => throw new InvalidOperationException($"Unexpected movie write result: {result.Status}")
         };
@@ -171,6 +177,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
             MovieWriteStatus.InvalidPatch => ValidationProblem(ModelState),
             MovieWriteStatus.InvalidGenres => GenreValidationProblem(result.GenreError!),
             MovieWriteStatus.InvalidBudget => BudgetValidationProblem(result.BudgetError!),
+            MovieWriteStatus.DuplicateTitle => DuplicateMovieTitle(),
             MovieWriteStatus.Conflict => MovieChanged(),
             _ => throw new InvalidOperationException($"Unexpected movie patch result: {result.Status}")
         };
@@ -190,6 +197,9 @@ public class MoviesController(IServiceManager services) : ControllerBase
 
     private ObjectResult MovieChanged() => Problem(statusCode: StatusCodes.Status409Conflict,
         detail: "The movie changed during this request. Reload it and try again.");
+
+    private ObjectResult DuplicateMovieTitle() => Problem(statusCode: StatusCodes.Status409Conflict,
+        detail: "A movie with this title already exists.");
 
     /// <summary>Deletes a movie.</summary>
     /// <param name="id">The movie identifier.</param>

@@ -93,7 +93,9 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         using var created = await client.PostAsJsonAsync(MoviesRoute, CreateInput(["Documentary", "Drama"]));
         created.EnsureSuccessStatusCode();
         var movie = await created.Content.ReadFromJsonAsync<MovieDto>();
-        using var other = await client.PostAsJsonAsync(MoviesRoute, CreateInput(["Mystery"]));
+        var otherMovie = CreateInput(["Mystery"]);
+        otherMovie.Title = "Mystery festival film";
+        using var other = await client.PostAsJsonAsync(MoviesRoute, otherMovie);
         other.EnsureSuccessStatusCode();
 
         foreach (var name in new[] { "documentary", "Drama" })

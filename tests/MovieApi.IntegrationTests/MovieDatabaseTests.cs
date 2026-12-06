@@ -15,11 +15,17 @@ namespace MovieApi.IntegrationTests;
 public sealed class MovieDatabaseTests
 {
     [Fact]
-    public async Task OriginalMigrationsAreDiscoveredAndAppliedFromData()
+    public async Task MigrationsAreDiscoveredAndAppliedFromData()
     {
         await using var testDatabase = new SqlServerTestDatabase();
         await using var database = testDatabase.CreateContext();
-        string[] expected = ["20261127090738_InitialSqlServer", "20261202104142_AddMovieContentRating", "20261206141651_NormalizeMovieGenres"];
+        string[] expected =
+        [
+            "20261127090738_InitialSqlServer",
+            "20261202104142_AddMovieContentRating",
+            "20261206141651_NormalizeMovieGenres",
+            "20261206200810_EnforceUniqueMovieTitles"
+        ];
 
         await database.Database.MigrateAsync();
         var applied = await database.Database.GetAppliedMigrationsAsync();
