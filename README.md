@@ -36,26 +36,26 @@ Set `ConnectionStrings__MovieApi` to override the connection for another environ
 
 Starting the API with the `http` or `https` launch profile applies pending migrations and fills an empty movie catalog with demo films, details, reviews, and actors. An existing movie catalog is left intact on startup. To skip startup initialization for a local profile, set its `SeedData__Enabled` environment variable to `false`.
 
-## Practice API pagination
+## Practice pagination
 
-[The optional SQL script](scripts/sql/seed-pagination-practice.sql) adds 101 movies with the title prefix `Pagination practice`. All 101 are Drama movies from 2090. Of those, 12 also have Documentary and two share a title. Use a disposable database for this exercise so the intentional title tie is separate from the catalog used to practice unique titles.
+[The optional SQL script](scripts/sql/seed-pagination-practice.sql) seeds 100 movies with the title prefix `Pagination practice` in a development or disposable database. All 100 are Drama movies from 2090, and 12 also have Documentary. Rerunning the script only inserts missing practice movies. A database seeded by the previous 101-row version can still contain that extra movie.
 
-Apply all migrations to the selected database and run the script explicitly. For example, with an already provisioned disposable database named `MovieApiPagingPractice`:
+Apply all migrations to the database the app uses. With the default local development database, run the following command and search for `Pagination practice` at `/movies`. The grid shows ten pages of ten results.
 
 ```powershell
-sqlcmd -S lpc:localhost -E -C -b -d MovieApiPagingPractice -i scripts/sql/movieapi-schema.sql
-sqlcmd -S lpc:localhost -E -C -b -d MovieApiPagingPractice -i scripts/sql/seed-pagination-practice.sql
+sqlcmd -S lpc:localhost -E -C -b -d MovieApiDev -i scripts/sql/seed-pagination-practice.sql
 ```
 
-Point the app at that database using `ConnectionStrings__MovieApi`. Read the JSON metadata in the `X-Pagination` response header.
+If you use a separate database, pass that database to `sqlcmd -d` and point the app at it with `ConnectionStrings__MovieApi`. For the API checks below, read the JSON metadata in the `X-Pagination` response header.
 
 | Request | Expected result |
 | --- | --- |
-| `GET /api/movies?genre=Drama&year=2090` | 10 items on page 1, 101 total |
+| `GET /api/movies?genre=Drama&year=2090` | 10 items on page 1, 100 total |
 | `GET /api/movies?genre=Documentary&year=2090&page=2` | 2 items, 12 total |
 | `GET /api/movies?genre=Drama&year=2090&pageSize=110` | 100 items, effective page size 100 |
-| `GET /api/movies?genre=Drama&year=2090&page=2&pageSize=110` | 1 item, effective page size 100 |
-| `GET /api/movies?genre=Drama&year=2090&page=3&pageSize=110` | Empty array, 101 total |
+| `GET /api/movies?genre=Drama&year=2090&page=2&pageSize=110` | Empty array, 100 total |
+
+The automated movie pagination tests use 101 movies to cover a nonempty second capped page and stable ordering when movie titles tie.
 
 ## Blazor catalog
 

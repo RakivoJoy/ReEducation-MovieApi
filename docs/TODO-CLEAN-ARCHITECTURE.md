@@ -323,12 +323,12 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 ### CA-49 Add a repeatable pagination practice catalog
 
-11 movies expose the default page boundary. 101 movies expose the size cap and leave one item on the second capped page.
+100 practice movies give the ten-row Blazor grid ten full pages. The separate API integration tests use 101 movies to exercise the size cap and a nonempty second capped page.
 
-- [x] Provide an opt-in SQL script or equivalent that adds 101 identifiable test movies to a development or disposable database after Phase 3 migrations. Include duplicate titles and a filtered subset of at least 11 movies. Re-running it preserves existing data and does not add duplicates.
-- [x] Document requests for the default page, filtered second page, capped first and second pages, and a page past the end. Verify the script against SQL Server before Phase 4.
+- [x] Provide an opt-in SQL script that seeds 100 identifiable test movies with distinct titles and a filtered subset of at least 11 movies. Re-running it preserves existing data and does not add duplicates.
+- [x] Document the Blazor title search and requests for the default page, filtered second page, capped first page, and a page past the end.
 
-**Completion** On a disposable SQL Server database, the first run inserted 101 practice movies and the second inserted zero. An existing movie and its genre stayed intact. The running API returned all five page results documented in the README.
+**Completion** The original 101-row script passed the API smoke checks. The follow-up seeded exactly 100 practice movies into `MovieApiDev`, which already held five demo movies. A second run inserted zero rows. Headless Chrome verified the first and tenth pages of the filtered Blazor grid. A disposable SQL Server check verified that the script recognizes previously seeded titles without duplicating them.
 
 ### CA-50 Review and rebalance test files
 
