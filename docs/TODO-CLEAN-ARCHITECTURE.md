@@ -410,6 +410,8 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 ### CA-44 Write the exercise reflection and final review guide
 
+**Owner** Repository owner. This ticket is reserved for the user's own writing.
+
 - [ ] Explain how this differs from Exercise 3, the benefits and costs of layers, and how to apply the approach in a real project. Link manual tests and record the full verification result.
 
 **Completion** Pending.
