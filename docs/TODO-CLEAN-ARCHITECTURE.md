@@ -79,7 +79,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-30 | 3 | 5 | Seed a reusable set of genres | 8 | 9 | 8 | 576 | Done |
 | CA-31 | 3 | 5 | Require existing genres on movie creation | 10 | 9 | 7 | 630 | Done |
 | CA-32 | 3 | 5 | Replace genre assignments on edit and update genre reads | 9 | 9 | 7 | 567 | Done |
-| CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Later |
+| CA-49 | 3 | Phase checkpoint | Add a repeatable pagination practice catalog | 8 | 9 | 8 | 576 | Done |
 | CA-50 | 3 | Phase checkpoint | Review and rebalance test files | 8 | 9 | 7 | 504 | Later |
 | CA-33 | 4 | 6 | Enforce the ordinary review limit | 10 | 9 | 6 | 540 | Later |
 | CA-34 | 4 | 6 | Enforce the lower limit for older movies | 9 | 9 | 6 | 486 | Later |
@@ -325,10 +325,10 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 
 11 movies expose the default page boundary. 101 movies expose the size cap and leave one item on the second capped page.
 
-- [ ] Provide an opt-in SQL script or equivalent that adds 101 identifiable test movies to a development or disposable database after Phase 3 migrations. Include duplicate titles and a filtered subset of at least 11 movies. Re-running it preserves existing data and does not add duplicates.
-- [ ] Document requests for the default page, filtered second page, capped first and second pages, and a page past the end. Verify the script against SQL Server before Phase 4.
+- [x] Provide an opt-in SQL script or equivalent that adds 101 identifiable test movies to a development or disposable database after Phase 3 migrations. Include duplicate titles and a filtered subset of at least 11 movies. Re-running it preserves existing data and does not add duplicates.
+- [x] Document requests for the default page, filtered second page, capped first and second pages, and a page past the end. Verify the script against SQL Server before Phase 4.
 
-**Completion** Pending.
+**Completion** On a disposable SQL Server database, the first run inserted 101 practice movies and the second inserted zero. An existing movie and its genre stayed intact. The running API returned all five page results documented in the README.
 
 ### CA-50 Review and rebalance test files
 

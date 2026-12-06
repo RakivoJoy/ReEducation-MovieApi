@@ -36,6 +36,27 @@ Set `ConnectionStrings__MovieApi` to override the connection for another environ
 
 Starting the API with the `http` or `https` launch profile applies pending migrations and fills an empty movie catalog with demo films, details, reviews, and actors. An existing movie catalog is left intact on startup. To skip startup initialization for a local profile, set its `SeedData__Enabled` environment variable to `false`.
 
+## Practice API pagination
+
+[The optional SQL script](scripts/sql/seed-pagination-practice.sql) adds 101 movies with the title prefix `Pagination practice`. All 101 are Drama movies from 2090. Of those, 12 also have Documentary and two share a title. Use a disposable database for this exercise so the intentional title tie is separate from the catalog used to practice unique titles.
+
+Apply all migrations to the selected database and run the script explicitly. For example, with an already provisioned disposable database named `MovieApiPagingPractice`:
+
+```powershell
+sqlcmd -S lpc:localhost -E -C -b -d MovieApiPagingPractice -i scripts/sql/movieapi-schema.sql
+sqlcmd -S lpc:localhost -E -C -b -d MovieApiPagingPractice -i scripts/sql/seed-pagination-practice.sql
+```
+
+Point the app at that database using `ConnectionStrings__MovieApi`. Read the JSON metadata in the `X-Pagination` response header.
+
+| Request | Expected result |
+| --- | --- |
+| `GET /api/movies?genre=Drama&year=2090` | 10 items on page 1, 101 total |
+| `GET /api/movies?genre=Documentary&year=2090&page=2` | 2 items, 12 total |
+| `GET /api/movies?genre=Drama&year=2090&pageSize=110` | 100 items, effective page size 100 |
+| `GET /api/movies?genre=Drama&year=2090&page=2&pageSize=110` | 1 item, effective page size 100 |
+| `GET /api/movies?genre=Drama&year=2090&page=3&pageSize=110` | Empty array, 101 total |
+
 ## Blazor catalog
 
 The public Blazor catalog is at `/movies`. For optional editor sign-in on your development machine, see [Configure Entra sign-in](docs/guides/blazor-entra.md).
