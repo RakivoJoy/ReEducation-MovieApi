@@ -4,7 +4,7 @@ Move MovieApi from SQLite to the existing local SQL Server default instance (`MS
 
 ## Prioritization
 
-Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Complete prerequisites before dependent items. Statuses follow the [ICE backlog template](templates/ICE-BACKLOG.md).
+Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Complete prerequisites before dependent items. Statuses follow the [ICE backlog template](../../templates/ICE-BACKLOG.md).
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -28,7 +28,7 @@ Use Windows Authentication against the existing instance. Save provisioning T-SQ
 
 **Completion**
 
-Installed the Microsoft SQL Server extension (v1.48.0) and verified the [database provisioning script](../scripts/sql/create-movieapi-databases.sql) with two successful runs. Both databases reported `ONLINE` each time.
+Installed the Microsoft SQL Server extension (v1.48.0) and verified the [database provisioning script](../../../scripts/sql/create-movieapi-databases.sql) with two successful runs. Both databases reported `ONLINE` each time.
 
 From the repository root, run this against the local Windows instance using shared memory and Windows Authentication:
 
@@ -47,7 +47,7 @@ After DB-01, configure the SQL Server provider at the project's EF Core version.
 
 **Completion**
 
-Applied the [generated schema](../scripts/sql/movieapi-schema.sql) to `MovieApiDev` and inspected its tables, keys, indexes, and rating constraint. EF Core reports no pending model changes. The [README](../README.md) documents the Windows Authentication configuration and migration commands.
+Applied the [generated schema](../../../scripts/sql/movieapi-schema.sql) to `MovieApiDev` and inspected its tables, keys, indexes, and rating constraint. EF Core reports no pending model changes. The [README](../../../README.md) documents the Windows Authentication configuration and migration commands.
 
 ### DB-03 Port startup seeding and database error handling
 
@@ -60,7 +60,7 @@ After DB-02, update empty-catalog seeding and the SQLite-specific exception hand
 
 **Completion**
 
-[Startup tests](../tests/MovieApi.IntegrationTests/SeedDataTests.cs) start two hosts against the same provisioned database. [API error tests](../tests/MovieApi.IntegrationTests/ApiErrorTests.cs) force actual SQL Server constraint failures by inserting a competing cast link or deleting the movie before the review insert. The API returns 409 and 404 respectively.
+[Startup tests](../../../tests/MovieApi.IntegrationTests/SeedDataTests.cs) start two hosts against the same provisioned database. [API error tests](../../../tests/MovieApi.IntegrationTests/ApiErrorTests.cs) force actual SQL Server constraint failures by inserting a competing cast link or deleting the movie before the review insert. The API returns 409 and 404 respectively.
 
 ### DB-04 Run integration tests against SQL Server
 
@@ -74,7 +74,7 @@ Coordinate with DB-02 and DB-03. Exercise the actual provider's constraints, mig
 
 **Verification**
 
-All 44 tests passed locally in Release. Each database test uses an isolated SQL Server database. The [verification workflow](../.github/workflows/verify.yml) provisions a disposable SQL Server container and waits for a successful query before running the suite. Hosted verification is pending.
+All 44 tests passed locally in Release. Each database test uses an isolated SQL Server database. The [verification workflow](../../../.github/workflows/verify.yml) provisions a disposable SQL Server container and waits for a successful query before running the suite. Hosted verification is pending.
 
 ### DB-05 Assess whether SQLite data needs to be copied
 

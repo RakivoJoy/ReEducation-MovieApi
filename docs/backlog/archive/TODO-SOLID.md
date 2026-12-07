@@ -4,7 +4,7 @@ Backlog for making MovieApi easier to change while preserving its HTTP contracts
 
 ## ICE scoring
 
-Scores follow the [ICE backlog template](templates/ICE-BACKLOG.md).
+Scores follow the [ICE backlog template](../../templates/ICE-BACKLOG.md).
 
 | ID | Backlog item | Principle | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -17,7 +17,7 @@ SRP is the Single Responsibility Principle. The completed items were verified wi
 
 ### SOLID-01 Extract the cast assignment workflow
 
-`CastAssignmentService` checks resources, writes the link or legacy role, and handles database constraint errors. `PostMovieActor` maps the service outcome to an HTTP response. [CastAssignmentService.cs](../src/MovieApi/Services/CastAssignmentService.cs) · [MoviesController.cs](../src/MovieApi.Presentation/Controllers/MoviesController.cs)
+`CastAssignmentService` checks resources, writes the link or legacy role, and handles database constraint errors. `PostMovieActor` maps the service outcome to an HTTP response. [CastAssignmentService.cs](../../../src/MovieApi/Services/CastAssignmentService.cs) · [MoviesController.cs](../../../src/MovieApi.Presentation/Controllers/MoviesController.cs)
 
 **Acceptance criteria**
 
@@ -27,7 +27,7 @@ SRP is the Single Responsibility Principle. The completed items were verified wi
 
 ### SOLID-02 Give movie cast entries their own response DTO
 
-`MovieDetailDto.Actors` uses `MovieCastMemberDto` for film-specific roles. Actor endpoints return `ActorDto`. [ActorDto.cs](../src/MovieApi/DTOs/ActorDto.cs) · [MovieCastMemberDto.cs](../src/MovieApi/DTOs/MovieCastMemberDto.cs)
+`MovieDetailDto.Actors` uses `MovieCastMemberDto` for film-specific roles. Actor endpoints return `ActorDto`. [ActorDto.cs](../../../src/MovieApi/DTOs/ActorDto.cs) · [MovieCastMemberDto.cs](../../../src/MovieApi/DTOs/MovieCastMemberDto.cs)
 
 **Acceptance criteria**
 
@@ -36,7 +36,7 @@ SRP is the Single Responsibility Principle. The completed items were verified wi
 
 ### SOLID-03 Separate demo data from development database initialization
 
-`DemoMovieCatalog` constructs the sample movies and their related data. `SeedDataExtensions` handles startup checks, migrations, and the transaction around the empty-catalog check and inserts. [DemoMovieCatalog.cs](../src/MovieApi/Data/DemoMovieCatalog.cs) · [SeedDataExtensions.cs](../src/MovieApi/Extensions/SeedDataExtensions.cs)
+`DemoMovieCatalog` constructs the sample movies and their related data. `SeedDataExtensions` handles startup checks, migrations, and the transaction around the empty-catalog check and inserts. [DemoMovieCatalog.cs](../../../src/MovieApi/Data/DemoMovieCatalog.cs) · [SeedDataExtensions.cs](../../../src/MovieApi/Extensions/SeedDataExtensions.cs)
 
 **Acceptance criteria**
 
@@ -46,7 +46,7 @@ SRP is the Single Responsibility Principle. The completed items were verified wi
 
 ### SOLID-04 Move movie read projections into a focused query class
 
-Revisit when movie reads gain another caller or substantial query logic. Put catalog filtering and detail projection in a concrete `MovieQueries` class that uses EF Core. Keep HTTP responses in the controller and preserve SQL-side filtering and LINQ `Select` projections. [MoviesController.cs](../src/MovieApi.Presentation/Controllers/MoviesController.cs)
+Revisit when movie reads gain another caller or substantial query logic. Put catalog filtering and detail projection in a concrete `MovieQueries` class that uses EF Core. Keep HTTP responses in the controller and preserve SQL-side filtering and LINQ `Select` projections. [MoviesController.cs](../../../src/MovieApi.Presentation/Controllers/MoviesController.cs)
 
 **Acceptance criteria**
 

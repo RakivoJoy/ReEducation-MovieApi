@@ -8,7 +8,7 @@ The automated tests cover the sign-in challenge, authorization policies, antifor
   - `https://localhost:7062/signin-oidc`
   - `https://localhost:7062/signout-callback-oidc`
 - [ ] In **App roles**, create an enabled role with value `Catalog.Editor` and member type **Users/Groups**. Under **Enterprise applications → MovieAPI Web Dev → Users and groups**, assign that role to the editor only. The viewer needs sign-in access without the editor role. If your tenant requires assignments, use a separate viewer role for that account.
-- [ ] Create a short-lived development client secret and save its **value** in .NET User Secrets. Use the tenant ID and web app client ID under `EntraWeb`. The [Entra setup guide](guides/blazor-entra.md) has the exact configuration commands. Keep the secret and tokens out of commits, screenshots, and the PR.
+- [ ] Create a short-lived development client secret and save its **value** in .NET User Secrets. Use the tenant ID and web app client ID under `EntraWeb`. The [Entra setup guide](../../guides/blazor-entra.md) has the exact configuration commands. Keep the secret and tokens out of commits, screenshots, and the PR.
 - [ ] Stop any existing MovieAPI session using port `5087`. The current VS Code **Debug MovieApi (HTTP)** configuration runs the public catalog at `http://localhost:5087/movies`.
 - [ ] Run `dotnet dev-certs https --trust` to create or trust the local HTTPS development certificate. Then run `dotnet run --project src/MovieApi --launch-profile https` and open [the HTTPS catalog](https://localhost:7062/movies) for Entra testing.
 
@@ -25,7 +25,7 @@ The automated tests cover the sign-in challenge, authorization policies, antifor
 
 - [ ] Register a separate single-tenant app named **MovieAPI API Dev**. Set `api.requestedAccessTokenVersion` to `2` in its Microsoft Graph app manifest. Under **Expose an API**, set the Application ID URI to `api://<api-client-id>` and create the enabled delegated scope `Catalog.Write`.
 - [ ] Create the `Catalog.Editor` user role on **MovieAPI API Dev** as well. Assign it to the editor under that app's **Enterprise applications** entry. The web app and API have separate role assignments.
-- [ ] Set `EntraApi:TenantId` and `EntraApi:ClientId` in User Secrets using the [API setup commands](guides/blazor-entra.md#configure-api-access). Restart MovieAPI.
+- [ ] Set `EntraApi:TenantId` and `EntraApi:ClientId` in User Secrets using the [API setup commands](../../guides/blazor-entra.md#configure-api-access). Restart MovieAPI.
 - [ ] Use a development OAuth client that can request `api://<api-client-id>/Catalog.Write` on behalf of a user. Grant the client **delegated** permission to this scope and arrange consent under your tenant's policy. If you already have a suitable client, use it. The following settings are one way to test with Postman Desktop.
 
 | Postman option | Value |

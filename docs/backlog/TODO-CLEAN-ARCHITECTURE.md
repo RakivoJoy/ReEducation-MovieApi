@@ -1,6 +1,6 @@
 # MovieAPI Clean Architecture refactor backlog
 
-The source is [Övning 5: MovieAPI – Clean Architecture](course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
+The source is [Övning 5: MovieAPI – Clean Architecture](../course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
 
 ## Phase and PR checkpoints
 
@@ -42,7 +42,7 @@ CA-29 through CA-32 replace the scalar DTO contract from CA-03 and update the de
 
 ## ICE prioritization
 
-Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × Confidence × Ease**, each scored from 1 to 10. Follow phase prerequisites and use scores to prioritize independent work. Ready indicates a ticket that can start as soon as its phase is approved. Later indicates a dependency or optional item.
+Follow the [ICE backlog template](../templates/ICE-BACKLOG.md). **ICE = Impact × Confidence × Ease**, each scored from 1 to 10. Follow phase prerequisites and use scores to prioritize independent work. Ready indicates a ticket that can start as soon as its phase is approved. Later indicates a dependency or optional item.
 
 | ID | Phase | Del | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -93,12 +93,14 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Done |
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Done |
-| CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
+| CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | WIP |
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Done |
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
 | CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | Done |
 | CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | Done |
 | CA-55 | After Phase 4 | CA-53, CA-54 | Create an actor from the cast editor | 8 | 9 | 6 | 432 | Done |
+| CA-56 | After Phase 4 | Documentation | Refresh the architecture overview | 8 | 9 | 8 | 576 | Done |
+| CA-57 | After Phase 4 | Documentation | Make the test rationale discoverable | 6 | 10 | 10 | 600 | Done |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Skip |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Done |
 
@@ -385,13 +387,13 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 - [x] Use a database-backed unique rule and map duplicates to 409. Verify create, edit and PATCH, including concurrent writes. Detect legacy collisions explicitly during rollout.
 
-**Completion** The SQL Server index prevents duplicate titles under a consistent collation. The migration rejects legacy collisions and oversized titles before changing the schema. POST, PUT, and PATCH returned 409 for existing and concurrently inserted duplicates. The full Release suite passed 189 cases with two existing classroom authorization skips. [ADR 01](ADR/ADR-01-Unique-Movie-Titles.md) records the comparison and rollout checks.
+**Completion** The SQL Server index prevents duplicate titles under a consistent collation. The migration rejects legacy collisions and oversized titles before changing the schema. POST, PUT, and PATCH returned 409 for existing and concurrently inserted duplicates. The full Release suite passed 189 cases with two existing classroom authorization skips. [ADR 01](../ADR/ADR-01-Unique-Movie-Titles.md) records the comparison and rollout checks.
 
 ### CA-40 Define the protected JSON Patch contract
 
 - [x] Use the .NET 10 System.Text.Json JsonPatchDocument on an allowlisted request model. Accept application/json-patch+json. Confirm the editor policy protects the endpoint and document the allowed fields and operations.
 
-**Completion** The endpoint accepts `application/json-patch+json` and applies allowlisted replacements with the .NET 10 library. Sixteen Release PATCH cases passed, including explicit null for content rating and rejection of requests lacking the expected audience, write scope, or editor role. The [manual regression checklist](guides/manual-regression-tests.md#movie-patch) lists supported operations and fields.
+**Completion** The endpoint accepts `application/json-patch+json` and applies allowlisted replacements with the .NET 10 library. Sixteen Release PATCH cases passed, including explicit null for content rating and rejection of requests lacking the expected audience, write scope, or editor role. The [manual regression checklist](../guides/manual-regression-tests.md#movie-patch) lists supported operations and fields.
 
 ### CA-41 Apply movie and details changes together
 
@@ -427,7 +429,7 @@ The repository owner moved this documentation follow-up ahead of their CA-44 ref
 - [x] Move the Practice pagination walkthrough to `docs/guides/`, preserving the commands and expected results. Record the reasoning behind `X-Pagination` in a numbered ADR and link it to the guide.
 - [x] Move other feature details to decision records or guides as appropriate and verify the README links.
 
-**Completion** The root README links to the [local development guide](guides/local-development.md) and [pagination practice guide](guides/pagination-practice.md). [ADR 03](ADR/ADR-03-Pagination-Metadata.md) explains the header choice. Verified the README links, generated DocFX pages, and reciprocal pagination links. DocFX reported zero warnings and errors.
+**Completion** The root README links to the [local development guide](../guides/local-development.md) and [pagination practice guide](../guides/pagination-practice.md). [ADR 03](../ADR/ADR-03-Pagination-Metadata.md) explains the header choice. Verified the README links, generated DocFX pages, and reciprocal pagination links. DocFX reported zero warnings and errors.
 
 ### CA-52 Explain the purpose of complex and edge-case tests
 
@@ -467,6 +469,24 @@ Let an editor create an actor while adding a movie or editing its cast. Save the
 
 **Completion** The CI-mode Release suite passed 238 tests with two existing skips. Authorization, antiforgery, and input validation tests verified that rejected requests create no actor. Headless Chrome verified both published cast forms, including preserving the draft and saving the newly created actor in the cast.
 
+### CA-56 Refresh the architecture overview
+
+Bring the [architecture overview](../architecture/overview.md) in line with the current solution. The page still describes controllers as part of the host and omits the service boundary from the cast request path.
+
+- [x] Describe where controllers are hosted and how the host registers Presentation, Services, and Data. Trace a current cast update from the API controller through the service and persistence layers. Verify the description against the source.
+- [x] Use the existing architecture diagrams for detail and the [project map](../../src/README.md) for the application folders. Verify that the overview's internal links resolve and that DocFX renders the page.
+
+**Completion** Verified the registration and cast request path against the host, controller, service, and repository. The Release documentation build and DocFX generation passed with zero warnings and errors. The generated overview contains the updated request path and all three diagram links and the database context cross-reference resolve.
+
+### CA-57 Make the test rationale discoverable
+
+The [test rationale guide](../guides/test-rationale.md) explains the purpose of complex and edge-case tests. Make it easy to find from the contributor docs and the test folder.
+
+- [x] Add the existing guide to the DocFX contributor sidebar and verify that it opens in the generated site.
+- [x] Link to the existing guide from the [tests README](../../tests/README.md) and verify that the relative link resolves.
+
+**Completion** DocFX built with zero warnings and errors. Verified that the generated contributor sidebar links to the rendered guide and that the relative link in the tests README resolves.
+
 ### CA-45 Explore periodic review-limit enforcement
 
 
@@ -479,6 +499,8 @@ Let an editor create an actor while adding a movie or editing its cast. Save the
 - Abundance of unit tests.
 - Integration tests.
 - Agentic AI steering.
+- Feature: Add and edit a cast to movies.
+- Feature: Add actors.
 
 **Completion** Pending.
 

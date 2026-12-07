@@ -169,6 +169,9 @@ Do not rewrite unrelated code or perform broad refactoring without justification
 
 When creating a backlog, use the [ICE backlog template](docs/templates/ICE-BACKLOG.md) for scoring, status, and acceptance criteria. Follow the format of an existing backlog when updating it.
 
+- Keep active backlog files directly in [docs/backlog/](docs/backlog/). For a specific task, start with the relevant ticket and its prerequisites.
+- When a backlog closes, move the whole file to [docs/backlog/archive/](docs/backlog/archive/) and update links to and from it. Consult archived backlogs when you need historical context, a past decision, or verification evidence.
+
 ### Codex commit identity
 
 - For every commit Codex creates, use the subject prefix `Codex:` and set both the Git author and committer to `Codex <codex@local.invalid>`. Set the identity for the commit command only.

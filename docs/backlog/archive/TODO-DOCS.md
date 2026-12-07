@@ -10,7 +10,7 @@ Source edits are limited to C# XML documentation and explanatory comments. DocFX
 
 ## Prioritization
 
-Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Start with higher-scoring items where dependencies allow. Statuses follow the [ICE backlog template](templates/ICE-BACKLOG.md). DOC-01 through DOC-09 were approved for this pass.
+Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Start with higher-scoring items where dependencies allow. Statuses follow the [ICE backlog template](../../templates/ICE-BACKLOG.md). DOC-01 through DOC-09 were approved for this pass.
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -30,7 +30,7 @@ Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Start wit
 | DOC-14 | Draw the cast assignment UML sequence diagram | 7 | 9 | 7 | 441 | Done |
 | DOC-15 | Write the architecture overview and organize navigation | 8 | 9 | 7 | 504 | Done |
 | DOC-16 | Review and organize agent instructions | 7 | 8 | 7 | 392 | Done |
-| DOC-17 | Publish the merged DocFX site on GitHub Pages | 9 | 9 | 7 | 567 | In progress |
+| DOC-17 | Publish the merged DocFX site on GitHub Pages | 9 | 9 | 7 | 567 | Done |
 
 ## Backlog items
 
@@ -195,7 +195,7 @@ Add a short architecture entry point and update the Docs README and DocFX naviga
 
 Generated the DocFX site and checked that the overview, diagrams, API reference, and three guides were present.
 
-The [repository README](../README.md#documentation) now links directly to the DocFX site and the GitHub-rendered Mermaid diagrams.
+The [repository README](../../../README.md#documentation) now links directly to the DocFX site and the GitHub-rendered Mermaid diagrams.
 
 Added separate tables of contents for Architecture and Contributor guides. Verified that every page in both sections points to its generated sidebar, with the overview and diagram links in the Architecture sidebar.
 

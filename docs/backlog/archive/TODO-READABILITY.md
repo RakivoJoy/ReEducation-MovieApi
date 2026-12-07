@@ -4,7 +4,7 @@ Make MovieApi easier for a mid-level engineer to read and change. Keep the curre
 
 ## Prioritization
 
-Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Use the [ICE backlog template](templates/ICE-BACKLOG.md) for status and acceptance criteria. Work on one item at a time and commit each item's implementation and backlog update together.
+Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Use the [ICE backlog template](../../templates/ICE-BACKLOG.md) for status and acceptance criteria. Work on one item at a time and commit each item's implementation and backlog update together.
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -19,7 +19,7 @@ Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Use the [
 
 ### READ-01 Make movie read queries easier to scan
 
-Improve the structure of the catalog filters and the nested detail projection in [MoviesController](../src/MovieApi.Presentation/Controllers/MoviesController.cs). Make the summary, optional details, reviews, and cast visually distinct. Keep the projection in EF's query expression and explain why the two collections use a split query. [SOLID-04](TODO-SOLID.md#solid-04-move-movie-read-projections-into-a-focused-query-class) remains deferred until a separate query class has a clear purpose.
+Improve the structure of the catalog filters and the nested detail projection in [MoviesController](../../../src/MovieApi.Presentation/Controllers/MoviesController.cs). Make the summary, optional details, reviews, and cast visually distinct. Keep the projection in EF's query expression and explain why the two collections use a split query. [SOLID-04](TODO-SOLID.md#solid-04-move-movie-read-projections-into-a-focused-query-class) remains deferred until a separate query class has a clear purpose.
 
 **Acceptance criteria**
 
@@ -32,7 +32,7 @@ Verified both detail routes preserve absent details and return reviews and cast 
 
 ### READ-02 Separate cast assignment decisions from database writes
 
-In [CastAssignmentService](../src/MovieApi/Services/CastAssignmentService.cs), make the new-link and existing-link paths easy to follow. Use focused private methods where they help name the two operations. Explain why insert constraint failures can follow successful prechecks and why the conditional write includes a null-role predicate.
+In [CastAssignmentService](../../../src/MovieApi/Services/CastAssignmentService.cs), make the new-link and existing-link paths easy to follow. Use focused private methods where they help name the two operations. Explain why insert constraint failures can follow successful prechecks and why the conditional write includes a null-role predicate.
 
 **Acceptance criteria**
 
@@ -45,7 +45,7 @@ Verified create, update, conflict, and missing-resource outcomes, including a ne
 
 ### READ-03 Clarify movie write paths and concurrency handling
 
-Review create, update, and delete in [MoviesController](../src/MovieApi.Presentation/Controllers/MoviesController.cs). Make the order of validation, persistence, and response clear. Replace comments that narrate basic EF calls with explanations of decisions such as the follow-up lookup after a concurrent update failure.
+Review create, update, and delete in [MoviesController](../../../src/MovieApi.Presentation/Controllers/MoviesController.cs). Make the order of validation, persistence, and response clear. Replace comments that narrate basic EF calls with explanations of decisions such as the follow-up lookup after a concurrent update failure.
 
 **Acceptance criteria**
 
@@ -58,7 +58,7 @@ Verified create and its Location, update and relationship preservation, delete, 
 
 ### READ-04 Clarify review collection and creation behavior
 
-Make it clear in [ReviewsController](../src/MovieApi.Presentation/Controllers/ReviewsController.cs) why the collection query starts from the movie and why creation checks the movie again after SQL Server reports a constraint failure. Keep unrelated constraint failures visible.
+Make it clear in [ReviewsController](../../../src/MovieApi.Presentation/Controllers/ReviewsController.cs) why the collection query starts from the movie and why creation checks the movie again after SQL Server reports a constraint failure. Keep unrelated constraint failures visible.
 
 **Acceptance criteria**
 
@@ -71,7 +71,7 @@ Verified empty versus missing review collections, the existing review lifecycle 
 
 ### READ-05 Separate startup setup from the seed transaction
 
-In [SeedDataExtensions](../src/MovieApi/Extensions/SeedDataExtensions.cs), make the development guard, migration, and transactional catalog insert readable as distinct steps. Keep the SQL Server lock configuration close to its transaction and document the lock's lifetime and purpose.
+In [SeedDataExtensions](../../../src/MovieApi/Extensions/SeedDataExtensions.cs), make the development guard, migration, and transactional catalog insert readable as distinct steps. Keep the SQL Server lock configuration close to its transaction and document the lock's lifetime and purpose.
 
 **Acceptance criteria**
 
@@ -84,7 +84,7 @@ Verified concurrent startup, preservation of existing movies, and that disabled 
 
 ### READ-06 Organize SQL Server API tests around the resources they exercise
 
-After the production refactors, split the mixed [MoviesApiTests](../tests/MovieApi.IntegrationTests/MoviesApiTests.cs) into focused groups where it improves navigation. Keep the existing host and isolated database lifecycle. Share setup only where the groups genuinely use the same setup.
+After the production refactors, split the mixed [MoviesApiTests](../../../tests/MovieApi.IntegrationTests/MoviesApiTests.cs) into focused groups where it improves navigation. Keep the existing host and isolated database lifecycle. Share setup only where the groups genuinely use the same setup.
 
 **Acceptance criteria**
 

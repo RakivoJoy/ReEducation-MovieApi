@@ -19,6 +19,7 @@ Open `/movies` for the Blazor catalog or `/swagger` for the API. Run `dotnet tes
 
 - [Architecture overview and diagrams](docs/architecture/overview.md)
 - [Decision records and contributor docs](docs/README.md)
+- [Active development backlogs](docs/backlog/)
 - [Practice pagination](docs/guides/pagination-practice.md)
 - [Manual regression checklist](docs/guides/manual-regression-tests.md)
 - [DocFX site and C# API reference](https://rakivojoy.github.io/ReEducation-MovieApi/)
