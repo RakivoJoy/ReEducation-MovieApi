@@ -98,7 +98,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
 | CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | Done |
 | CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | Done |
-| CA-55 | After Phase 4 | CA-53, CA-54 | Create an actor from the cast editor | 8 | 9 | 6 | 432 | In progress |
+| CA-55 | After Phase 4 | CA-53, CA-54 | Create an actor from the cast editor | 8 | 9 | 6 | 432 | Done |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
 
@@ -461,9 +461,11 @@ Give signed-in editors an Edit cast action on movie details. Reuse the create fo
 
 Let an editor create an actor while adding a movie or editing its cast. Save the actor profile independently and select it in a new draft cast row.
 
-- [ ] Both cast forms can create and select an actor without losing draft movie fields, roles, or existing selections.
-- [ ] The actor appears in the saved movie's cast after the editor enters a role and saves.
-- [ ] Invalid actor details, missing antiforgery tokens, and unauthorized requests create no actor.
+- [x] Both cast forms can create and select an actor without losing draft movie fields, roles, or existing selections.
+- [x] The actor appears in the saved movie's cast after the editor enters a role and saves.
+- [x] Invalid actor details, missing antiforgery tokens, and unauthorized requests create no actor.
+
+**Completion** The CI-mode Release suite passed 238 tests with two existing skips. Authorization, antiforgery, and input validation tests verified that rejected requests create no actor. Headless Chrome verified both published cast forms, including preserving the draft and saving the newly created actor in the cast.
 
 ### CA-45 Explore periodic review-limit enforcement
 
