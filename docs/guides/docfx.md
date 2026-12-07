@@ -1,14 +1,17 @@
 # Generate and maintain DocFX documentation
 
-From the repository root with the .NET 10 SDK, run:
+On Windows with the .NET 10 SDK, run `.\scripts\gen-docfx.bat` from the repository root. You can also launch it using its full path from another directory. Open [http://localhost:8080](http://localhost:8080) once DocFX starts serving, and press **Ctrl+C** to stop the server.
+
+To run the same steps manually, use these commands from the repository root:
 
 ```powershell
 dotnet tool restore
 dotnet build src/MovieApi/MovieApi.csproj --configuration Release -p:GenerateDocumentationFile=true -p:NoWarn=1591
 dotnet docfx docs/docfx.json
+dotnet docfx serve docs/_site
 ```
 
-The tool version is pinned in `.config/dotnet-tools.json`. Build the host first so the SDK compiles Razor and writes XML documentation for the host, Core, Data, and Presentation assemblies. DocFX reads those compiled outputs and generates API metadata into `docs/api/` and HTML into `docs/_site/`. Run `dotnet docfx serve docs/_site` to preview locally.
+The tool version is pinned in `.config/dotnet-tools.json`. Build the host first so the SDK compiles Razor and writes XML documentation for the host, Core, Data, and Presentation assemblies. DocFX reads those compiled outputs and generates API metadata into `docs/api/` and HTML into `docs/_site/`.
 
 On a pull request, add `gen-docfx`, open the **DocFX** Actions run, and download **movieapi-docfx** under **Artifacts**. Extract it before serving the site locally.
 
