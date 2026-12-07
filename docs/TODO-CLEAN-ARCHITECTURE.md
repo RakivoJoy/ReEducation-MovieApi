@@ -96,7 +96,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Done |
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
-| CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | In progress |
+| CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | Done |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
 
@@ -441,8 +441,10 @@ Review tests whose purpose or setup takes time to understand. Start with the act
 
 Let a signed-in editor select existing actors and assign roles in the create form. Save the movie and its cast together.
 
-- [ ] An editor can create a movie with zero or more cast members and see the saved cast on its details page.
-- [ ] Invalid roles, duplicate or missing actors, and cast above the documentary limit leave the database unchanged.
+- [x] An editor can create a movie with zero or more cast members and see the saved cast on its details page.
+- [x] Invalid roles, duplicate or missing actors, and cast above the documentary limit leave the database unchanged.
+
+**Completion** The Release suite passed 224 tests with two existing skips. Form tests verified saving the cast with the movie and rejecting invalid submissions without inserting either.
 
 ### CA-45 Explore periodic review-limit enforcement
 
