@@ -26,8 +26,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Register Razor components for static requests and opt-in interactive server components.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
+var developmentSignIn = new DevelopmentEditorSignIn(builder.Environment.IsDevelopment()
+    && builder.Configuration.GetValue<bool>("DevelopmentAuth:Enabled"));
+builder.Services.AddSingleton(developmentSignIn);
+
 var entraWeb = builder.Configuration.GetSection("EntraWeb");
-var webSignInConfigured = Guid.TryParse(entraWeb["TenantId"], out var webTenantId)
+var webSignInConfigured = !developmentSignIn.Enabled
+    && Guid.TryParse(entraWeb["TenantId"], out var webTenantId)
     && webTenantId != Guid.Empty
     && Guid.TryParse(entraWeb["ClientId"], out var webClientId)
     && webClientId != Guid.Empty;
@@ -51,7 +56,7 @@ if (webSignInConfigured)
 }
 else
 {
-    // The catalog can run locally before a tenant is configured. No local identities are issued.
+    // The browser uses the cookie handler for public browsing and optional development sign-in.
     authentication.AddCookie();
 }
 
@@ -63,6 +68,19 @@ builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefa
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.Path = "/";
     options.LoginPath = "/account/sign-in";
+    var validatePrincipal = options.Events.OnValidatePrincipal;
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        // A cookie issued by a previous development run can still be present after a restart.
+        if (!developmentSignIn.Enabled && context.Properties.Items.ContainsKey(DevelopmentEditorSignIn.TicketMarker))
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return;
+        }
+
+        await validatePrincipal(context);
+    };
     options.Events.OnRedirectToAccessDenied = context =>
     {
         // A signed-in viewer can authenticate successfully and still lack editor access.
@@ -87,7 +105,7 @@ authentication.AddJwtBearer(options =>
     options.TokenValidationParameters.RoleClaimType = "roles";
 });
 
-// A browser editor needs a valid session cookie and an app role assigned in Entra.
+// The browser policy requires a valid session cookie with the catalog editor role.
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(CatalogAuthorization.BrowserEditorPolicy, policy => policy
         .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -148,11 +166,25 @@ app.UseAntiforgery();
 
 app.MapControllers();
 // The return URL is fixed by the app so a sign-in request cannot redirect to an external site.
-app.MapGet("/account/sign-in", () => webSignInConfigured
-    ? Results.Challenge(new AuthenticationProperties { RedirectUri = "/movies" },
-        [OpenIdConnectDefaults.AuthenticationScheme])
-    : Results.Text("Entra sign-in has not been configured.", statusCode: StatusCodes.Status503ServiceUnavailable))
-    .ExcludeFromDescription();
+if (developmentSignIn.Enabled)
+{
+    // A cookie challenge sends an anonymous browser to the catalog, where it can submit the local sign-in form.
+    app.MapGet("/account/sign-in", () => Results.Redirect("/movies")).ExcludeFromDescription();
+    app.MapPost("/account/sign-in", async (HttpContext context, IAntiforgery antiforgery) =>
+    {
+        return await antiforgery.IsRequestValidAsync(context)
+            ? DevelopmentEditorSignIn.CreateSignInResult()
+            : Results.BadRequest();
+    }).ExcludeFromDescription();
+}
+else
+{
+    app.MapGet("/account/sign-in", () => webSignInConfigured
+        ? Results.Challenge(new AuthenticationProperties { RedirectUri = "/movies" },
+            [OpenIdConnectDefaults.AuthenticationScheme])
+        : Results.Text("Entra sign-in has not been configured.", statusCode: StatusCodes.Status503ServiceUnavailable))
+        .ExcludeFromDescription();
+}
 
 // Sign-out changes session state, so it requires a POST with a valid antiforgery token.
 app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antiforgery) =>

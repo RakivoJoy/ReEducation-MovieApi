@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
@@ -103,6 +104,43 @@ public class BlazorSignInTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Theory]
+    [InlineData("Development", "false")]
+    [InlineData("Production", "true")]
+    [InlineData("Staging", "true")]
+    public async Task LocalSignInRouteRequiresDevelopmentAndTheToggle(string environment, string enabled)
+    {
+        // Arrange
+        using var app = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment(environment);
+            builder.UseSetting("DevelopmentAuth:Enabled", enabled);
+        });
+        using var client = CreateClient(app);
+
+        // Act
+        using var response = await client.PostAsync("/account/sign-in", content: null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    [Fact]
+    public async Task LocalSignInRejectsPostsWithoutAnAntiforgeryToken()
+    {
+        // Arrange
+        using var app = factory.WithWebHostBuilder(builder => builder.UseSetting("DevelopmentAuth:Enabled", "true"));
+        using var client = CreateClient(app);
+
+        // Act
+        using var response = await client.PostAsync("/account/sign-in", content: null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    [Theory]
     [InlineData(false, false, false)]
     [InlineData(true, false, false)]
     [InlineData(true, true, true)]
@@ -151,6 +189,7 @@ public class BlazorSignInTests(WebApplicationFactory<Program> factory)
         // Arrange
         using var app = factory.WithWebHostBuilder(builder =>
         {
+            builder.UseSetting("DevelopmentAuth:Enabled", "false");
             builder.UseSetting("EntraWeb:Instance", "https://login.microsoftonline.com/");
             builder.UseSetting("EntraWeb:TenantId", "7faa5240-a562-430f-a2f7-faa4959079cd");
             builder.UseSetting("EntraWeb:ClientId", "5359b0a7-6a18-43c3-a20d-4701415ecfd0");
