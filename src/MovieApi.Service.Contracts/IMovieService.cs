@@ -17,6 +17,12 @@ public interface IMovieService
     Task<MovieDto?> FindSummaryAsync(int id, CancellationToken cancellationToken);
     Task<MovieDetailDto?> FindDetailAsync(int id, CancellationToken cancellationToken);
     Task<string[]> ListGenreNamesAsync(CancellationToken cancellationToken);
+    Task<ActorDto[]> ListCastActorsAsync(CancellationToken cancellationToken);
+    Task<CastEditState?> FindCastForEditAsync(int id, CancellationToken cancellationToken);
+    Task<MovieWriteResult> UpdateCastAsync(int id, Guid version, IReadOnlyList<CastEntry> cast,
+        CancellationToken cancellationToken);
+    Task<MovieWriteResult> CreateWithCastAsync(MovieCreateDto input, IReadOnlyList<CastEntry> cast,
+        CancellationToken cancellationToken);
     Task<MovieWriteResult> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken);
     Task<MovieWriteResult> UpdateAsync(int id, MovieUpdateDto request, CancellationToken cancellationToken);
     /// <summary>Updates a movie and its details if the supplied edit succeeds on a detached model.</summary>

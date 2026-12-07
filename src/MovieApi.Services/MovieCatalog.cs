@@ -38,7 +38,77 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
     public Task<string[]> ListGenreNamesAsync(CancellationToken cancellationToken) =>
         work.Movies.ListGenreNamesAsync(cancellationToken);
 
-    public async Task<MovieWriteResult> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken)
+    public Task<ActorDto[]> ListCastActorsAsync(CancellationToken cancellationToken) =>
+        work.Actors.ListForCastAsync(cancellationToken);
+
+    public async Task<CastEditState?> FindCastForEditAsync(int id, CancellationToken cancellationToken)
+    {
+        var movie = await work.Movies.FindWithCastForUpdateAsync(id, cancellationToken);
+        return movie is null ? null : new CastEditState(movie.Title, movie.CatalogVersion,
+            movie.Cast.OrderBy(member => member.ActorId)
+                .Select(member => new CastEntry { ActorId = member.ActorId, Role = member.Role }).ToArray());
+    }
+
+    public async Task<MovieWriteResult> UpdateCastAsync(int id, Guid version, IReadOnlyList<CastEntry> cast,
+        CancellationToken cancellationToken)
+    {
+        var movie = await work.Movies.FindWithCastForUpdateAsync(id, cancellationToken);
+        if (movie is null)
+        {
+            return new(MovieWriteStatus.Missing);
+        }
+
+        if (movie.CatalogVersion != version)
+        {
+            return new(MovieWriteStatus.Conflict);
+        }
+
+        var unassigned = movie.Cast.Where(member => member.Role is null).Select(member => member.ActorId).ToHashSet();
+        var error = await ValidateCastAsync(cast, movie.Genres, cancellationToken, unassigned);
+        if (error is not null)
+        {
+            return new(MovieWriteStatus.InvalidCast, CastError: error);
+        }
+
+        var requested = cast.ToDictionary(member => member.ActorId);
+        foreach (var member in movie.Cast.ToArray())
+        {
+            if (requested.Remove(member.ActorId, out var entry))
+            {
+                member.Role = string.IsNullOrWhiteSpace(entry.Role) ? null : entry.Role.Trim();
+            }
+            else
+            {
+                movie.Cast.Remove(member);
+            }
+        }
+
+        foreach (var entry in requested.Values)
+        {
+            movie.Cast.Add(new MovieActor { ActorId = entry.ActorId, Role = entry.Role!.Trim() });
+        }
+
+        movie.CatalogVersion = Guid.NewGuid();
+        try
+        {
+            await work.CompleteAsync(cancellationToken);
+            return new(MovieWriteStatus.Saved);
+        }
+        catch (PersistenceConcurrencyException)
+        {
+            return new(MovieWriteStatus.Conflict);
+        }
+        catch (CastActorMissingException exception)
+        {
+            return new(MovieWriteStatus.InvalidCast, CastError: exception.Message);
+        }
+    }
+
+    public Task<MovieWriteResult> CreateAsync(MovieCreateDto input, CancellationToken cancellationToken) =>
+        CreateWithCastAsync(input, [], cancellationToken);
+
+    public async Task<MovieWriteResult> CreateWithCastAsync(MovieCreateDto input, IReadOnlyList<CastEntry> cast,
+        CancellationToken cancellationToken)
     {
         var (genres, error) = await ResolveGenresAsync(input.Genres, cancellationToken);
         if (error is not null)
@@ -58,6 +128,17 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
             movie.Genres.Add(genre);
         }
 
+        var castError = await ValidateCastAsync(cast, genres, cancellationToken);
+        if (castError is not null)
+        {
+            return new(MovieWriteStatus.InvalidCast, CastError: castError);
+        }
+
+        foreach (var member in cast)
+        {
+            movie.Cast.Add(new MovieActor { ActorId = member.ActorId, Role = member.Role!.Trim() });
+        }
+
         work.Movies.Add(movie);
         try
         {
@@ -66,6 +147,10 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         catch (DuplicateMovieTitleException)
         {
             return new(MovieWriteStatus.DuplicateTitle);
+        }
+        catch (CastActorMissingException exception)
+        {
+            return new(MovieWriteStatus.InvalidCast, CastError: exception.Message);
         }
 
         var names = movie.Genres.Select(genre => genre.Name).Order(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -210,6 +295,38 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         }
 
         return new(MovieWriteStatus.Saved);
+    }
+
+    private async Task<string?> ValidateCastAsync(IReadOnlyList<CastEntry> cast, IEnumerable<Genre> genres,
+        CancellationToken cancellationToken, HashSet<int>? unassigned = null)
+    {
+        if (cast.Count == 0)
+        {
+            return null;
+        }
+
+        if (IsDocumentary(genres) && cast.Count > DocumentaryCastLimit)
+        {
+            return $"A documentary can have at most {DocumentaryCastLimit} cast members.";
+        }
+
+        if (cast.Any(member => member is null || member.ActorId <= 0 ||
+            (string.IsNullOrWhiteSpace(member.Role)
+                ? unassigned?.Contains(member.ActorId) != true
+                : member.Role.Trim().Length > 200)))
+        {
+            return "Choose an actor and enter a role of 1 to 200 characters on each cast row.";
+        }
+
+        var ids = cast.Select(member => member.ActorId).Distinct().ToArray();
+        if (ids.Length != cast.Count)
+        {
+            return "An actor can appear only once in the cast.";
+        }
+
+        return await work.Actors.CountMatchingAsync(ids, cancellationToken) == ids.Length
+            ? null
+            : "One or more selected actors no longer exist.";
     }
 
     private static bool IsDocumentary(IEnumerable<Genre> genres) =>

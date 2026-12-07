@@ -56,11 +56,13 @@ public sealed class CastAssignmentRepository(MovieDbContext context) : ICastAssi
                 return CastAssignmentResult.LimitReached;
             }
 
-            result = await CreateCastLinkAsync(movie, actorId, role, cancellationToken);
+            context.MovieActors.Add(new MovieActor { MovieId = movie.Id, ActorId = actorId, Role = role });
+            result = await SaveCastChangeAsync(movie, CastAssignmentResult.Created, cancellationToken);
         }
         else if (castMember.Role is null)
         {
-            result = await FillUnassignedRoleAsync(movieId, actorId, role, cancellationToken);
+            castMember.Role = role;
+            result = await SaveCastChangeAsync(movie, CastAssignmentResult.Updated, cancellationToken);
         }
         else
         {
@@ -78,12 +80,11 @@ public sealed class CastAssignmentRepository(MovieDbContext context) : ICastAssi
     public Task<int> CountAsync(int movieId, CancellationToken cancellationToken) =>
         context.MovieActors.CountAsync(member => member.MovieId == movieId, cancellationToken);
 
-    private async Task<CastAssignmentResult> CreateCastLinkAsync(
-        Movie movie, int actorId, string role, CancellationToken cancellationToken)
+    private async Task<CastAssignmentResult> SaveCastChangeAsync(
+        Movie movie, CastAssignmentResult success, CancellationToken cancellationToken)
     {
-        // The movie version ties the cast count to any concurrent change of genre.
+        // Both link and role changes invalidate stale movie and cast edits.
         movie.CatalogVersion = Guid.NewGuid();
-        context.MovieActors.Add(new MovieActor { MovieId = movie.Id, ActorId = actorId, Role = role });
         try
         {
             await context.SaveChangesAsync(cancellationToken);
@@ -106,24 +107,6 @@ public sealed class CastAssignmentRepository(MovieDbContext context) : ICastAssi
             return CastAssignmentResult.ResourceMissing;
         }
 
-        return CastAssignmentResult.Created;
-    }
-
-    private async Task<CastAssignmentResult> FillUnassignedRoleAsync(
-        int movieId, int actorId, string role, CancellationToken cancellationToken)
-    {
-        // The null predicate prevents a concurrent request from overwriting a role.
-        var updated = await context.MovieActors
-            .Where(member => member.MovieId == movieId && member.ActorId == actorId && member.Role == null)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(member => member.Role, role), cancellationToken);
-        if (updated > 0)
-        {
-            return CastAssignmentResult.Updated;
-        }
-
-        return await context.MovieActors.AnyAsync(
-            member => member.MovieId == movieId && member.ActorId == actorId, cancellationToken)
-            ? CastAssignmentResult.RoleAlreadyAssigned
-            : CastAssignmentResult.ResourceMissing;
+        return success;
     }
 }

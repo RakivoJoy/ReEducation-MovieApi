@@ -1,0 +1,194 @@
+@using System.Collections.Generic
+@using System.Linq
+@using System.Globalization
+@using System.Net.Http
+@using System.Threading.Tasks
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+@inject NavigationManager Navigation
+
+<fieldset>
+    <legend>Cast</legend>
+    @if (Actors.Count == 0)
+    {
+        <p>There are no actors in the catalog yet.</p>
+    }
+    @for (var index = 0; index < rows.Count; index++)
+    {
+        var row = rows[index];
+        @* The movie form also submits these inputs through their form attribute. *@
+        <div @key="row">
+            <label>
+                Actor
+                <select form="@MovieFormId" name="@($"Cast[{index}].ActorId")" @bind="row.ActorId" required>
+                    <option value="" disabled>Select an actor</option>
+                    @foreach (var actor in Actors)
+                    {
+                        <option value="@actor.Key">@actor.Value</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Role
+                <input form="@MovieFormId" name="@($"Cast[{index}].Role")" @bind="row.Role" @bind:event="oninput"
+                       maxlength="200" required="@(!row.CanKeepUnassignedRole)" />
+            </label>
+            <button type="button" disabled="@(!interactive)" @onclick="() => rows.Remove(row)">Remove</button>
+        </div>
+    }
+    <button type="button" disabled="@(!interactive || Actors.Count == 0)" @onclick="AddRow">Add cast member</button>
+    @if (!showActorForm)
+    {
+        <button type="button" disabled="@(!interactive)" @onclick="OpenActorForm">Create actor</button>
+    }
+</fieldset>
+@if (showActorForm)
+{
+    <form @onsubmit="CreateActorAsync" @onsubmit:preventDefault>
+        <fieldset disabled="@savingActor">
+            <legend>New actor</legend>
+            <label>
+                Name
+                <input @bind="actorName" @bind:event="oninput" required maxlength="200" />
+            </label>
+            <label>
+                Birth year
+                <input type="number" @bind="actorBirthYear" @bind:event="oninput" required min="1" max="2100" />
+            </label>
+            <button type="submit">Save actor</button>
+            <button type="button" @onclick="CloseActorForm">Cancel new actor</button>
+        </fieldset>
+        @if (actorError is not null)
+        {
+            <p role="alert">@actorError</p>
+        }
+    </form>
+}
+@if (actorStatus is not null)
+{
+    <p role="status">@actorStatus</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Dictionary<int, string> Actors { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public CastRow[] InitialRows { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public string MovieFormId { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? ActorFormTokenName { get; set; }
+
+    [Parameter]
+    public string? ActorFormToken { get; set; }
+
+    private List<CastRow> rows = [];
+    private bool interactive;
+    private bool showActorForm;
+    private bool savingActor;
+    private string? actorName;
+    private int? actorBirthYear;
+    private string? actorError;
+    private string? actorStatus;
+
+    protected override void OnInitialized() =>
+        rows = InitialRows.Select(row => new CastRow
+        {
+            ActorId = row.ActorId,
+            Role = row.Role,
+            UnassignedActorId = row.UnassignedActorId
+        }).ToList();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            interactive = true;
+            StateHasChanged();
+        }
+    }
+
+    private void AddRow() => rows.Add(new CastRow());
+
+    private void OpenActorForm()
+    {
+        actorStatus = null;
+        showActorForm = true;
+    }
+
+    private void CloseActorForm()
+    {
+        actorName = null;
+        actorBirthYear = null;
+        actorError = null;
+        showActorForm = false;
+    }
+
+    private async Task CreateActorAsync()
+    {
+        if (savingActor)
+        {
+            return;
+        }
+
+        if (actorName?.Trim() is not { Length: > 0 and <= 200 } name ||
+            actorBirthYear is not int birthYear || birthYear is < 1 or > 2100)
+        {
+            actorError = "Enter an actor name and a birth year between 1 and 2100.";
+            return;
+        }
+
+        if (ActorFormTokenName is null || ActorFormToken is null)
+        {
+            actorError = "Reload the page before creating an actor.";
+            return;
+        }
+
+        savingActor = true;
+        actorError = null;
+        try
+        {
+            using var client = new HttpClient();
+            using var input = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["Name"] = name,
+                ["BirthYear"] = birthYear.ToString(CultureInfo.InvariantCulture),
+                [ActorFormTokenName] = ActorFormToken
+            });
+            using var response = await client.PostAsync(Navigation.ToAbsoluteUri("movies/cast/actors"), input);
+            if (!response.IsSuccessStatusCode ||
+                !int.TryParse(await response.Content.ReadAsStringAsync(), NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var actorId) || actorId <= 0)
+            {
+                actorError = "Could not save the actor. Check the details and that you are still signed in.";
+                return;
+            }
+
+            Actors[actorId] = $"{name} ({birthYear})";
+            rows.Add(new CastRow { ActorId = actorId });
+            CloseActorForm();
+            actorStatus = $"{name} was saved. Enter their role, then save the movie or cast.";
+        }
+        catch (HttpRequestException)
+        {
+            actorError = "The actor request could not finish. Check your connection before trying again.";
+        }
+        finally
+        {
+            savingActor = false;
+        }
+    }
+
+    /// <summary>Holds the actor and role currently entered on a row of the cast form.</summary>
+    public sealed class CastRow
+    {
+        public int? ActorId { get; set; }
+        public string? Role { get; set; }
+        public int? UnassignedActorId { get; set; }
+        public bool CanKeepUnassignedRole => ActorId.HasValue && ActorId == UnassignedActorId;
+    }
+}

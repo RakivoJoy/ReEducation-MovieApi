@@ -116,6 +116,10 @@ public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
         await context.Movies.Include(movie => movie.Genres).Include(movie => movie.Details)
             .SingleOrDefaultAsync(movie => movie.Id == id, cancellationToken);
 
+    public Task<Movie?> FindWithCastForUpdateAsync(int id, CancellationToken cancellationToken) =>
+        context.Movies.Include(movie => movie.Genres).Include(movie => movie.Cast)
+            .SingleOrDefaultAsync(movie => movie.Id == id, cancellationToken);
+
     public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
         context.Movies.AnyAsync(movie => movie.Id == id, cancellationToken);
 

@@ -33,6 +33,18 @@ public sealed class UnitOfWork(
             throw new PersistenceConcurrencyException("A staged write conflicted with a concurrent database change.", exception);
         }
         catch (DbUpdateException exception) when (
+            exception.InnerException is SqlException { Number: 2627 } sqlException
+            && sqlException.Message.Contains("PK_MovieActor", StringComparison.Ordinal))
+        {
+            throw new PersistenceConcurrencyException("A cast link was added by another request.", exception);
+        }
+        catch (DbUpdateException exception) when (
+            exception.InnerException is SqlException { Number: 547 } sqlException
+            && sqlException.Message.Contains("FK_MovieActor_Actors_ActorId", StringComparison.Ordinal))
+        {
+            throw new CastActorMissingException("A selected actor no longer exists.", exception);
+        }
+        catch (DbUpdateException exception) when (
             exception.InnerException is SqlException { Number: SqlServerDuplicateIndexKey } sqlException
             && sqlException.Message.Contains($"'{MovieDbContext.UniqueMovieTitleIndex}'", StringComparison.Ordinal))
         {

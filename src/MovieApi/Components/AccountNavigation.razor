@@ -1,4 +1,5 @@
 @* Static navigation uses the authenticated principal for the current HTTP request. *@
+@inject DevelopmentEditorSignIn DevelopmentSignIn
 <nav aria-label="Main navigation">
     <a href="/movies">Movies</a>
     @if (RequestContext.User.Identity?.IsAuthenticated == true)
@@ -13,6 +14,13 @@
             @* AntiforgeryToken emits the hidden field paired with the antiforgery cookie. *@
             <AntiforgeryToken />
             <button type="submit">Sign out</button>
+        </form>
+    }
+    else if (DevelopmentSignIn.Enabled)
+    {
+        <form method="post" action="/account/sign-in">
+            <AntiforgeryToken />
+            <button type="submit">Sign in as local editor</button>
         </form>
     }
     else

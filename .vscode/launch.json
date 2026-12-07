@@ -5,6 +5,24 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Debug MovieApi (HTTPS, local editor)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "Build MovieApi",
+            "program": "${workspaceFolder}/src/MovieApi/bin/Debug/net10.0/MovieApi.dll",
+            "cwd": "${workspaceFolder}/src/MovieApi",
+            "launchSettingsProfile": "https",
+            "env": {
+                "DevelopmentAuth__Enabled": "true"
+            },
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+(https://\\S+)",
+                "uriFormat": "%s/movies"
+            }
+        },
+        {
             "name": "Debug MovieApi (HTTPS, default browser)",
             "type": "coreclr",
             "request": "launch",

@@ -3,10 +3,12 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <UserSecretsId>MovieApi-Development</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../MovieApi.Client/MovieApi.Client.csproj" />
     <ProjectReference Include="../MovieApi.Data/MovieApi.Data.csproj" />
     <ProjectReference Include="../MovieApi.Services/MovieApi.Services.csproj" />
     <ProjectReference Include="../MovieApi.Presentation/MovieApi.Presentation.csproj" />
@@ -14,6 +16,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.QuickGrid" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Identity.Web" Version="4.18.0" />

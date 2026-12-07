@@ -69,7 +69,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-21 | 2 | 4 services, 8 | Route the Blazor grid through a scoped read operation | 8 | 8 | 6 | 384 | Done |
 | CA-22 | 2 | 8 | Move controllers to Presentation | 9 | 9 | 7 | 567 | Done |
 | CA-23 | 2 | 9 | Map application failures to Problem Details | 10 | 9 | 7 | 630 | Done |
-| CA-47 | 2 | Phase checkpoint | Verify and record the Phase 2 handoff | 9 | 9 | 7 | 567 | In progress |
+| CA-47 | 2 | Phase checkpoint | Verify and record the Phase 2 handoff | 9 | 9 | 7 | 567 | Done |
 | CA-48 | Phase review | Planning | Review Phase 3 and reassess Phase 4 | 9 | 8 | 8 | 576 | Done |
 | CA-24 | 3 | 4 paging | Define pagination inputs and metadata | 9 | 9 | 8 | 648 | Done |
 | CA-25 | 3 | 4 paging | Page the movie list in SQL Server | 10 | 9 | 7 | 630 | Done |
@@ -96,8 +96,11 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Done |
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
-| CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
-| CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
+| CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | Done |
+| CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | Done |
+| CA-55 | After Phase 4 | CA-53, CA-54 | Create an actor from the cast editor | 8 | 9 | 6 | 432 | Done |
+| CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Skip |
+| CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Done |
 
 ## Tickets and acceptance criteria
 
@@ -436,15 +439,46 @@ Review tests whose purpose or setup takes time to understand. Start with the act
 
 **Completion** The integration test files explain the save interceptor, legacy migration fixtures, pagination and business-rule boundaries, and overlap in the cast and review tests. The actor-deletion test uses the host's existing migration step and retains the independent context that forces the failure. The CI-mode Release suite passed 213 cases with two existing classroom authorization skips.
 
+### CA-53 Add cast when creating a movie
+
+Let a signed-in editor select existing actors and assign roles in the create form. Save the movie and its cast together.
+
+- [x] An editor can create a movie with zero or more cast members and see the saved cast on its details page.
+- [x] Invalid roles, duplicate or missing actors, and cast above the documentary limit leave the database unchanged.
+
+**Completion** The Release suite passed 224 tests with two existing skips. Form tests verified saving the cast with the movie and rejecting invalid submissions without inserting either.
+
+### CA-54 Edit cast on an existing movie
+
+Give signed-in editors an Edit cast action on movie details. Reuse the create form's cast fields and preserve changes made by another editor.
+
+- [x] Editors can add actors, change roles, and remove cast members, including clearing the entire cast.
+- [x] The form rejects invalid cast, stale submissions, and unauthorized access without overwriting existing entries.
+
+**Completion** The CI-mode Release suite passed 232 tests with two existing skips. Form tests verified cast changes, clearing, authorization, malformed input, and stale submissions after an API write. A headless Chrome fixture verified that adding and removing rows preserves entered values and submits sequential field names.
+
+### CA-55 Create an actor from the cast editor
+
+Let an editor create an actor while adding a movie or editing its cast. Save the actor profile independently and select it in a new draft cast row.
+
+- [x] Both cast forms can create and select an actor without losing draft movie fields, roles, or existing selections.
+- [x] The actor appears in the saved movie's cast after the editor enters a role and saves.
+- [x] Invalid actor details, missing antiforgery tokens, and unauthorized requests create no actor.
+
+**Completion** The CI-mode Release suite passed 238 tests with two existing skips. Authorization, antiforgery, and input validation tests verified that rejected requests create no actor. Headless Chrome verified both published cast forms, including preserving the draft and saving the newly created actor in the cast.
+
 ### CA-45 Explore periodic review-limit enforcement
 
-- [ ] If separately approved, design and test a ten-minute worker and agree on deletion policy before removing any older reviews.
 
 **Completion** Pending.
 
 ### CA-46 Choose an elective course experiment
 
-- [ ] If separately approved, identify one course topic and define a small experiment with its own acceptance criteria.
+- Blazor implementation.
+- DocFX generation on PR or manual label assignment ('gen-docfx').
+- Abundance of unit tests.
+- Integration tests.
+- Agentic AI steering.
 
 **Completion** Pending.
 

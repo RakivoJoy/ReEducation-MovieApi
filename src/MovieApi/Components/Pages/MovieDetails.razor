@@ -34,6 +34,10 @@ else
     }
 
     <h2>Cast</h2>
+    @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
+    {
+        <p><a href="@($"/movies/{movie.Id}/cast/edit")">Edit cast</a></p>
+    }
     @if (movie.Actors.Count == 0)
     {
         <p>No cast listed.</p>
