@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/MovieApi.Client/MovieApi.Client.csproj" />
     <Project Path="src/MovieApi.Core/MovieApi.Core.csproj" />
     <Project Path="src/MovieApi.Data/MovieApi.Data.csproj" />
     <Project Path="src/MovieApi.Service.Contracts/MovieApi.Service.Contracts.csproj" />

@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using MovieApi.Client;
 using MovieApi.Components;
 using MovieApi.Data;
 using MovieApi.Extensions;
@@ -23,8 +24,9 @@ using MovieApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register Razor components for static requests and opt-in interactive server components.
-builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents()
+    .AddInteractiveWebAssemblyComponents();
 
 var developmentSignIn = new DevelopmentEditorSignIn(builder.Environment.IsDevelopment()
     && builder.Configuration.GetValue<bool>("DevelopmentAuth:Enabled"));
@@ -202,7 +204,10 @@ app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antifo
 }).RequireAuthorization().ExcludeFromDescription();
 // Discover the component routes in this assembly and render App as their shared HTML document.
 app.MapStaticAssets();
-app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode()
+    .AddInteractiveWebAssemblyRenderMode()
+    .AddAdditionalAssemblies(typeof(CastEditor).Assembly);
 
 // Complete optional development seeding before the application accepts requests.
 app.SeedData();

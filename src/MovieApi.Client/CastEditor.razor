@@ -1,0 +1,75 @@
+@using System.Collections.Generic
+@using System.Linq
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<fieldset>
+    <legend>Cast</legend>
+    @if (Actors.Count == 0)
+    {
+        <p>There are no actors in the catalog yet.</p>
+    }
+    @for (var index = 0; index < rows.Count; index++)
+    {
+        var row = rows[index];
+        @* The enclosing server form posts these indexed names as regular HTML controls. *@
+        <div @key="row">
+            <label>
+                Actor
+                <select name="@($"Cast[{index}].ActorId")" @bind="row.ActorId" required>
+                    <option value="" disabled>Select an actor</option>
+                    @foreach (var actor in Actors)
+                    {
+                        <option value="@actor.Key">@actor.Value</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Role
+                <input name="@($"Cast[{index}].Role")" @bind="row.Role" @bind:event="oninput"
+                       maxlength="200" required="@(!row.CanKeepUnassignedRole)" />
+            </label>
+            <button type="button" disabled="@(!interactive)" @onclick="() => rows.Remove(row)">Remove</button>
+        </div>
+    }
+    <button type="button" disabled="@(!interactive || Actors.Count == 0)" @onclick="AddRow">Add cast member</button>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired]
+    public Dictionary<int, string> Actors { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public CastRow[] InitialRows { get; set; } = [];
+
+    private List<CastRow> rows = [];
+    private bool interactive;
+
+    protected override void OnInitialized() =>
+        rows = InitialRows.Select(row => new CastRow
+        {
+            ActorId = row.ActorId,
+            Role = row.Role,
+            UnassignedActorId = row.UnassignedActorId
+        }).ToList();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            interactive = true;
+            StateHasChanged();
+        }
+    }
+
+    private void AddRow() => rows.Add(new CastRow());
+
+    /// <summary>Holds the actor and role currently entered on a row of the cast form.</summary>
+    public sealed class CastRow
+    {
+        public int? ActorId { get; set; }
+        public string? Role { get; set; }
+        public int? UnassignedActorId { get; set; }
+        public bool CanKeepUnassignedRole => ActorId.HasValue && ActorId == UnassignedActorId;
+    }
+}
