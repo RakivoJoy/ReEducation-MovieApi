@@ -87,7 +87,6 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Done |
 | CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Done |
 | CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Done |
-| CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | In progress |
 | CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Done |
 | CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Done |
 | CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Done |
@@ -98,6 +97,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Done |
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
 | CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | Done |
+| CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | Done |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
 
@@ -451,8 +451,10 @@ Let a signed-in editor select existing actors and assign roles in the create for
 
 Give signed-in editors an Edit cast action on movie details. Reuse the create form's cast fields and preserve changes made by another editor.
 
-- [ ] Editors can add actors, change roles, and remove cast members, including clearing the entire cast.
-- [ ] The form rejects invalid cast, stale submissions, and unauthorized access without overwriting existing entries.
+- [x] Editors can add actors, change roles, and remove cast members, including clearing the entire cast.
+- [x] The form rejects invalid cast, stale submissions, and unauthorized access without overwriting existing entries.
+
+**Completion** The CI-mode Release suite passed 232 tests with two existing skips. Form tests verified cast changes, clearing, authorization, malformed input, and stale submissions after an API write. A headless Chrome fixture verified that adding and removing rows preserves entered values and submits sequential field names.
 
 ### CA-45 Explore periodic review-limit enforcement
 
