@@ -96,6 +96,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Later |
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Done |
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
+| CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | In progress |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Later |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Later |
 
@@ -435,6 +436,13 @@ Review tests whose purpose or setup takes time to understand. Start with the act
 - [x] Flag tests whose purpose duplicates existing coverage. Simplify their setup only where the same regression is still exercised, and verify any changed tests with the Release suite.
 
 **Completion** The integration test files explain the save interceptor, legacy migration fixtures, pagination and business-rule boundaries, and overlap in the cast and review tests. The actor-deletion test uses the host's existing migration step and retains the independent context that forces the failure. The CI-mode Release suite passed 213 cases with two existing classroom authorization skips.
+
+### CA-53 Add cast when creating a movie
+
+Let a signed-in editor select existing actors and assign roles in the create form. Save the movie and its cast together.
+
+- [ ] An editor can create a movie with zero or more cast members and see the saved cast on its details page.
+- [ ] Invalid roles, duplicate or missing actors, and cast above the documentary limit leave the database unchanged.
 
 ### CA-45 Explore periodic review-limit enforcement
 
