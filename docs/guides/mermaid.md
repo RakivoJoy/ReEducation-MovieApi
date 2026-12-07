@@ -4,14 +4,20 @@ Use fenced `mermaid` blocks. Choose a class diagram for type dependencies, a seq
 
 ```mermaid
 classDiagram
-    MoviesController ..> CastAssignmentService
-    CastAssignmentService ..> MovieDbContext
+    MoviesController ..> IServiceManager
+    IServiceManager --> IMovieService
+    MovieCatalog ..|> IMovieService
 ```
 
 ```mermaid
 sequenceDiagram
-    MoviesController->>CastAssignmentService: AssignRoleAsync
-    CastAssignmentService-->>MoviesController: CastAssignmentResult
+    participant Controller as MoviesController
+    participant Catalog as MovieCatalog
+    participant Repository as CastAssignmentRepository
+    Controller->>Catalog: AssignRoleAsync via IServiceManager.Movies
+    Catalog->>Repository: AssignRoleAsync via IUnitOfWork.CastAssignments
+    Repository-->>Catalog: CastAssignmentResult
+    Catalog-->>Controller: CastAssignmentResult
 ```
 
 ```mermaid
