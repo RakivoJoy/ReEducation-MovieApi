@@ -2,8 +2,10 @@
 
 This walkthrough compares the repository and Unit of Work checkpoint with the service-layer changes. Movie reads and movie creation show where the responsibilities sit. [PR #26](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/26), [PR #27](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/27), [Clean Architecture backlog](../TODO-CLEAN-ARCHITECTURE.md)
 
+The first two diagrams show the Phase 2 checkpoints. See the [application UML](../architecture/application-uml.md) for the current service and repository dependencies.
+
 ## Before and after the service layer
-/// <inheritdoc />
+
 ```mermaid
 flowchart LR
     subgraph Before[PR #26 - repository and Unit of Work checkpoint]
@@ -56,14 +58,14 @@ sequenceDiagram
 
 The repository and Unit of Work receive the same scoped `MovieDbContext`. `Add` stages the entity, and `CompleteAsync` saves changes tracked by that context. The same mechanism lets a service stage changes through multiple repositories before saving them together. [MovieCatalog](../../src/MovieApi.Services/MovieCatalog.cs), [UnitOfWork](../../src/MovieApi.Data/UnitOfWork.cs)
 
-## Planned genre model
+## Genre model after Phase 3
 
-The current model stores one `Movie.Genre` string. CA-29–CA-32 plan to backfill that value into `MovieGenre` assignments and let movies share reusable `Genre` rows.
+At the Phase 2 checkpoint, each movie stored a single `Movie.Genre` string. Phase 3 migrated those values into reusable `Genres` rows and assigned them to movies through `MovieGenres`.
 
 ```mermaid
 erDiagram
-    Movie ||--|{ MovieGenre : has
-    Genre ||--o{ MovieGenre : appears_in
+    Movies ||--o{ MovieGenres : has
+    Genres ||--o{ MovieGenres : classifies
 ```
 
-Each assignment belongs to one movie and one genre. The application requires at least one genre per movie, and the planned unique `(MovieId, GenreId)` key prevents duplicate assignments. The existing single-name API filter will match movies that have that genre among their assignments. [Genre design and tickets](../TODO-CLEAN-ARCHITECTURE.md#design-decisions-for-review)
+Each assignment belongs to one movie and one genre. SQL Server permits zero or more assignments per movie and prevents duplicates with the composite primary key `(MovieId, GenreId)`. The movie service requires at least one existing genre on create and edit. The single-name API filter matches movies with that genre among their assignments. [SQL Server ER diagram](../architecture/database-erd.md) · [Genre design and tickets](../TODO-CLEAN-ARCHITECTURE.md#design-decisions-for-review)
