@@ -25,6 +25,7 @@ public interface IMovieRepository
     /// <summary>Returns a tracked movie with its current details and genre assignments for editing.</summary>
     ValueTask<Movie?> FindForUpdateAsync(int id, CancellationToken cancellationToken);
 
+    Task<Movie?> FindWithCastForUpdateAsync(int id, CancellationToken cancellationToken);
     Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);
     void Add(Movie movie);
     void Remove(Movie movie);

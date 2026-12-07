@@ -2,6 +2,7 @@
 @* Static page authorization runs on the server for both the GET and the submitted POST. *@
 @attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
 @using System.Collections.Generic
+@using System.Linq
 @using MovieApi.DTOs
 @using MovieApi.Service.Contracts
 @inject IMovieService Movies
@@ -33,6 +34,9 @@
     private ActorDto[] actors = [];
 
     [CascadingParameter]
+    private FormMappingContext? FormMapping { get; set; }
+
+    [CascadingParameter]
     private HttpContext RequestContext { get; set; } = default!;
 
     private EditContext editContext = default!;
@@ -59,6 +63,13 @@
 
     private async Task SaveAsync()
     {
+        if (FormMapping?.GetAllErrors("create-movie").Any() == true)
+        {
+            messages.Add(editContext.Field(string.Empty), "Check the submitted cast and try again.");
+            editContext.NotifyValidationStateChanged();
+            return;
+        }
+
         var result = await Movies.CreateWithCastAsync(Input, Cast, RequestContext.RequestAborted);
         if (result.Status == MovieWriteStatus.InvalidCast)
         {

@@ -1,0 +1,105 @@
+@page "/movies/{Id:int}/cast/edit"
+@attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@using MovieApi.DTOs
+@using MovieApi.Service.Contracts
+@inject IMovieService Movies
+@inject NavigationManager Navigation
+
+<PageTitle>Edit cast</PageTitle>
+@if (movie is not null)
+{
+    <h1>Edit cast for @movie.Title</h1>
+    <EditForm Model="@this" FormName="edit-cast" OnValidSubmit="SaveAsync">
+        <ValidationSummary />
+        <input type="hidden" name="Version" value="@Version" />
+        @if (error is not null)
+        {
+            <p role="alert">@error</p>
+        }
+        @if (conflict)
+        {
+            <p><a href="@($"/movies/{Id}/cast/edit")">Reload current cast</a></p>
+        }
+        <CastFields Actors="actors" Entries="Cast" AllowUnassigned="true" />
+        <button type="submit" disabled="@conflict">Save cast</button>
+        <a href="@($"/movies/{Id}")">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [CascadingParameter]
+    private FormMappingContext? FormMapping { get; set; }
+
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "edit-cast")]
+    private Guid Version { get; set; }
+
+    [SupplyParameterFromForm(FormName = "edit-cast")]
+    private List<CastEntry> Cast { get; set; } = default!;
+
+    private CastEditState? movie;
+    private ActorDto[] actors = [];
+    private string? error;
+    private bool conflict;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var cancellationToken = RequestContext.RequestAborted;
+        movie = await Movies.FindCastForEditAsync(Id, cancellationToken);
+        if (movie is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        if (HttpMethods.IsGet(RequestContext.Request.Method))
+        {
+            Cast = [.. movie.Entries];
+            Version = movie.Version;
+        }
+
+        Cast ??= [];
+        actors = await Movies.ListCastActorsAsync(cancellationToken);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (movie is null)
+        {
+            return;
+        }
+
+        if (FormMapping?.GetAllErrors("edit-cast").Any() == true)
+        {
+            error = "Check the submitted cast and try again.";
+            return;
+        }
+
+        var result = await Movies.UpdateCastAsync(Id, Version, Cast, RequestContext.RequestAborted);
+        switch (result.Status)
+        {
+            case MovieWriteStatus.Saved:
+                Navigation.NavigateTo($"/movies/{Id}");
+                break;
+            case MovieWriteStatus.InvalidCast:
+                error = result.CastError;
+                break;
+            case MovieWriteStatus.Conflict:
+                conflict = true;
+                error = "This movie changed after you opened the editor. Reload the current cast before saving.";
+                RequestContext.Response.StatusCode = StatusCodes.Status409Conflict;
+                break;
+            case MovieWriteStatus.Missing:
+                Navigation.NotFound();
+                break;
+        }
+    }
+}

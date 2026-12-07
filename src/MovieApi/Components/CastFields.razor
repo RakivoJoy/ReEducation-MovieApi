@@ -27,6 +27,9 @@
     [Parameter, EditorRequired]
     public IReadOnlyList<CastEntry> Entries { get; set; } = [];
 
+    [Parameter]
+    public bool AllowUnassigned { get; set; }
+
     private RenderFragment Row(int index, CastEntry entry) => @<div data-cast-row>
         <label>
             Actor
@@ -40,7 +43,7 @@
         </label>
         <label>
             Role
-            <input name="@($"Cast[{index}].Role")" data-cast-role value="@entry.Role" maxlength="200" required />
+            <input name="@($"Cast[{index}].Role")" data-cast-role value="@entry.Role" maxlength="200" required="@(!AllowUnassigned || entry.ActorId == 0 || !string.IsNullOrEmpty(entry.Role))" />
         </label>
         <button type="button" data-cast-remove>Remove</button>
     </div>;
