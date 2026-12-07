@@ -27,7 +27,7 @@ Open `https://localhost:7062/movies`. On a fresh local SQL Server database the D
 
 ## Read the exercise one commit at a time
 
-The learning backlog lives in `docs/TODO-BLAZOR.md`. Pick an item and look up its commit.
+The archived learning backlog lives in `docs/backlog/archive/TODO-BLAZOR.md`. Pick an item and look up its commit.
 
 ```powershell
 git log --oneline --grep='^BLAZOR-10 '

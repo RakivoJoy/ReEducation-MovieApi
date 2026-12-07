@@ -1,6 +1,6 @@
 # Clean Architecture Phase 2 walkthrough
 
-This walkthrough compares the repository and Unit of Work checkpoint with the service-layer changes. Movie reads and movie creation show where the responsibilities sit. [PR #26](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/26), [PR #27](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/27), [Clean Architecture backlog](../TODO-CLEAN-ARCHITECTURE.md)
+This walkthrough compares the repository and Unit of Work checkpoint with the service-layer changes. Movie reads and movie creation show where the responsibilities sit. [PR #26](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/26), [PR #27](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/27), [Clean Architecture backlog](../backlog/TODO-CLEAN-ARCHITECTURE.md)
 
 The first two diagrams show the Phase 2 checkpoints. See the [application UML](../architecture/application-uml.md) for the current service and repository dependencies.
 
@@ -68,4 +68,4 @@ erDiagram
     Genres ||--o{ MovieGenres : classifies
 ```
 
-Each assignment belongs to one movie and one genre. SQL Server permits zero or more assignments per movie and prevents duplicates with the composite primary key `(MovieId, GenreId)`. The movie service requires at least one existing genre on create and edit. The single-name API filter matches movies with that genre among their assignments. [SQL Server ER diagram](../architecture/database-erd.md) · [Genre design and tickets](../TODO-CLEAN-ARCHITECTURE.md#design-decisions-for-review)
+Each assignment belongs to one movie and one genre. SQL Server permits zero or more assignments per movie and prevents duplicates with the composite primary key `(MovieId, GenreId)`. The movie service requires at least one existing genre on create and edit. The single-name API filter matches movies with that genre among their assignments. [SQL Server ER diagram](../architecture/database-erd.md) · [Genre design and tickets](../backlog/TODO-CLEAN-ARCHITECTURE.md#design-decisions-for-review)

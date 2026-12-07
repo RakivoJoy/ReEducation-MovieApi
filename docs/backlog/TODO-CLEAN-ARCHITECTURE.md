@@ -1,6 +1,6 @@
 # MovieAPI Clean Architecture refactor backlog
 
-The source is [Övning 5: MovieAPI – Clean Architecture](course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
+The source is [Övning 5: MovieAPI – Clean Architecture](../course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
 
 ## Phase and PR checkpoints
 
@@ -42,7 +42,7 @@ CA-29 through CA-32 replace the scalar DTO contract from CA-03 and update the de
 
 ## ICE prioritization
 
-Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × Confidence × Ease**, each scored from 1 to 10. Follow phase prerequisites and use scores to prioritize independent work. Ready indicates a ticket that can start as soon as its phase is approved. Later indicates a dependency or optional item.
+Follow the [ICE backlog template](../templates/ICE-BACKLOG.md). **ICE = Impact × Confidence × Ease**, each scored from 1 to 10. Follow phase prerequisites and use scores to prioritize independent work. Ready indicates a ticket that can start as soon as its phase is approved. Later indicates a dependency or optional item.
 
 | ID | Phase | Del | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -385,13 +385,13 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 - [x] Use a database-backed unique rule and map duplicates to 409. Verify create, edit and PATCH, including concurrent writes. Detect legacy collisions explicitly during rollout.
 
-**Completion** The SQL Server index prevents duplicate titles under a consistent collation. The migration rejects legacy collisions and oversized titles before changing the schema. POST, PUT, and PATCH returned 409 for existing and concurrently inserted duplicates. The full Release suite passed 189 cases with two existing classroom authorization skips. [ADR 01](ADR/ADR-01-Unique-Movie-Titles.md) records the comparison and rollout checks.
+**Completion** The SQL Server index prevents duplicate titles under a consistent collation. The migration rejects legacy collisions and oversized titles before changing the schema. POST, PUT, and PATCH returned 409 for existing and concurrently inserted duplicates. The full Release suite passed 189 cases with two existing classroom authorization skips. [ADR 01](../ADR/ADR-01-Unique-Movie-Titles.md) records the comparison and rollout checks.
 
 ### CA-40 Define the protected JSON Patch contract
 
 - [x] Use the .NET 10 System.Text.Json JsonPatchDocument on an allowlisted request model. Accept application/json-patch+json. Confirm the editor policy protects the endpoint and document the allowed fields and operations.
 
-**Completion** The endpoint accepts `application/json-patch+json` and applies allowlisted replacements with the .NET 10 library. Sixteen Release PATCH cases passed, including explicit null for content rating and rejection of requests lacking the expected audience, write scope, or editor role. The [manual regression checklist](guides/manual-regression-tests.md#movie-patch) lists supported operations and fields.
+**Completion** The endpoint accepts `application/json-patch+json` and applies allowlisted replacements with the .NET 10 library. Sixteen Release PATCH cases passed, including explicit null for content rating and rejection of requests lacking the expected audience, write scope, or editor role. The [manual regression checklist](../guides/manual-regression-tests.md#movie-patch) lists supported operations and fields.
 
 ### CA-41 Apply movie and details changes together
 
@@ -427,7 +427,7 @@ The repository owner moved this documentation follow-up ahead of their CA-44 ref
 - [x] Move the Practice pagination walkthrough to `docs/guides/`, preserving the commands and expected results. Record the reasoning behind `X-Pagination` in a numbered ADR and link it to the guide.
 - [x] Move other feature details to decision records or guides as appropriate and verify the README links.
 
-**Completion** The root README links to the [local development guide](guides/local-development.md) and [pagination practice guide](guides/pagination-practice.md). [ADR 03](ADR/ADR-03-Pagination-Metadata.md) explains the header choice. Verified the README links, generated DocFX pages, and reciprocal pagination links. DocFX reported zero warnings and errors.
+**Completion** The root README links to the [local development guide](../guides/local-development.md) and [pagination practice guide](../guides/pagination-practice.md). [ADR 03](../ADR/ADR-03-Pagination-Metadata.md) explains the header choice. Verified the README links, generated DocFX pages, and reciprocal pagination links. DocFX reported zero warnings and errors.
 
 ### CA-52 Explain the purpose of complex and edge-case tests
 
@@ -479,6 +479,8 @@ Let an editor create an actor while adding a movie or editing its cast. Save the
 - Abundance of unit tests.
 - Integration tests.
 - Agentic AI steering.
+- Feature: Add and edit a cast to movies.
+- Feature: Add actors.
 
 **Completion** Pending.
 

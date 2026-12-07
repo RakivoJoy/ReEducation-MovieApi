@@ -20,7 +20,7 @@ The exercise PDF links to these Microsoft Learn guides.
 
 ## Prioritization
 
-Use the [ICE template](templates/ICE-BACKLOG.md) to score impact, confidence, and ease from 1 to 10. ICE is their product. Work in table order so each commit introduces a small concept on top of the previous one. Ready means the item can start. Later means it is waiting its turn or a prerequisite. Mark an active item In progress and mark it Done only after verifying its acceptance criteria.
+Use the [ICE template](../../templates/ICE-BACKLOG.md) to score impact, confidence, and ease from 1 to 10. ICE is their product. Work in table order so each commit introduces a small concept on top of the previous one. Ready means the item can start. Later means it is waiting its turn or a prerequisite. Mark an active item In progress and mark it Done only after verifying its acceptance criteria.
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |

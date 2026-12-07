@@ -4,7 +4,7 @@ Make the movie catalog easier to change through small refactors that preserve ob
 
 ## Prioritization
 
-Use the [ICE backlog template](templates/ICE-BACKLOG.md). Score impact, confidence, and ease from 1 to 10. **ICE = Impact × Confidence × Ease.** Run the existing suite for a baseline after approval. Then add the missing behavior checks before moving code. Reuse the existing tests for API rating omission versus explicit `null`, concurrent deletion, and Blazor form validation.
+Use the [ICE backlog template](../../templates/ICE-BACKLOG.md). Score impact, confidence, and ease from 1 to 10. **ICE = Impact × Confidence × Ease.** Run the existing suite for a baseline after approval. Then add the missing behavior checks before moving code. Reuse the existing tests for API rating omission versus explicit `null`, concurrent deletion, and Blazor form validation.
 
 | ID | Backlog item | Principle | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
