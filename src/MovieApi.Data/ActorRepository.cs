@@ -14,6 +14,12 @@ public sealed class ActorRepository(MovieDbContext context) : IActorRepository
     public Task<PagedResult<ActorDto>> ListAsync(PageRequest page, CancellationToken cancellationToken) =>
         Project(context.Actors.OrderBy(actor => actor.Id)).ToPageAsync(page, cancellationToken);
 
+    public Task<ActorDto[]> ListForCastAsync(CancellationToken cancellationToken) =>
+        Project(context.Actors.OrderBy(actor => actor.Name).ThenBy(actor => actor.Id)).ToArrayAsync(cancellationToken);
+
+    public Task<int> CountMatchingAsync(int[] ids, CancellationToken cancellationToken) =>
+        context.Actors.CountAsync(actor => ids.Contains(actor.Id), cancellationToken);
+
     public Task<ActorDto?> FindAsync(int id, CancellationToken cancellationToken) =>
         Project(context.Actors.Where(actor => actor.Id == id)).SingleOrDefaultAsync(cancellationToken);
 

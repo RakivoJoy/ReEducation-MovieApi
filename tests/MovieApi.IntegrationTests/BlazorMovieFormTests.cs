@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using MovieApi.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Xunit;
@@ -127,6 +128,62 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory
         {
             Assert.Null(saved);
         }
+    }
+
+    [Theory]
+    [InlineData("valid", null)]
+    [InlineData("blank", "enter a role")]
+    [InlineData("duplicate", "only once")]
+    [InlineData("missing", "no longer exist")]
+    [InlineData("documentary", "at most 10")]
+    public async Task CreateFormSavesMovieAndCastTogether(string scenario, string? error)
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateBrowserClient(app, isEditor: true);
+        await using var database = testDatabase.CreateContext();
+        var actors = Enumerable.Range(1, 11)
+            .Select(index => new Actor { Name = $"Actor {index}", BirthYear = 1980 })
+            .ToArray();
+        database.Actors.AddRange(actors);
+        await database.SaveChangesAsync();
+
+        const string path = "/movies/create";
+        var token = await GetFormTokenAsync(client, path);
+        using var movieForm = MovieForm("create-movie", "Cast premiere", token,
+            genres: [scenario == "documentary" ? "Documentary" : "Drama"]);
+        var fields = System.Web.HttpUtility.ParseQueryString(await movieForm.ReadAsStringAsync());
+        var count = scenario == "documentary" ? 11 : 2;
+        for (var index = 0; index < count; index++)
+        {
+            var actorId = scenario switch
+            {
+                "duplicate" => actors[0].Id,
+                "missing" => int.MaxValue - index,
+                _ => actors[index].Id
+            };
+            fields[$"Cast[{index}].ActorId"] = actorId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            fields[$"Cast[{index}].Role"] = scenario == "blank" ? "" : $"Role {index}";
+        }
+
+        using var form = new FormUrlEncodedContent(fields.AllKeys.Select(key => KeyValuePair.Create(key!, fields[key]!)));
+        using var response = await client.PostAsync(path, form);
+
+        if (error is not null)
+        {
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains(error, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+            Assert.Empty(await database.Movies.ToListAsync());
+            Assert.Empty(await database.MovieActors.ToListAsync());
+            return;
+        }
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var movie = await database.Movies.Include(movie => movie.Cast).SingleAsync();
+        Assert.Equal($"/movies/{movie.Id}", response.Headers.Location?.AbsolutePath);
+        Assert.Collection(movie.Cast.OrderBy(member => member.Role),
+            member => Assert.Equal("Role 0", member.Role),
+            member => Assert.Equal("Role 1", member.Role));
     }
 
     [Theory]

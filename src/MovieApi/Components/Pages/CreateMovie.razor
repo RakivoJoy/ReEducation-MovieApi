@@ -1,6 +1,7 @@
 @page "/movies/create"
 @* Static page authorization runs on the server for both the GET and the submitted POST. *@
 @attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@using System.Collections.Generic
 @using MovieApi.DTOs
 @using MovieApi.Service.Contracts
 @inject IMovieService Movies
@@ -16,6 +17,7 @@
     <ValidationSummary />
     @* Input components bind to the model and retain attempted values when validation fails. *@
     <MovieFields @bind-Value="Input" GenreNames="genreNames" />
+    <CastFields Actors="actors" Entries="Cast" />
     <button type="submit">Create movie</button>
     <a href="/movies">Cancel</a>
 </EditForm>
@@ -24,6 +26,11 @@
     // On a POST, Blazor populates the model from the named form before initialization.
     [SupplyParameterFromForm(FormName = "create-movie")]
     private MovieCreateDto Input { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "create-movie")]
+    private List<CastEntry> Cast { get; set; } = default!;
+
+    private ActorDto[] actors = [];
 
     [CascadingParameter]
     private HttpContext RequestContext { get; set; } = default!;
@@ -34,6 +41,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Cast ??= [];
         Input ??= new MovieCreateDto();
         // A multiple select with no selections posts no values. Keep an empty array for InputSelect.
         Input.Genres ??= [];
@@ -46,11 +54,19 @@
         editContext = new EditContext(Input);
         messages = new ValidationMessageStore(editContext);
         genreNames = await Movies.ListGenreNamesAsync(RequestContext.RequestAborted);
+        actors = await Movies.ListCastActorsAsync(RequestContext.RequestAborted);
     }
 
     private async Task SaveAsync()
     {
-        var result = await Movies.CreateAsync(Input, RequestContext.RequestAborted);
+        var result = await Movies.CreateWithCastAsync(Input, Cast, RequestContext.RequestAborted);
+        if (result.Status == MovieWriteStatus.InvalidCast)
+        {
+            messages.Add(editContext.Field(string.Empty), result.CastError!);
+            editContext.NotifyValidationStateChanged();
+            return;
+        }
+
         if (result.Status == MovieWriteStatus.InvalidGenres)
         {
             // The service checks that the names still exist after the form was displayed.

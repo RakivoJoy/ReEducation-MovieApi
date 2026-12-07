@@ -1,0 +1,47 @@
+@using System.Collections.Generic
+@using MovieApi.DTOs
+@using MovieApi.Service.Contracts
+
+<fieldset data-cast-editor>
+    <legend>Cast</legend>
+    @if (Actors.Length == 0)
+    {
+        <p>There are no actors in the catalog yet.</p>
+    }
+    <div data-cast-rows>
+        @for (var index = 0; index < Entries.Count; index++)
+        {
+            @Row(index, Entries[index] ?? new CastEntry())
+        }
+    </div>
+    <template data-cast-template>
+        @Row(0, new CastEntry())
+    </template>
+    <button type="button" data-cast-add disabled="@(Actors.Length == 0)">Add cast member</button>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired]
+    public ActorDto[] Actors { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CastEntry> Entries { get; set; } = [];
+
+    private RenderFragment Row(int index, CastEntry entry) => @<div data-cast-row>
+        <label>
+            Actor
+            <select name="@($"Cast[{index}].ActorId")" data-cast-actor required>
+                <option value="">Select an actor</option>
+                @foreach (var actor in Actors)
+                {
+                    <option value="@actor.Id" selected="@(actor.Id == entry.ActorId)">@actor.Name (@actor.BirthYear)</option>
+                }
+            </select>
+        </label>
+        <label>
+            Role
+            <input name="@($"Cast[{index}].Role")" data-cast-role value="@entry.Role" maxlength="200" required />
+        </label>
+        <button type="button" data-cast-remove>Remove</button>
+    </div>;
+}
