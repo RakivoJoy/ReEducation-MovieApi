@@ -30,7 +30,7 @@ Score Impact, Confidence, and Ease from 1 to 10. ICE is their product. Start wit
 | DOC-14 | Draw the cast assignment UML sequence diagram | 7 | 9 | 7 | 441 | Done |
 | DOC-15 | Write the architecture overview and organize navigation | 8 | 9 | 7 | 504 | Done |
 | DOC-16 | Review and organize agent instructions | 7 | 8 | 7 | 392 | Done |
-| DOC-17 | Publish the merged DocFX site on GitHub Pages | 9 | 9 | 7 | 567 | In progress |
+| DOC-17 | Publish the merged DocFX site on GitHub Pages | 9 | 9 | 7 | 567 | Done |
 
 ## Backlog items
 
