@@ -99,7 +99,7 @@ Follow the [ICE backlog template](../templates/ICE-BACKLOG.md). **ICE = Impact Ã
 | CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | Done |
 | CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | Done |
 | CA-55 | After Phase 4 | CA-53, CA-54 | Create an actor from the cast editor | 8 | 9 | 6 | 432 | Done |
-| CA-56 | After Phase 4 | Documentation | Refresh the architecture overview | 8 | 9 | 8 | 576 | Ready |
+| CA-56 | After Phase 4 | Documentation | Refresh the architecture overview | 8 | 9 | 8 | 576 | Done |
 | CA-57 | After Phase 4 | Documentation | Make the test rationale discoverable | 6 | 10 | 10 | 600 | Ready |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Skip |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Done |
@@ -473,10 +473,10 @@ Let an editor create an actor while adding a movie or editing its cast. Save the
 
 Bring the [architecture overview](../architecture/overview.md) in line with the current solution. The page still describes controllers as part of the host and omits the service boundary from the cast request path.
 
-- [ ] Describe where controllers are hosted and how the host registers Presentation, Services, and Data. Trace a current cast update from the API controller through the service and persistence layers. Verify the description against the source.
-- [ ] Use the existing architecture diagrams for detail and the [project map](../../src/README.md) for the application folders. Verify that the overview's internal links resolve and that DocFX renders the page.
+- [x] Describe where controllers are hosted and how the host registers Presentation, Services, and Data. Trace a current cast update from the API controller through the service and persistence layers. Verify the description against the source.
+- [x] Use the existing architecture diagrams for detail and the [project map](../../src/README.md) for the application folders. Verify that the overview's internal links resolve and that DocFX renders the page.
 
-**Completion** Pending.
+**Completion** Verified the registration and cast request path against the host, controller, service, and repository. The Release documentation build and DocFX generation passed with zero warnings and errors. The generated overview contains the updated request path and all three diagram links and the database context cross-reference resolve.
 
 ### CA-57 Make the test rationale discoverable
 
