@@ -12,16 +12,16 @@
 <h1>Add a movie</h1>
 
 @* FormName identifies this EditForm on the POST. EditForm supplies the antiforgery token. *@
-<EditForm EditContext="editContext" FormName="create-movie" OnValidSubmit="SaveAsync">
+<EditForm id="@CastFields.MovieFormId" EditContext="editContext" FormName="create-movie" OnValidSubmit="SaveAsync">
     @* The validator reads the same data annotations that ASP.NET Core MVC uses for the API. *@
     <DataAnnotationsValidator />
     <ValidationSummary />
     @* Input components bind to the model and retain attempted values when validation fails. *@
     <MovieFields @bind-Value="Input" GenreNames="genreNames" />
-    <CastFields Actors="actors" Entries="Cast" />
-    <button type="submit">Create movie</button>
-    <a href="/movies">Cancel</a>
 </EditForm>
+<CastFields Actors="actors" Entries="Cast" />
+<button type="submit" form="@CastFields.MovieFormId">Create movie</button>
+<a href="/movies">Cancel</a>
 
 @code {
     // On a POST, Blazor populates the model from the named form before initialization.

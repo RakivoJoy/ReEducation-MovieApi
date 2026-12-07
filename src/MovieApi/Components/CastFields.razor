@@ -1,13 +1,25 @@
 @using System.Collections.Generic
 @using System.Linq
+@using Microsoft.AspNetCore.Antiforgery
 @using MovieApi.Client
 @using MovieApi.DTOs
 @using MovieApi.Service.Contracts
 @using static Microsoft.AspNetCore.Components.Web.RenderMode
 
-<CastEditor @rendermode="InteractiveWebAssembly" Actors="actorOptions" InitialRows="initialRows" />
+@inject IAntiforgery Antiforgery
+
+<CastEditor @rendermode="InteractiveWebAssembly" Actors="actorOptions" InitialRows="initialRows"
+            MovieFormId="@MovieFormId" ActorFormTokenName="@actorFormTokenName" ActorFormToken="@actorFormToken" />
 
 @code {
+    public const string MovieFormId = "movie-editor";
+
+    [CascadingParameter]
+    private HttpContext RequestContext { get; set; } = default!;
+
+    private string? actorFormTokenName;
+    private string? actorFormToken;
+
     [Parameter, EditorRequired]
     public ActorDto[] Actors { get; set; } = [];
 
@@ -22,6 +34,9 @@
 
     protected override void OnParametersSet()
     {
+        var tokens = Antiforgery.GetAndStoreTokens(RequestContext);
+        actorFormTokenName = tokens.FormFieldName;
+        actorFormToken = tokens.RequestToken;
         actorOptions = Actors.ToDictionary(actor => actor.Id, actor => $"{actor.Name} ({actor.BirthYear})");
         initialRows = Entries.Select(entry => new CastEditor.CastRow
         {

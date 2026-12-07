@@ -6,9 +6,9 @@ The create and cast-edit pages submit server-rendered forms. Editors need to add
 
 ## Decision
 
-Use Interactive WebAssembly for the shared cast editor in `MovieApi.Client`. The catalog host prerenders it with the actor choices and initial cast rows. Once Blazor starts in the browser, C# manages the draft rows inside the existing form.
+Use Interactive WebAssembly for the shared cast editor in `MovieApi.Client`. The catalog host prerenders it with the actor choices and initial cast rows. Once Blazor starts in the browser, C# manages the draft rows. The cast inputs use the HTML `form` attribute to submit with the movie form.
 
-The enclosing pages submit those rows through their existing server-side forms. The host checks authorization, antiforgery, form data, and catalog rules before saving. The client project has no references to the catalog service or data projects.
+The enclosing pages submit those rows through their existing server-side forms. The host checks authorization, antiforgery, form data, and catalog rules before saving. An editor can also submit a separate actor form. That request uses the browser editor policy and antiforgery validation, then adds the saved actor to the draft cast. The client project has no references to the catalog service or data projects.
 
 ## Consequences
 

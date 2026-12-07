@@ -192,6 +192,53 @@ public partial class BlazorMovieFormTests(WebApplicationFactory<Program> factory
     }
 
     [Theory]
+    [InlineData("editor", HttpStatusCode.OK)]
+    [InlineData("no-token", HttpStatusCode.BadRequest)]
+    [InlineData("blank-name", HttpStatusCode.BadRequest)]
+    [InlineData("invalid-year", HttpStatusCode.BadRequest)]
+    [InlineData("anonymous", HttpStatusCode.Unauthorized)]
+    [InlineData("viewer", HttpStatusCode.Forbidden)]
+    public async Task CreateCastActorRequiresValidDetailsAndAnEditorSession(
+        string scenario, HttpStatusCode expectedStatus)
+    {
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await CreateAppAsync(factory, testDatabase);
+        using var client = CreateBrowserClient(app, isEditor: scenario switch
+        {
+            "anonymous" => null,
+            "viewer" => false,
+            _ => true
+        });
+        var fields = new Dictionary<string, string>
+        {
+            ["Name"] = scenario == "blank-name" ? " " : "Actor from cast editor",
+            ["BirthYear"] = scenario == "invalid-year" ? "2101" : "1982"
+        };
+        if (scenario is not ("anonymous" or "viewer" or "no-token"))
+        {
+            fields["__RequestVerificationToken"] = await GetFormTokenAsync(client, "/movies/create");
+        }
+
+        using var form = new FormUrlEncodedContent(fields);
+        using var response = await client.PostAsync("/movies/cast/actors", form);
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+        await using var database = testDatabase.CreateContext();
+        if (expectedStatus == HttpStatusCode.OK)
+        {
+            var actor = await database.Actors.SingleAsync();
+            Assert.Equal(actor.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                await response.Content.ReadAsStringAsync());
+            Assert.Equal("Actor from cast editor", actor.Name);
+            Assert.Equal(1982, actor.BirthYear);
+        }
+        else
+        {
+            Assert.Empty(await database.Actors.ToListAsync());
+        }
+    }
+
+    [Theory]
     [InlineData("replace", HttpStatusCode.Redirect)]
     [InlineData("clear", HttpStatusCode.Redirect)]
     [InlineData("invalid", HttpStatusCode.OK)]
