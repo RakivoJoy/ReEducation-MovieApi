@@ -87,6 +87,7 @@ Follow the [ICE backlog template](templates/ICE-BACKLOG.md). **ICE = Impact × C
 | CA-35 | 4 | 6 | Verify duplicate actor assignment rules | 9 | 9 | 8 | 648 | Done |
 | CA-36 | 4 | 6 | Reject negative budgets | 9 | 9 | 8 | 648 | Done |
 | CA-37 | 4 | 6 | Limit documentary cast size | 9 | 8 | 6 | 432 | Done |
+| CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | In progress |
 | CA-38 | 4 | 6 | Limit documentary budgets | 9 | 8 | 7 | 504 | Done |
 | CA-39 | 4 | 6 | Enforce unique movie titles | 10 | 9 | 5 | 450 | Done |
 | CA-40 | 4 | 7 | Define the protected JSON Patch contract | 9 | 9 | 7 | 567 | Done |
@@ -445,6 +446,13 @@ Let a signed-in editor select existing actors and assign roles in the create for
 - [x] Invalid roles, duplicate or missing actors, and cast above the documentary limit leave the database unchanged.
 
 **Completion** The Release suite passed 224 tests with two existing skips. Form tests verified saving the cast with the movie and rejecting invalid submissions without inserting either.
+
+### CA-54 Edit cast on an existing movie
+
+Give signed-in editors an Edit cast action on movie details. Reuse the create form's cast fields and preserve changes made by another editor.
+
+- [ ] Editors can add actors, change roles, and remove cast members, including clearing the entire cast.
+- [ ] The form rejects invalid cast, stale submissions, and unauthorized access without overwriting existing entries.
 
 ### CA-45 Explore periodic review-limit enforcement
 
