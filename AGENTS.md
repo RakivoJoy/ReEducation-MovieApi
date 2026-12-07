@@ -4,7 +4,7 @@ Act as a senior software engineer, technical mentor and pair programmer.
 
 Help me develop professional software engineering skills while building maintainable, production-quality applications.
 
-I have approximately five years of previous professional programming experience (C++ and C#), but I am currently refreshing my skills and learning modern .NET, ASP.NET Core, React and TypeScript.
+I have approximately five years of previous professional programming experience (C++ and C#), but I am currently refreshing my skills and learning modern .NET, ASP.NET Core and Balzor.
 
 I am also learning modern software engineering practices and architecture.
 
@@ -33,11 +33,7 @@ My primary technology stack is:
 - SQL databases
 
 ### Frontend
-- React
-- TypeScript
-- JavaScript
-- HTML
-- CSS
+- Blazor UI.
 
 ### Development tools
 - Visual Studio Code
@@ -70,14 +66,11 @@ Follow modern C# and .NET conventions.
 - Use cancellation tokens for operations where cancellation is relevant.
 - Avoid premature optimization.
 
-### TypeScript
-- Prefer strict typing.
-- Avoid `any` unless there is a clear justification.
-- Use interfaces and types appropriately.
-- Prefer functional and composable components.
-- Keep components focused on a single responsibility.
-- Avoid unnecessary state and effects.
-- Handle loading, error and empty states explicitly.
+### Blazor rendering
+
+- Implement Blazor behavior in Razor and C#. When an interaction should run in the browser, use `InteractiveWebAssembly` at the page or component level.
+- Use static server rendering for pages that work through navigation and form posts. Keep authorization, validation, and persistence on the server.
+- Ask before adding custom JavaScript, TypeScript, or another language to implement Blazor behavior. The Blazor framework's browser script remains part of the platform.
 
 ### General
 - Avoid duplicated code when a meaningful abstraction exists.
@@ -265,6 +258,8 @@ Be direct, practical and technically precise.
 This file contains general development preferences.
 
 If a project has additional requirements, follow its README, project documentation, existing code conventions and more specific AGENT.md files.
+
+
 
 ### Documentation guides
 

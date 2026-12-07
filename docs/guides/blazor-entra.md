@@ -4,7 +4,7 @@ MovieAPI uses an Entra workforce tenant for OpenID Connect sign-in. ASP.NET Core
 
 ## Local editor for development
 
-In VS Code, choose **Debug MovieApi (HTTPS, local editor)** in **Run and Debug**, then start debugging. If the app is already running, stop the old debug session before starting this profile.
+In VS Code, select the first **Run and Debug** profile, **Debug MovieApi (HTTPS, local editor)**, and press **F5**. If the app is already running, stop the old debug session before starting this profile.
 
 To enable the same editor from a PowerShell terminal, run these commands from the repository root.
 
@@ -13,9 +13,9 @@ $env:DevelopmentAuth__Enabled = 'true'
 dotnet run --project src/MovieApi --launch-profile https
 ```
 
-Open `https://localhost:7062/movies` and choose **Sign in as local editor**. The account can use the Blazor create, edit, and delete forms. **Sign out** ends the local browser session.
+Open `https://localhost:7062/movies` and choose **Sign in as local editor**. The account can use the Blazor movie create, edit, and delete forms and manage the cast. **Sign out** ends the local browser session.
 
-The toggle is off by default and only applies in the `Development` environment. To return to Entra sign-in, choose a standard debug profile or set `$env:DevelopmentAuth__Enabled = 'false'` in PowerShell, then restart the app. A local editor cookie is rejected when the toggle is off. The local account receives a browser cookie. Bearer authorization continues to use the Entra API configuration.
+The application defaults keep the toggle off, including in `appsettings.Development.json`. The dedicated profile enables it for that local `Development` session. To return to Entra sign-in, choose a standard debug profile or set `$env:DevelopmentAuth__Enabled = 'false'` in PowerShell, then restart the app. A local editor cookie is rejected when the toggle is off. The local account receives a browser cookie. Bearer authorization continues to use the Entra API configuration.
 
 ## Entra browser sign-in
 
