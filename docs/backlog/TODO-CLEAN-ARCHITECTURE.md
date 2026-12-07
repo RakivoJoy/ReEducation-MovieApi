@@ -99,6 +99,7 @@ Follow the [ICE backlog template](../templates/ICE-BACKLOG.md). **ICE = Impact Ã
 | CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | Done |
 | CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | Done |
 | CA-55 | After Phase 4 | CA-53, CA-54 | Create an actor from the cast editor | 8 | 9 | 6 | 432 | Done |
+| CA-56 | After Phase 4 | Documentation | Refresh the architecture overview | 8 | 9 | 8 | 576 | Ready |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Skip |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Done |
 
@@ -466,6 +467,15 @@ Let an editor create an actor while adding a movie or editing its cast. Save the
 - [x] Invalid actor details, missing antiforgery tokens, and unauthorized requests create no actor.
 
 **Completion** The CI-mode Release suite passed 238 tests with two existing skips. Authorization, antiforgery, and input validation tests verified that rejected requests create no actor. Headless Chrome verified both published cast forms, including preserving the draft and saving the newly created actor in the cast.
+
+### CA-56 Refresh the architecture overview
+
+Bring the [architecture overview](../architecture/overview.md) in line with the current solution. The page still describes controllers as part of the host and omits the service boundary from the cast request path.
+
+- [ ] Describe where controllers are hosted and how the host registers Presentation, Services, and Data. Trace a current cast update from the API controller through the service and persistence layers. Verify the description against the source.
+- [ ] Use the existing architecture diagrams for detail and the [project map](../../src/README.md) for the application folders. Verify that the overview's internal links resolve and that DocFX renders the page.
+
+**Completion** Pending.
 
 ### CA-45 Explore periodic review-limit enforcement
 
