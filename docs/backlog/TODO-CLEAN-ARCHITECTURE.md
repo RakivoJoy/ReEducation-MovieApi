@@ -100,6 +100,7 @@ Follow the [ICE backlog template](../templates/ICE-BACKLOG.md). **ICE = Impact Ã
 | CA-54 | After Phase 4 | CA-53 | Edit cast on an existing movie | 9 | 9 | 5 | 405 | Done |
 | CA-55 | After Phase 4 | CA-53, CA-54 | Create an actor from the cast editor | 8 | 9 | 6 | 432 | Done |
 | CA-56 | After Phase 4 | Documentation | Refresh the architecture overview | 8 | 9 | 8 | 576 | Ready |
+| CA-57 | After Phase 4 | Documentation | Make the test rationale discoverable | 6 | 10 | 10 | 600 | Ready |
 | CA-45 | Optional | 6 optional | Explore periodic review-limit enforcement | 4 | 6 | 3 | 72 | Skip |
 | CA-46 | Optional | 11 optional | Choose an elective course experiment | 3 | 5 | 5 | 75 | Done |
 
@@ -474,6 +475,15 @@ Bring the [architecture overview](../architecture/overview.md) in line with the 
 
 - [ ] Describe where controllers are hosted and how the host registers Presentation, Services, and Data. Trace a current cast update from the API controller through the service and persistence layers. Verify the description against the source.
 - [ ] Use the existing architecture diagrams for detail and the [project map](../../src/README.md) for the application folders. Verify that the overview's internal links resolve and that DocFX renders the page.
+
+**Completion** Pending.
+
+### CA-57 Make the test rationale discoverable
+
+The [test rationale guide](../guides/test-rationale.md) explains the purpose of complex and edge-case tests. Make it easy to find from the contributor docs and the test folder.
+
+- [ ] Add the existing guide to the DocFX contributor sidebar and verify that it opens in the generated site.
+- [ ] Link to the existing guide from the [tests README](../../tests/README.md) and verify that the relative link resolves.
 
 **Completion** Pending.
 
