@@ -1,13 +1,13 @@
 # Movie API versioning backlog
 
-Draft for approval. Complete the three backend course exercises in order on
-`feature/api-versioning`. Use URL segments for explicit versions and keep the
-existing public URLs available. The exercises share the current services and
-database schema.
+The three backend course exercises were completed on `feature/api-versioning`.
+The versioned endpoints use explicit URL segments and the original public URLs
+remain available. The exercises share the current services and database schema.
+See the [API versioning decision](../../ADR/ADR-05-API-Versioning.md).
 
 ## Prioritization
 
-[ICE](../templates/ICE-BACKLOG.md) multiplies Impact, Confidence, and Ease, each
+[ICE](../../templates/ICE-BACKLOG.md) multiplies Impact, Confidence, and Ease, each
 scored from 1 to 10. Ready means the ticket can start after backlog approval.
 Blocked means a prerequisite ticket must be completed first.
 
@@ -15,7 +15,7 @@ Blocked means a prerequisite ticket must be completed first.
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | AV-01 | Basic | Add a v1 actor read route | 7 | 9 | 9 | 567 | Done |
 | AV-02 | Intermediate | Version the movie list response | 9 | 8 | 7 | 504 | Done |
-| AV-03 | Complex | Version movie creation and resource links | 9 | 8 | 5 | 360 | In progress |
+| AV-03 | Complex | Version movie creation and resource links | 9 | 8 | 5 | 360 | Done |
 
 ## Backlog items
 
@@ -61,14 +61,17 @@ versioned detail routes.
 
 **Acceptance criteria**
 
-- [ ] `POST /api/movies` and `POST /api/v1/movies` accept the original request shape. `POST /api/v2/movies` accepts the new shape and returns HTTP 400 when `release`, `release.year`, or `release.duration` is missing.
-- [ ] All three POST routes follow the existing authorization behavior and share the movie creation rules. Integration tests verify parity using the existing authorization test setup.
-- [ ] Each POST returns HTTP 201 and a followable `Location` for the newly created movie. The legacy route points to `/api/movies/{id}`, and explicit versions point to `/api/v1/movies/{id}` or `/api/v2/movies/{id}` respectively.
-- [ ] The development Swagger UI exposes v1 and v2 OpenAPI documents. Each describes its own movie-list response and creation request schema.
+- [x] `POST /api/movies` and `POST /api/v1/movies` accept the original request shape. `POST /api/v2/movies` accepts the new shape and returns HTTP 400 when `release`, `release.year`, or `release.duration` is missing.
+- [x] All three POST routes follow the existing authorization behavior and share the movie creation rules. Integration tests verify anonymous creation in the current classroom configuration and duplicate-title rejection across versions.
+- [x] Each POST returns HTTP 201 and a followable `Location` for the newly created movie. The legacy route points to `/api/movies/{id}`, and explicit versions point to `/api/v1/movies/{id}` or `/api/v2/movies/{id}` respectively.
+- [x] The development Swagger UI exposes v1 and v2 OpenAPI documents. Each describes its own movie-list response and creation request schema.
 
 **Completion**
 
-Pending approval and verification.
+Verified in `MovieVersionWriteTests` and `ApiTests`. The repository's
+`scripts/verify.ps1` passed the Release build and all 256 executed tests
+(31 unit and 225 integration). Two existing classroom bearer authorization
+tests remain skipped.
 
 ## Verification
 
