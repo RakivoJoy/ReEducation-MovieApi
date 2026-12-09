@@ -84,7 +84,7 @@ Verified concurrent startup, preservation of existing movies, and that disabled 
 
 ### READ-06 Organize SQL Server API tests around the resources they exercise
 
-After the production refactors, split the mixed [MoviesApiTests](../../../tests/MovieApi.IntegrationTests/MoviesApiTests.cs) into focused groups where it improves navigation. Keep the existing host and isolated database lifecycle. Share setup only where the groups genuinely use the same setup.
+After the production refactors, split the mixed the former MoviesApiTests suite ([read tests](../../../tests/MovieApi.IntegrationTests/MovieReadApiTests.cs) and [write tests](../../../tests/MovieApi.IntegrationTests/MovieWriteApiTests.cs)) into focused groups where it improves navigation. Keep the existing host and isolated database lifecycle. Share setup only where the groups genuinely use the same setup.
 
 **Acceptance criteria**
 
