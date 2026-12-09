@@ -16,3 +16,7 @@
   href: manual-regression-tests.md
 - name: Integration test rationale
   href: test-rationale.md
+- name: API versioning
+  href: api-versioning.md
+- name: API versioning integration tests
+  href: api-versioning-tests.md
