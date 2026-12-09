@@ -13,7 +13,7 @@ Blocked means a prerequisite ticket must be completed first.
 
 | ID | Level | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| AV-01 | Basic | Add a v1 actor read route | 7 | 9 | 9 | 567 | In progress |
+| AV-01 | Basic | Add a v1 actor read route | 7 | 9 | 9 | 567 | Done |
 | AV-02 | Intermediate | Version the movie list response | 9 | 8 | 7 | 504 | Blocked |
 | AV-03 | Complex | Version movie creation and resource links | 9 | 8 | 5 | 360 | Blocked |
 
@@ -27,12 +27,13 @@ read endpoint and one representation.
 
 **Acceptance criteria**
 
-- [ ] `GET /api/v1/actors/{id}` and `GET /api/actors/{id}` invoke the same action and return equivalent actor JSON for a known ID.
-- [ ] Both routes return HTTP 404 for an unknown ID. Integration tests cover both outcomes.
+- [x] `GET /api/v1/actors/{id}` and `GET /api/actors/{id}` invoke the same action and return equivalent actor JSON for a known ID.
+- [x] Both routes return HTTP 404 for an unknown ID. Integration tests cover both outcomes.
 
 **Completion**
 
-Pending approval and verification.
+Verified in `ActorsApiTests` at `e90371b`. The Release solution suite passed
+239 tests with two existing classroom authorization tests skipped.
 
 ### AV-02 Version the movie list response
 
