@@ -15,6 +15,8 @@ The tool version is pinned in `.config/dotnet-tools.json`. Build the host first 
 
 On a pull request, add `gen-docfx`, open the **DocFX** Actions run, and download **movieapi-docfx** under **Artifacts**. Extract it before serving the site locally.
 
+In the Development environment, open `/swagger` and select Movie API v1 or v2. The OpenAPI generator uses the same C# XML comments as DocFX for operation summaries and schema descriptions. Update the comments on controller actions and DTOs to change the text in both places.
+
 Updates to `main` generate the same artifact and deploy the [public DocFX site](https://rakivojoy.github.io/ReEducation-MovieApi/). Check **Actions → DocFX** for the deployment result.
 
 Put contributor articles in `docs/guides/` and add them to `docs/guides/toc.yml`. Add architecture articles to `docs/architecture/toc.yml`. Each section's table of contents becomes its sidebar, and `docs/toc.yml` defines the top navigation. Link to another article with a relative Markdown link. Use `<xref:MovieApi.Services.CastAssignmentService>` to link to a generated type.

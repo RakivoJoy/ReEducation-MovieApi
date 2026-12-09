@@ -135,6 +135,21 @@ public class ApiTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task OpenApiIncludesExistingControllerAndDtoXmlComments()
+    {
+        using var client = CreateClient(factory);
+
+        using var v1 = await client.GetFromJsonAsync<JsonDocument>("/openapi/v1.json");
+        using var v2 = await client.GetFromJsonAsync<JsonDocument>("/openapi/v2.json");
+
+        var movieSchema = v1!.RootElement.GetProperty("components").GetProperty("schemas").GetProperty("MovieDto");
+        Assert.Equal("A movie catalog summary.", movieSchema.GetProperty("description").GetString());
+        var v2List = v2!.RootElement.GetProperty("paths").GetProperty("/api/v2/movies").GetProperty("get");
+        Assert.Equal("Lists matching movies with pagination metadata in the response body.",
+            v2List.GetProperty("summary").GetString());
+    }
+
+    [Fact]
     public async Task OpenApiSeparatesActorAndMovieCastSchemas()
     {
         // Arrange
