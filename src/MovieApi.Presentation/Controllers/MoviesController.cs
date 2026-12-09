@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
@@ -20,6 +21,7 @@ namespace MovieApi.Controllers;
 /// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
 [Route("api/[controller]")]
 [ApiController]
+[ApiVersion(1.0)]
 public class MoviesController(IServiceManager services) : ControllerBase
 {
     /// <summary>Lists a page of movie summaries matching all supplied filters.</summary>
@@ -45,6 +47,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// </para>
     /// </remarks>
     [HttpGet]
+    [HttpGet("/api/v{version:apiVersion}/movies")]
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
         [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)

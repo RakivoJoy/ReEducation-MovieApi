@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using MovieApi.DTOs;
 using MovieApi.Presentation;
@@ -10,6 +11,7 @@ namespace MovieApi.Controllers;
 
 /// <summary>Exposes standalone actor profile endpoints.</summary>
 [ApiController]
+[ApiVersion(1.0)]
 [Route("api/actors")]
 public class ActorsController(IServiceManager services) : ControllerBase
 {
@@ -33,7 +35,7 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The actor profile or HTTP 404.</returns>
     [HttpGet("{id:int}", Name = LegacyActorReadRoute)]
-    [HttpGet("/api/v1/actors/{id:int}")]
+    [HttpGet("/api/v{version:apiVersion}/actors/{id:int}")]
     public async Task<ActionResult<ActorDto>> GetActor(int id, CancellationToken cancellationToken)
     {
         var actor = await services.Actors.FindAsync(id, cancellationToken);

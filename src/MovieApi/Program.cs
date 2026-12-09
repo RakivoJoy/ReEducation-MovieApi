@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -124,6 +125,13 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
     .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
+builder.Services.AddApiVersioning(options =>
+{
+    options.ApiVersionReader = new UrlSegmentApiVersionReader();
+    // The existing routes have no version segment and serve the original contract.
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+}).AddMvc();
 builder.Services.AddScoped<ICastAssignmentRepository, CastAssignmentRepository>();
 builder.Services.AddScoped<IMovieService, MovieCatalog>();
 builder.Services.AddScoped<IActorService, ActorService>();
