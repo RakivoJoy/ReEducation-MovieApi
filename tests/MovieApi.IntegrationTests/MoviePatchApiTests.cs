@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using Xunit;
+using static MovieApi.IntegrationTests.MoviePatchTestClient;
 using static MovieApi.IntegrationTests.MovieApiTestHost;
 
 namespace MovieApi.IntegrationTests;
@@ -386,21 +386,5 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         Assert.Equal(winnerUsesPatch ? movie.Title : "Winning title", saved.Title);
         Assert.Equal(winnerUsesPatch ? "Winning synopsis." : movie.Details?.Synopsis, saved.Details?.Synopsis);
         Assert.Equal(movie.Details?.Language, saved.Details?.Language);
-    }
-
-    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode expected)
-    {
-        Assert.Equal(expected, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal((int)expected, problem.GetProperty("status").GetInt32());
-    }
-
-    private static async Task<HttpResponseMessage> SendPatchAsync(
-        HttpClient client, int movieId, string body, string mediaType = "application/json-patch+json",
-        CancellationToken cancellationToken = default)
-    {
-        using var content = new StringContent(body, Encoding.UTF8, mediaType);
-        return await client.PatchAsync($"{MoviesRoute}/{movieId}", content, cancellationToken);
     }
 }
