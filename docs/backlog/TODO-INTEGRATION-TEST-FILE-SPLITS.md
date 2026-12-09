@@ -15,7 +15,7 @@ Score impact, confidence, and ease from 1 to 10. **ICE = Impact × Confidence ×
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | ITF-01 | Split Blazor movie form tests | 10 | 9 | 6 | 540 | In progress |
-| ITF-03 | Split movie API read and write tests | 7 | 9 | 8 | 504 | Ready |
+| ITF-03 | Split movie API read and write tests | 7 | 9 | 8 | 504 | In progress |
 | ITF-02 | Split movie PATCH tests | 8 | 9 | 6 | 432 | Ready |
 | ITF-04 | Separate actor and cast test files | 4 | 10 | 9 | 360 | Later |
 
