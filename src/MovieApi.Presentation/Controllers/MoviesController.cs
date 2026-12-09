@@ -24,6 +24,9 @@ namespace MovieApi.Controllers;
 [ApiVersion(1.0)]
 public class MoviesController(IServiceManager services) : ControllerBase
 {
+    private const string LegacyMovieReadRoute = "LegacyMovieRead";
+    private const string VersionedMovieReadRoute = "VersionedMovieRead";
+
     /// <summary>Lists a page of movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
     /// <param name="year">The optional release year.</param>
@@ -69,8 +72,13 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="id">The movie identifier.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The detailed representation, or HTTP 404.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:int}", Name = LegacyMovieReadRoute)]
     public Task<ActionResult<MovieDetailDto>> GetMovie(int id, CancellationToken cancellationToken) =>
+        FindMovieDetailAsync(id, cancellationToken);
+
+    /// <summary>Reads the movie details linked from a versioned creation response.</summary>
+    [HttpGet("/api/v{version:apiVersion}/movies/{id:int}", Name = VersionedMovieReadRoute)]
+    public Task<ActionResult<MovieDetailDto>> GetVersionedMovie(int id, CancellationToken cancellationToken) =>
         FindMovieDetailAsync(id, cancellationToken);
 
     private async Task<ActionResult<MovieDetailDto>> FindMovieDetailAsync(int id, CancellationToken cancellationToken)
@@ -113,7 +121,16 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the movie summary and a location for the new resource.</returns>
     [HttpPost]
-    public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken)
+    public Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken) =>
+        CreateMovieAsync(request, version: null, cancellationToken);
+
+    /// <summary>Creates a movie with the original request contract and returns a v1 resource link.</summary>
+    [HttpPost("/api/v{version:apiVersion}/movies")]
+    public Task<ActionResult<MovieDto>> PostMovieV1(MovieCreateDto request, CancellationToken cancellationToken) =>
+        CreateMovieAsync(request, version: "1", cancellationToken);
+
+    private async Task<ActionResult<MovieDto>> CreateMovieAsync(
+        MovieCreateDto request, string? version, CancellationToken cancellationToken)
     {
         var result = await services.Movies.CreateAsync(request, cancellationToken);
         if (result.Status == MovieWriteStatus.InvalidGenres)
@@ -127,7 +144,9 @@ public class MoviesController(IServiceManager services) : ControllerBase
         }
 
         var summary = result.Movie!;
-        return CreatedAtAction(nameof(GetMovie), new { id = summary.Id }, summary);
+        return version is null
+            ? CreatedAtRoute(LegacyMovieReadRoute, new { id = summary.Id }, summary)
+            : CreatedAtRoute(VersionedMovieReadRoute, new { version, id = summary.Id }, summary);
     }
 
     /// <summary>Replaces the catalog fields of a movie.</summary>
