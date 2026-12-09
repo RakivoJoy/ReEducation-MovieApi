@@ -93,7 +93,7 @@ Follow the [ICE backlog template](../templates/ICE-BACKLOG.md). **ICE = Impact Ã
 | CA-41 | 4 | 7 | Apply movie and details changes together | 10 | 9 | 5 | 450 | Done |
 | CA-42 | 4 | 7, 9 | Verify PATCH failures and concurrency | 9 | 9 | 6 | 486 | Done |
 | CA-43 | 4 | 10 | Verify service rules with unit tests | 9 | 10 | 8 | 720 | Done |
-| CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | WIP |
+| CA-44 | 4 | 10 | Write the exercise reflection and final review guide | 7 | 9 | 8 | 504 | Done |
 | CA-51 | After Phase 4 | Documentation | Streamline the root README and organize detailed documentation | 7 | 9 | 8 | 504 | Done |
 | CA-52 | After Phase 4 | Testing | Explain the purpose of complex and edge-case tests | 8 | 9 | 8 | 576 | Done |
 | CA-53 | After Phase 4 | Cast rules and Blazor forms | Add cast when creating a movie | 8 | 9 | 6 | 432 | Done |
@@ -494,15 +494,16 @@ The [test rationale guide](../guides/test-rationale.md) explains the purpose of 
 
 ### CA-46 Choose an elective course experiment
 
-- Blazor implementation.
-- DocFX generation on PR or manual label assignment ('gen-docfx').
-- Abundance of unit tests.
-- Integration tests.
-- Agentic AI steering.
-- Feature: Add and edit a cast to movies.
-- Feature: Add actors.
+- **Catalog model.** A movie can belong to multiple genres through a join table. The exercise describes one genre per movie. The catalog also supports an optional content rating. See the [database diagram](../architecture/database-erd.md).
+- **Blazor catalog and editor workflows.** Visitors can search by title, sort and page through the catalog, and read movie details, cast, and reviews. Signed-in editors can create, edit, and delete movies. They can set the cast when creating a movie, update roles and remove cast members on existing movies, and register an actor from the cast form without losing their draft.
+- **Automated verification.** The test suite extends beyond the required service unit tests with SQL Server integration tests that cover API contracts, migrations, competing writes, and Blazor forms. GitHub Actions builds pull requests and runs the test suite on labeled pull requests, on demand, and on a schedule. 
+- **Automated DocFX documentation.**  DocFX generates documentation for pull requests labeled `gen-docfx` and publishes it after pushes to `main`. See the [test rationale](../guides/test-rationale.md) and the [verification](../../.github/workflows/verify.yml) and [documentation](../../.github/workflows/docfx.yml) workflows.
+- **Development practice.** Agent-assisted planning, implementation, and review supported the work through scoped tickets and verifiable commits.
+- **Versioned API and Swagger UI.** The existing routes and v1 preserve their contracts. The v2 movie list includes pagination metadata in the response body, and v2 movie creation accepts a nested release object. Swagger UI exposes both OpenAPI documents in Development. 
 
-**Completion** Pending.
+
+
+**Completion** The elective work is documented above. The separate optional periodic review cleanup job was skipped under CA-45.
 
 ## Atomic commits and approvals
 
