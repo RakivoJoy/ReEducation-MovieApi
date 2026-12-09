@@ -15,7 +15,7 @@ Score impact, confidence, and ease from 1 to 10. **ICE = Impact × Confidence ×
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | ITF-01 | Split Blazor movie form tests | 10 | 9 | 6 | 540 | Done |
-| ITF-03 | Split movie API read and write tests | 7 | 9 | 8 | 504 | In progress |
+| ITF-03 | Split movie API read and write tests | 7 | 9 | 8 | 504 | Done |
 | ITF-02 | Split movie PATCH tests | 8 | 9 | 6 | 432 | In progress |
 | ITF-04 | Separate actor and cast test files | 4 | 10 | 9 | 360 | In progress |
 
@@ -47,14 +47,14 @@ Pending.
 
 ### ITF-03 Split movie API read and write tests
 
-[`MoviesApiTests.cs`](../../tests/MovieApi.IntegrationTests/MoviesApiTests.cs) has 344 lines and mixes querying with writes.
+`MoviesApiTests.cs` had 344 lines and mixed querying with writes.
 
-- [ ] Move list, filter, and detail cases into a read suite. Place create, update, delete, field validation, and concurrent write cases in a write suite.
-- [ ] Verify both suites preserve route coverage and their existing response and persistence assertions.
+- [x] Move list, filter, and detail cases into a read suite. Place create, update, delete, field validation, and concurrent write cases in a write suite.
+- [x] Verify both suites preserve route coverage and their existing response and persistence assertions.
 
 **Completion**
 
-Pending.
+Split into MovieReadApiTests and MovieWriteApiTests. All 13 original test methods were preserved and passed in the full Release run.
 
 ### ITF-04 Separate actor and cast test files
 
