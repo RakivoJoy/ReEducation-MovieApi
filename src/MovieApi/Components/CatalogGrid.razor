@@ -1,5 +1,6 @@
 @using System
 @using System.Linq
+@using Microsoft.Data.SqlClient
 @using Microsoft.Extensions.DependencyInjection
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using MovieApi.Models
@@ -46,23 +47,37 @@ else
 
     private async ValueTask<GridItemsProviderResult<Movie>> LoadMoviesAsync(GridItemsProviderRequest<Movie> request)
     {
-        // Each grid request owns a fresh context. A Blazor circuit can outlive many database operations.
-        await using var scope = ScopeFactory.CreateAsyncScope();
-        var movies = scope.ServiceProvider.GetRequiredService<IMovieService>();
-        // QuickGrid defines the sort. The repository applies it in SQL Server.
-        var (items, total) = await movies.ReadPageAsync(Search, request.StartIndex, request.Count,
-            query => request.SortByColumn is null
-                ? query.OrderBy(movie => movie.Title)
-                : (IOrderedQueryable<Movie>)request.ApplySorting(query),
-            request.CancellationToken);
-
-        if (isEmpty != (total == 0))
+        try
         {
-            isEmpty = total == 0;
-            // The grid updates its own rows. This refreshes the surrounding empty-state message.
-            await InvokeAsync(StateHasChanged);
-        }
+            // Each grid request owns a fresh context. A Blazor circuit can outlive many database operations.
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            var movies = scope.ServiceProvider.GetRequiredService<IMovieService>();
+            // QuickGrid defines the sort. The repository applies it in SQL Server.
+            var (items, total) = await movies.ReadPageAsync(Search, request.StartIndex, request.Count,
+                query => request.SortByColumn is null
+                    ? query.OrderBy(movie => movie.Title)
+                    : (IOrderedQueryable<Movie>)request.ApplySorting(query),
+                request.CancellationToken);
 
-        return GridItemsProviderResult.From(items, total);
+            request.CancellationToken.ThrowIfCancellationRequested();
+            if (isEmpty != (total == 0))
+            {
+                isEmpty = total == 0;
+                // The grid updates its own rows. This refreshes the surrounding empty-state message.
+                await InvokeAsync(StateHasChanged);
+            }
+
+            return GridItemsProviderResult.From(items, total);
+        }
+        catch (OperationCanceledException) when (request.CancellationToken.IsCancellationRequested)
+        {
+            // QuickGrid discards results from canceled requests.
+            return default;
+        }
+        catch (SqlException) when (request.CancellationToken.IsCancellationRequested)
+        {
+            // SqlClient can report command cancellation as a SqlException.
+            return default;
+        }
     }
 }
