@@ -1,3 +1,16 @@
+using System.Data.Common;
+using System.Threading;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.QuickGrid;
+using Microsoft.AspNetCore.Components.RenderTree;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using MovieApi.Components;
+using MovieApi.Data;
+using MovieApi.Models;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -195,4 +208,112 @@ public class BlazorPageTests(WebApplicationFactory<Program> factory)
         Assert.Equal(showsOtherMovie, html.Contains(">Other film</a>", StringComparison.Ordinal));
         Assert.Equal(!showsArrival, html.Contains("No movies match your search.", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public async Task SupersededLoadDoesNotPropagateSqlException()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        await using var app = await MovieApiTestHost.CreateAppAsync(factory, testDatabase);
+        await MovieApiTestHost.AddMovieWithRelationsAsync(app);
+        var interceptor = new FailFirstQueryAfterCancellation();
+        await using var gridApp = app.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.ConfigureDbContext<MovieDbContext>(options => options.AddInterceptors(interceptor));
+            services.AddScoped<NavigationManager, CatalogNavigationManager>();
+        }));
+        await using var scope = gridApp.Services.CreateAsyncScope();
+        await using var renderer = new CatalogRenderer(scope.ServiceProvider);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+
+        // Act. The refresh cancels the first query while it is still pending.
+        var initialRender = renderer.Dispatcher.InvokeAsync(renderer.RenderCatalogAsync);
+        if (await Task.WhenAny(initialRender, interceptor.QueryStarted.Task).WaitAsync(timeout.Token) == initialRender)
+        {
+            await initialRender;
+        }
+        await interceptor.QueryStarted.Task.WaitAsync(timeout.Token);
+        var grid = await renderer.Dispatcher.InvokeAsync(renderer.GetGrid);
+        await renderer.Dispatcher.InvokeAsync(grid.RefreshDataAsync).WaitAsync(timeout.Token);
+        await initialRender.WaitAsync(timeout.Token);
+
+        // Assert. The replacement load succeeded and the original render observed no exception.
+        Assert.Equal(1, grid.Pagination?.TotalItemCount);
+    }
+
+    /// <summary>Lets a replacement load cancel the first query before SQL Server reports a failure.</summary>
+    private sealed class FailFirstQueryAfterCancellation : DbCommandInterceptor
+    {
+        private int queryCount;
+        public TaskCompletionSource QueryStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (Interlocked.Increment(ref queryCount) == 1)
+            {
+                var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                using var registration = cancellationToken.Register(() => canceled.TrySetResult());
+                QueryStarted.SetResult();
+                await canceled.Task.WaitAsync(TimeSpan.FromSeconds(15), CancellationToken.None);
+
+                // Force the exception type SqlClient can report for a canceled operation without racing its wire protocol.
+                command.CommandText = "THROW 50000, 'Simulated failure from a superseded catalog query.', 1;";
+                await using var reader = await command.ExecuteReaderAsync(CancellationToken.None);
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>Supplies a catalog URL to the grid during in-process rendering.</summary>
+    private sealed class CatalogNavigationManager : NavigationManager
+    {
+        public CatalogNavigationManager() => Initialize("https://localhost/", "https://localhost/movies");
+    }
+
+#pragma warning disable BL0006 // Inspect rendered components through the Blazor renderer test harness.
+    /// <summary>Renders the catalog and exposes its QuickGrid for a second load.</summary>
+    private sealed class CatalogRenderer(IServiceProvider services)
+        : Renderer(services, services.GetRequiredService<ILoggerFactory>())
+    {
+        private int catalogId;
+        public override Dispatcher Dispatcher { get; } = Dispatcher.CreateDefault();
+
+        public Task RenderCatalogAsync()
+        {
+            catalogId = AssignRootComponentId(InstantiateComponent(typeof(CatalogGrid)));
+            return RenderRootComponentAsync(catalogId, ParameterView.Empty);
+        }
+
+        public QuickGrid<Movie> GetGrid() => (QuickGrid<Movie>)GetGridFrame().Component;
+
+        private RenderTreeFrame GetGridFrame()
+        {
+            var frames = GetCurrentRenderTreeFrames(catalogId);
+            for (var index = 0; index < frames.Count; index++)
+            {
+                var frame = frames.Array[index];
+                if (frame.FrameType == RenderTreeFrameType.Component && frame.Component is QuickGrid<Movie>)
+                {
+                    return frame;
+                }
+            }
+
+            throw new InvalidOperationException("The catalog did not render a QuickGrid.");
+        }
+
+        // A canceled display update skips OnAfterRender, where QuickGrid initializes browser JavaScript.
+        protected override Task UpdateDisplayAsync(in RenderBatch renderBatch) =>
+            Task.FromCanceled(new CancellationToken(canceled: true));
+
+        protected override IComponent ResolveComponentForRenderMode(Type componentType, int? parentComponentId,
+            IComponentActivator componentActivator, IComponentRenderMode renderMode) =>
+            componentActivator.CreateInstance(componentType);
+
+        protected override void HandleException(Exception exception) =>
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(exception);
+    }
+#pragma warning restore BL0006
 }
