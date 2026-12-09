@@ -182,6 +182,7 @@ When creating a backlog, use the [ICE backlog template](docs/templates/ICE-BACKL
 
 - Work on one backlog ticket at a time. Every backlog commit must belong to exactly one ticket and include only that ticket's ID in the subject. This applies to planning, implementation, tests, and backlog status updates.
 - Prefer several small commits within a ticket whenever the work can be split into independently verifiable steps. Identify those steps before editing. Use one commit when the ticket has a single cohesive change.
+- Split a ticket into multiple buildable commits when its diff touches 3 or more files or totals 50 or more added and deleted lines. Plan the split before editing and keep tightly coupled changes together within a step.
 - Sequence dependent tickets so each has its own commits. Commit shared groundwork under the ticket that owns it, then use it in later tickets. When a change spans layers, plan buildable intermediate steps such as adding a compatible contract before switching callers.
 - Keep each commit buildable. Include the implementation, tests, and wiring needed to verify its purpose. Keep tightly coupled changes within the same ticket together when splitting them would break the build or leave the behavior untestable.
 - Before each commit, review the staged diff against the named ticket and run the relevant checks. Stage only changes needed for that step. Use a subject that describes what the step changes.

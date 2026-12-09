@@ -21,6 +21,29 @@ public class ActorsApiTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
+    public async Task LegacyAndV1ActorReadsReturnTheSameProfileAndNotFoundStatus()
+    {
+        // Arrange
+        await using var testDatabase = new SqlServerTestDatabase();
+        using var app = await CreateAppAsync(factory, testDatabase);
+        var movie = await AddMovieWithRelationsAsync(app);
+        var actor = Assert.Single(movie.Actors);
+        using var client = CreateClient(app);
+
+        // Act
+        var legacy = await client.GetFromJsonAsync<ActorDto>($"/api/actors/{actor.Id}");
+        var versioned = await client.GetFromJsonAsync<ActorDto>($"/api/v1/actors/{actor.Id}");
+        using var legacyMissing = await client.GetAsync("/api/actors/2147483647");
+        using var versionedMissing = await client.GetAsync("/api/v1/actors/2147483647");
+
+        // Assert
+        Assert.Equal(new ActorDto(actor.Id, actor.Name, actor.BirthYear), legacy);
+        Assert.Equal(legacy, versioned);
+        Assert.Equal(HttpStatusCode.NotFound, legacyMissing.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, versionedMissing.StatusCode);
+    }
+
+    [Fact]
     public async Task ActorCanBeCreatedUpdatedAndListed()
     {
         // Arrange

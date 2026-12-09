@@ -11,6 +11,7 @@ Start with the [architecture overview](architecture/overview.md) for MovieApi's 
 - [ADR 02 · Atomic movie PATCH](ADR/ADR-02-Atomic-Movie-Patch.md)
 - [ADR 03 · Pagination metadata](ADR/ADR-03-Pagination-Metadata.md)
 - [ADR 04 · Cast editor rendering](ADR/ADR-04-Cast-Editor-Rendering.md)
+- [ADR 05 · API versioning](ADR/ADR-05-API-Versioning.md)
 
 Document API requirements and their acceptance criteria here.
 
