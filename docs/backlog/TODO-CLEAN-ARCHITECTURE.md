@@ -494,15 +494,16 @@ The [test rationale guide](../guides/test-rationale.md) explains the purpose of 
 
 ### CA-46 Choose an elective course experiment
 
-- Blazor implementation.
-- DocFX generation on PR or manual label assignment ('gen-docfx').
-- Abundance of unit tests.
-- Integration tests.
-- Agentic AI steering.
-- Feature: Add and edit a cast to movies.
-- Feature: Add actors.
+The [Exercise 5 requirements](../course-requirements.md) define the required architecture, paging, business rules, JSON Patch, error handling, and a minimum of three service unit tests. Part 11 leaves the choice of elective open. The project includes these additions.
 
-**Completion** Pending.
+- **Blazor catalog and editor workflows.** Visitors can search by title, sort and page through the catalog, and read movie details, cast, and reviews. Signed-in editors can create, edit, and delete movies. They can set the cast when creating a movie, update roles and remove cast members on existing movies, and register an actor from the cast form without losing their draft. See the [Blazor walkthrough](../guides/blazor-walkthrough.md) and CA-53 through CA-55.
+- **Authentication and authorization.** Microsoft Entra ID supports editor sign-in for Blazor. The API's JSON Patch endpoint requires a bearer token with the expected write scope and editor role. See the [Entra configuration guide](../guides/blazor-entra.md).
+- **Versioned API and Swagger UI.** The existing routes and v1 preserve their contracts. The v2 movie list includes pagination metadata in the response body, and v2 movie creation accepts a nested release object. Swagger UI exposes both OpenAPI documents in Development. See [ADR 05](../ADR/ADR-05-API-Versioning.md).
+- **Catalog model.** A movie can belong to multiple genres through a join table. The exercise describes one genre per movie. The catalog also supports an optional content rating. See the [database diagram](../architecture/database-erd.md).
+- **Automated verification and documentation.** The test suite extends beyond the required service unit tests with SQL Server integration tests that cover API contracts, migrations, competing writes, and Blazor forms. GitHub Actions builds pull requests and runs the test suite on labeled pull requests, on demand, and on a schedule. DocFX generates documentation for pull requests labeled `gen-docfx` and publishes it after pushes to `main`. See the [test rationale](../guides/test-rationale.md) and the [verification](../../.github/workflows/verify.yml) and [documentation](../../.github/workflows/docfx.yml) workflows.
+- **Development practice.** Agent-assisted planning, implementation, and review supported the work through scoped tickets and verifiable commits.
+
+**Completion** The elective work is documented above. The separate optional periodic review cleanup job was skipped under CA-45.
 
 ## Atomic commits and approvals
 
