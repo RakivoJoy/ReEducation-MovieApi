@@ -22,6 +22,7 @@ namespace MovieApi.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [ApiVersion(1.0)]
+[ApiVersion(2.0)]
 public class MoviesController(IServiceManager services) : ControllerBase
 {
     private const string LegacyMovieReadRoute = "LegacyMovieRead";
@@ -51,6 +52,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// </remarks>
     [HttpGet]
     [HttpGet("/api/v{version:apiVersion}/movies")]
+    [MapToApiVersion(1.0)]
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
         [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)
@@ -65,6 +67,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The same representation as GetMovie, or HTTP 404.</returns>
     [HttpGet("{id:int}/details")]
+    [MapToApiVersion(1.0)]
     public Task<ActionResult<MovieDetailDto>> GetMovieDetails(int id, CancellationToken cancellationToken) =>
         FindMovieDetailAsync(id, cancellationToken);
 
@@ -73,6 +76,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The detailed representation, or HTTP 404.</returns>
     [HttpGet("{id:int}", Name = LegacyMovieReadRoute)]
+    [MapToApiVersion(1.0)]
     public Task<ActionResult<MovieDetailDto>> GetMovie(int id, CancellationToken cancellationToken) =>
         FindMovieDetailAsync(id, cancellationToken);
 
@@ -94,6 +98,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 for a new link, 204 for filling a role, 404 for a missing resource, or 409 for an assigned role.</returns>
     [HttpPost("{movieId:int}/actors/{actorId:int}")]
+    [MapToApiVersion(1.0)]
     public async Task<IActionResult> PostMovieActor(
         int movieId, int actorId, MovieActorCreateDto request, CancellationToken cancellationToken)
     {
@@ -121,13 +126,28 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the movie summary and a location for the new resource.</returns>
     [HttpPost]
+    [MapToApiVersion(1.0)]
     public Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto request, CancellationToken cancellationToken) =>
         CreateMovieAsync(request, version: null, cancellationToken);
 
     /// <summary>Creates a movie with the original request contract and returns a v1 resource link.</summary>
     [HttpPost("/api/v{version:apiVersion}/movies")]
+    [MapToApiVersion(1.0)]
     public Task<ActionResult<MovieDto>> PostMovieV1(MovieCreateDto request, CancellationToken cancellationToken) =>
         CreateMovieAsync(request, version: "1", cancellationToken);
+
+    /// <summary>Creates a movie with nested release information and returns a v2 resource link.</summary>
+    [HttpPost("/api/v{version:apiVersion}/movies")]
+    [MapToApiVersion(2.0)]
+    public Task<ActionResult<MovieDto>> PostMovieV2(MovieCreateV2Dto request, CancellationToken cancellationToken) =>
+        CreateMovieAsync(new MovieCreateDto
+        {
+            Title = request.Title,
+            Genres = request.Genres,
+            ContentRating = request.ContentRating,
+            Year = request.Release.Year,
+            Duration = request.Release.Duration
+        }, version: "2", cancellationToken);
 
     private async Task<ActionResult<MovieDto>> CreateMovieAsync(
         MovieCreateDto request, string? version, CancellationToken cancellationToken)
@@ -155,6 +175,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success, 400 for invalid genres, 404 for a missing movie, or 409 for a concurrent edit.</returns>
     [HttpPut("{id:int}")]
+    [MapToApiVersion(1.0)]
     public async Task<IActionResult> PutMovie(int id, MovieUpdateDto request, CancellationToken cancellationToken)
     {
         var result = await services.Movies.UpdateAsync(id, request, cancellationToken);
@@ -176,6 +197,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success, or Problem Details when the request fails.</returns>
     [HttpPatch("{id:int}")]
+    [MapToApiVersion(1.0)]
     [Consumes(MoviePatchContract.MediaType)]
     [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     public async Task<IActionResult> PatchMovie(int id, [FromBody] JsonElement body, CancellationToken cancellationToken)
@@ -228,6 +250,7 @@ public class MoviesController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success, 404 if the movie is missing, or 409 for a concurrent edit.</returns>
     [HttpDelete("{id:int}")]
+    [MapToApiVersion(1.0)]
     public async Task<IActionResult> DeleteMovie(int id, CancellationToken cancellationToken)
     {
         return await services.Movies.DeleteAsync(id, cancellationToken) switch
