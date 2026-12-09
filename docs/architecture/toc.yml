@@ -16,3 +16,5 @@
       href: ../ADR/ADR-03-Pagination-Metadata.md
     - name: Cast editor rendering
       href: ../ADR/ADR-04-Cast-Editor-Rendering.md
+    - name: API versioning
+      href: ../ADR/ADR-05-API-Versioning.md

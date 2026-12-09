@@ -10,4 +10,6 @@ Keep the JSON array and return page metadata in the `X-Pagination` response head
 
 ## Consequences
 
+For the v2 movie list contract, see [ADR 05 · API versioning](ADR-05-API-Versioning.md).
+
 Clients can continue reading the body as an array. Clients that render page controls must also read and parse the header. Check the first and last pages, filtering, and the size cap with the [pagination practice guide](../guides/pagination-practice.md).
