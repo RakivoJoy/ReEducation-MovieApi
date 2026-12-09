@@ -16,7 +16,7 @@ Score impact, confidence, and ease from 1 to 10. **ICE = Impact × Confidence ×
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | ITF-01 | Split Blazor movie form tests | 10 | 9 | 6 | 540 | Done |
 | ITF-03 | Split movie API read and write tests | 7 | 9 | 8 | 504 | Done |
-| ITF-02 | Split movie PATCH tests | 8 | 9 | 6 | 432 | In progress |
+| ITF-02 | Split movie PATCH tests | 8 | 9 | 6 | 432 | Done |
 | ITF-04 | Separate actor and cast test files | 4 | 10 | 9 | 360 | In progress |
 
 For each ticket, compare the discovered cases before and after the move, accounting for renamed classes. Preserve theory rows, assertions, authentication, and database isolation. Run the affected tests with SQL Server and run `dotnet test MovieApi.slnx -c Release` before closing the backlog. The earlier full-suite run encountered SQL Server connection and cryptographic errors, so record the verification environment and any remaining blockers.
@@ -38,12 +38,12 @@ Split into BlazorEditorSessionTests, BlazorCastFormTests, and BlazorMovieFormTes
 
 [`MoviePatchApiTests.cs`](../../tests/MovieApi.IntegrationTests/MoviePatchApiTests.cs) has 406 lines. Final-state validation and rollback cases form a cohesive group.
 
-- [ ] Move validation and unchanged-state assertions into a PATCH validation suite. Keep success, authorization, missing movie, and concurrent edit cases together.
-- [ ] Verify the moved cases still check both the HTTP result and persisted state wherever the original did.
+- [x] Move validation and unchanged-state assertions into a PATCH validation suite. Keep success, authorization, missing movie, and concurrent edit cases together.
+- [x] Verify the moved cases still check both the HTTP result and persisted state wherever the original did.
 
 **Completion**
 
-Pending.
+Moved validation scenarios into MoviePatchValidationTests and shared request and Problem Details helpers through MoviePatchTestClient. All 12 original test methods were preserved and passed in the full Release run.
 
 ### ITF-03 Split movie API read and write tests
 
