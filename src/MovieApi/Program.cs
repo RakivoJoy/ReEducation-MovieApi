@@ -131,7 +131,12 @@ builder.Services.AddApiVersioning(options =>
     // The existing routes have no version segment and serve the original contract.
     options.DefaultApiVersion = new ApiVersion(1, 0);
     options.AssumeDefaultVersionWhenUnspecified = true;
-}).AddMvc();
+}).AddMvc()
+  .AddApiExplorer(options =>
+  {
+      options.GroupNameFormat = "'v'VVV";
+      options.SubstituteApiVersionInUrl = true;
+  });
 builder.Services.AddScoped<ICastAssignmentRepository, CastAssignmentRepository>();
 builder.Services.AddScoped<IMovieService, MovieCatalog>();
 builder.Services.AddScoped<IActorService, ActorService>();
@@ -151,6 +156,8 @@ builder.Services.AddDbContext<MovieDbContext>(options =>
 });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddOpenApi("v2", options =>
+    options.ShouldInclude = description => description.GroupName == "v2");
 
 var app = builder.Build();
 
@@ -160,7 +167,11 @@ app.UseHttpsRedirection();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Movie API v1"));
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Movie API v1");
+        options.SwaggerEndpoint("/openapi/v2.json", "Movie API v2");
+    });
     app.MapGet("/", () => Results.Redirect("/swagger/index.html")).ExcludeFromDescription();
 }
 
