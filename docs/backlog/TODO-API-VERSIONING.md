@@ -14,7 +14,7 @@ Blocked means a prerequisite ticket must be completed first.
 | ID | Level | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | AV-01 | Basic | Add a v1 actor read route | 7 | 9 | 9 | 567 | Done |
-| AV-02 | Intermediate | Version the movie list response | 9 | 8 | 7 | 504 | In progress |
+| AV-02 | Intermediate | Version the movie list response | 9 | 8 | 7 | 504 | Done |
 | AV-03 | Complex | Version movie creation and resource links | 9 | 8 | 5 | 360 | Blocked |
 
 ## Backlog items
@@ -43,13 +43,14 @@ paging result across versions.
 
 **Acceptance criteria**
 
-- [ ] `GET /api/v1/movies` and the existing `GET /api/movies` return the current JSON array and `X-Pagination` header.
-- [ ] `GET /api/v2/movies` returns an object with `items` and `pagination`. The body metadata contains `totalItems`, `currentPage`, `totalPages`, and `pageSize`.
-- [ ] Integration tests compare the same filtered page across all three URLs, verify invalid paging and unsupported URL versions, and rerun the AV-01 compatibility checks.
+- [x] `GET /api/v1/movies` and the existing `GET /api/movies` return the current JSON array and `X-Pagination` header.
+- [x] `GET /api/v2/movies` returns an object with `items` and `pagination`. The body metadata contains `totalItems`, `currentPage`, `totalPages`, and `pageSize`.
+- [x] Integration tests compare the same filtered page across all three URLs, verify invalid paging and unsupported URL versions, and rerun the AV-01 compatibility checks.
 
 **Completion**
 
-Pending approval and verification.
+Verified in `MovieVersionReadTests` and `ActorsApiTests`. The Release solution
+suite passed 244 tests with two existing classroom authorization tests skipped.
 
 ### AV-03 Version movie creation and resource links
 
