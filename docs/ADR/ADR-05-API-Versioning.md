@@ -24,3 +24,6 @@ Clients can migrate one operation at a time. API integration tests compare
 the list contracts, follow creation links, and verify that the published
 schemas match each version. The [pagination metadata decision](ADR-03-Pagination-Metadata.md)
 continues to apply to unversioned and v1 list endpoints.
+
+See the [API versioning diagrams](../guides/api-versioning.md) and
+[integration test diagrams](../guides/api-versioning-tests.md).
