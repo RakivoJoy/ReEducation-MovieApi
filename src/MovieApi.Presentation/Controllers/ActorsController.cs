@@ -31,6 +31,7 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The actor profile or HTTP 404.</returns>
     [HttpGet("{id:int}")]
+    [HttpGet("/api/v1/actors/{id:int}")]
     public async Task<ActionResult<ActorDto>> GetActor(int id, CancellationToken cancellationToken)
     {
         var actor = await services.Actors.FindAsync(id, cancellationToken);

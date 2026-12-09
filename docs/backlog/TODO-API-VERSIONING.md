@@ -13,7 +13,7 @@ Blocked means a prerequisite ticket must be completed first.
 
 | ID | Level | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| AV-01 | Basic | Add a v1 actor read route | 7 | 9 | 9 | 567 | Ready |
+| AV-01 | Basic | Add a v1 actor read route | 7 | 9 | 9 | 567 | In progress |
 | AV-02 | Intermediate | Version the movie list response | 9 | 8 | 7 | 504 | Blocked |
 | AV-03 | Complex | Version movie creation and resource links | 9 | 8 | 5 | 360 | Blocked |
 
