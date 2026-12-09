@@ -27,7 +27,7 @@ flowchart LR
     Read --> Routing["Invalid paging returns 400 and an unknown version returns 404"]
     Write["MovieVersionWriteTests"] --> Location["201 and a followable Location in the same version"]
     Write --> Rules["V2 validation and cross-version duplicate detection"]
-    Swagger["ApiTests"] --> Schemas["Swagger offers v1 and v2 with their respective JSON schemas"]
+    Swagger["OpenApiTests"] --> Schemas["Swagger offers v1 and v2 with their respective JSON schemas"]
 ```
 
 A direct controller call can check which route values the action supplies for `Location`. The HTTP test also verifies that ASP.NET Core generates the expected URL and that the client can follow it to the saved movie. The test verifies anonymous creation in the classroom configuration. The two existing bearer authorization tests are marked as skipped.

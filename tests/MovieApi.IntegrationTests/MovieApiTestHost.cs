@@ -63,8 +63,12 @@ internal static class MovieApiTestHost
         }
     }
 
-    internal static HttpClient CreateClient(WebApplicationFactory<Program> app) =>
-        app.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+    internal static HttpClient CreateClient(WebApplicationFactory<Program> app, bool allowAutoRedirect = true) =>
+        app.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = allowAutoRedirect
+        });
 
     internal static HttpClient CreateEditorApiClient(WebApplicationFactory<Program> app)
     {
