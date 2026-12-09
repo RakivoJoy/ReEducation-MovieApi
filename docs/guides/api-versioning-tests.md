@@ -1,35 +1,35 @@
-# Integrationstester för API-versionering
+# API versioning integration tests
 
-## HTTP-kontrakt och kompatibilitet
+## HTTP contracts and compatibility
 
-`MovieVersionReadTests` förbereder tre filmer i en tillfällig SQL Server-databas. Testet frågar sedan efter samma filtrerade sida via alla tre URL:erna.
+`MovieVersionReadTests` seeds three movies in a disposable SQL Server database. The test then requests the same filtered page through all three URLs.
 
 ```mermaid
 sequenceDiagram
     participant Test as MovieVersionReadTests
-    participant App as WebApplicationFactory och ASP.NET Core
-    participant SQL as Tillfällig SQL Server-databas
-    Test->>SQL: Spara två filmer från 2024 och en från 2023
-    loop Äldre URL, v1 och v2
-        Test->>App: GET med year=2024, page=2 och pageSize=1
-        App->>SQL: Filtrera, räkna och hämta sidan
-        App-->>Test: HTTP-svar i versionens format
+    participant App as WebApplicationFactory and ASP.NET Core
+    participant SQL as Disposable SQL Server database
+    Test->>SQL: Save two movies from 2024 and one from 2023
+    loop Legacy URL, v1, and v2
+        Test->>App: GET with year=2024, page=2, and pageSize=1
+        App->>SQL: Filter, count, and fetch the page
+        App-->>Test: HTTP response in the selected version format
     end
-    Note over Test: Kontrollera samma film, totalItems=2 och metadata på rätt plats
+    Note over Test: Check the same movie, totalItems=2, and metadata in the expected place
 ```
 
-## Vad varje test verifierar
+## What each test verifies
 
 ```mermaid
 flowchart LR
-    Actor["ActorsApiTests"] --> ActorCheck["Samma aktör och samma 404 via båda URL:erna"]
-    Read["MovieVersionReadTests"] --> ReadCheck["Samma filtrerade sida, olika svarskontrakt"]
-    Read --> Routing["Ogiltig sidparameter ger 400 och okänd version ger 404"]
-    Write["MovieVersionWriteTests"] --> Location["201 och en Location som går att följa i samma version"]
-    Write --> Rules["V2-validering och dubblettkontroll över versionsgränsen"]
-    Swagger["ApiTests"] --> Schemas["Swagger erbjuder v1 och v2 med respektive JSON-schema"]
+    Actor["ActorsApiTests"] --> ActorCheck["Same actor and same 404 through both URLs"]
+    Read["MovieVersionReadTests"] --> ReadCheck["Same filtered page with distinct response contracts"]
+    Read --> Routing["Invalid paging returns 400 and an unknown version returns 404"]
+    Write["MovieVersionWriteTests"] --> Location["201 and a followable Location in the same version"]
+    Write --> Rules["V2 validation and cross-version duplicate detection"]
+    Swagger["ApiTests"] --> Schemas["Swagger offers v1 and v2 with their respective JSON schemas"]
 ```
 
-Ett direkt anrop till controllern kan kontrollera vilka värden den överlämnar för att bygga `Location`. HTTP-testet kontrollerar även att ASP.NET Core bygger rätt URL och att klienten kan följa den till filmen som sparades. Testet verifierar anonym skapning i kurskonfigurationen. De två befintliga bearer-testerna är markerade som överhoppade.
+A direct controller call can check which route values the action supplies for `Location`. The HTTP test also verifies that ASP.NET Core generates the expected URL and that the client can follow it to the saved movie. The test verifies anonymous creation in the classroom configuration. The two existing bearer authorization tests are marked as skipped.
 
-Se [API-versioneringens rutter och kontrakt](api-versioning.md).
+See [API versioning routes and contracts](api-versioning.md).

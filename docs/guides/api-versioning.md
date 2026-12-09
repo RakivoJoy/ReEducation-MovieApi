@@ -1,20 +1,20 @@
-# API-versionering i Movie API
+# API versioning in Movie API
 
-## Aktörsrutter
+## Actor routes
 
-Båda URL:erna använder samma action och samma `ActorDto`. En saknad aktör ger HTTP 404 via båda rutterna.
+Both URLs use the same action and return the same `ActorDto`. Both return HTTP 404 for a missing actor.
 
 ```mermaid
 flowchart LR
     Legacy["GET /api/actors/{id}"] --> Action["ActorsController.GetActor"]
     V1["GET /api/v1/actors/{id}"] --> Action
     Action --> Service["services.Actors.FindAsync"]
-    Service --> Result["200 ActorDto eller 404"]
+    Service --> Result["200 ActorDto or 404"]
 ```
 
-## Filmlistans svar
+## Movie list responses
 
-Samma tjänst filtrerar och sidindelar filmerna. Controllern formar HTTP-svaret för respektive version.
+The same service filters and pages movies. Each controller shapes the HTTP response for its version.
 
 ```mermaid
 flowchart TD
@@ -24,29 +24,29 @@ flowchart TD
     V1Action --> Query["services.Movies.ListAsync"]
     V2Action --> Query
     Query --> Page["PagedResult of MovieDto"]
-    Page --> V1Body["Äldre URL och v1: JSON-array + X-Pagination"]
-    Page --> V2Body["V2: JSON-objekt med items och pagination"]
+    Page --> V1Body["Legacy URL and v1 — JSON array and X-Pagination"]
+    Page --> V2Body["V2 — JSON object with items and pagination"]
 ```
 
-## Skapa en film
+## Create a movie
 
-Den äldre URL:en och v1 tar emot `year` och `duration` direkt i `MovieCreateDto`. V2 kräver båda fälten i `release`. Efter valideringen använder båda kontrakten samma skapandelogik.
+The legacy URL and v1 accept `year` and `duration` directly in `MovieCreateDto`. V2 requires both fields inside `release`. After validation, both contracts use the same creation logic.
 
 ```mermaid
 sequenceDiagram
-    participant Client as HTTP-klient
-    participant API as ASP.NET Core och MoviesController
+    participant Client as HTTP client
+    participant API as ASP.NET Core and MoviesController
     participant Catalog as services.Movies
-    Client->>API: POST /api/v2/movies med release.year och release.duration
-    alt Ogiltig request
+    Client->>API: POST /api/v2/movies with release.year and release.duration
+    alt Invalid request
         API-->>Client: 400 Problem Details
-    else Giltig request
-        Note over API: MovieCreateV2Dto mappas till MovieCreateDto
+    else Valid request
+        Note over API: MovieCreateV2Dto maps to MovieCreateDto
         API->>Catalog: CreateAsync
-        alt Titeln finns redan
+        alt The title already exists
             API-->>Client: 409 Conflict
-        else Filmen sparas
-            API-->>Client: 201 Created med Location /api/v2/movies/{id}
+        else The movie is saved
+            API-->>Client: 201 Created with Location /api/v2/movies/{id}
             Client->>API: GET /api/v2/movies/{id}
             API->>Catalog: FindDetailAsync
             API-->>Client: 200 MovieDetailDto
@@ -54,4 +54,4 @@ sequenceDiagram
     end
 ```
 
-Den äldre POST-rutten länkar till `/api/movies/{id}` och v1 länkar till `/api/v1/movies/{id}`. Se [ADR 05](../ADR/ADR-05-API-Versioning.md) och [testerna för API-versioneringen](api-versioning-tests.md).
+The legacy POST route links to `/api/movies/{id}` and v1 links to `/api/v1/movies/{id}`. See [ADR 05](../ADR/ADR-05-API-Versioning.md) and the [API versioning tests](api-versioning-tests.md).

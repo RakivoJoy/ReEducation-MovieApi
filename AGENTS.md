@@ -267,6 +267,8 @@ If a project has additional requirements, follow its README, project documentati
 
 ### Documentation guides
 
+- Write repository content in English, including documentation, diagram labels, and code comments, even when the conversation is in another language.
+
 - Keep the root `README.md` focused on the project overview, essential setup, and links.
 - Record significant decisions in `docs/ADR/ADR-XX-Topic.md`. Include Context, Decision, and Consequences. A brief verification example can live in the ADR. When a decision changes, link the earlier record to its replacement.
 - Put repeatable walkthroughs, commands, and expected results in `docs/guides/` and link to them from the README or related ADR. For example, record why the API uses `X-Pagination` in an ADR and document the practice dataset and page checks in a guide.
