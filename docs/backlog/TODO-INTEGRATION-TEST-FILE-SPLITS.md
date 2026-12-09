@@ -14,7 +14,7 @@ Score impact, confidence, and ease from 1 to 10. **ICE = Impact × Confidence ×
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| ITF-01 | Split Blazor movie form tests | 10 | 9 | 6 | 540 | In progress |
+| ITF-01 | Split Blazor movie form tests | 10 | 9 | 6 | 540 | Done |
 | ITF-03 | Split movie API read and write tests | 7 | 9 | 8 | 504 | In progress |
 | ITF-02 | Split movie PATCH tests | 8 | 9 | 6 | 432 | In progress |
 | ITF-04 | Separate actor and cast test files | 4 | 10 | 9 | 360 | In progress |
@@ -27,12 +27,12 @@ For each ticket, compare the discovered cases before and after the move, account
 
 [`BlazorMovieFormTests.cs`](../../tests/MovieApi.IntegrationTests/BlazorMovieFormTests.cs) has 669 lines and covers editor sessions, cast submissions, and movie forms.
 
-- [ ] Group editor sign-in and authorization, cast forms, and movie forms in focused suites. Share browser setup, antiforgery, and form helpers where multiple suites use them.
-- [ ] Verify the moved sign-in, cast, and movie form cases, including rejected requests and persistence.
+- [x] Group editor sign-in and authorization, cast forms, and movie forms in focused suites. Share browser setup, antiforgery, and form helpers where multiple suites use them.
+- [x] Verify the moved sign-in, cast, and movie form cases, including rejected requests and persistence.
 
 **Completion**
 
-Pending.
+Split into BlazorEditorSessionTests, BlazorCastFormTests, and BlazorMovieFormTests with shared BlazorFormTestClient setup. All 16 original test methods were preserved and passed in the full Release run.
 
 ### ITF-02 Split movie PATCH tests
 
