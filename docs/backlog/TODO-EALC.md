@@ -32,9 +32,9 @@ After EALC-01, keep the short explanation, cycle and file map in the main guide.
 
 **Acceptance criteria**
 
-- [ ] Move the dated session log, Git examples and feedback sequence to `docs/guides/agentic-ai-session-log.md`. Preserve the history and record this follow-up.
-- [ ] Link both pages to each other, update the timed walkthrough and file map, and register the session log in the [DocFX sidebar](../guides/toc.yml).
-- [ ] Build DocFX, follow both links and verify the three Mermaid diagrams across the two pages.
+- [x] Move the dated session log, Git examples and feedback sequence to `docs/guides/agentic-ai-session-log.md`. Preserve the history and record this follow-up.
+- [x] Link both pages to each other, update the timed walkthrough and file map, and register the session log in the [DocFX sidebar](../guides/toc.yml).
+- [x] Build DocFX, follow both links and verify the three Mermaid diagrams across the two pages.
 - [ ] Pause for developer feedback on whether the short demo works for a peer unfamiliar with SDLC.
 
-**Completion** — Pending verification.
+**Completion** — 097eb59. Verified both DocFX pages, the two section links, return navigation and all three rendered diagrams. Release tests passed 281 cases with two existing skips. Awaiting developer feedback.
