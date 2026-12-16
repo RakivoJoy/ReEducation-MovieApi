@@ -25,14 +25,19 @@ Two kinds of permission came up. The developer decided which work to undertake. 
 LOG-01 asked the agent to show both the page size a caller requested and the size the API actually used. Run these read-only commands from the repository root.
 
 ```powershell
-git show --stat ecc6b8e
-git show 9e4d61f
+git show ecc6b8e
+git show 9e4d61f -- tests/MovieApi.IntegrationTests/MovieReadLoggingTests.cs
+git show 9e4d61f -- src/MovieApi.Presentation/Controllers/MoviesController.cs
 git show 64d242a
 ```
+
+The middle two commands show **the same atomic commit** from two angles. Read the test, hide the implementation and predict where the controller gets each number. Then reveal the controller diff.
 
 1. **Prepare.** The first commit added a way for tests to capture events from the test host.
 2. **Implement and test.** In the second commit, read `MovieReadLoggingTests.cs` first. The example requests 200 items and expects an effective size of 100. Then compare that expectation with the controller change.
 3. **Record evidence.** The third commit updated the acceptance criteria and recorded the test result. Compare the claim with the preceding diff.
+
+**Why three commits for one ticket?** TDD describes how we worked. Git records the buildable steps another person can review. We kept the test and its implementation together so a peer can check out that commit and run it.
 
 During the session, the two new Debug cases failed before implementation. The first working version passed the tests but produced analyzer warnings. The agent switched to .NET's built-in `LoggerMessage` generator and reran the checks with warnings treated as errors. The commit shows the resulting code and tests. The earlier failed run is recorded in the session and backlog.
 
@@ -78,4 +83,4 @@ The full Release run passed 31 unit and 250 integration tests. Two existing auth
 
 The developer corrected the ADLC attribution, suggested Mentimeter as a second reference and asked for an illustrated explanation of SDLC. After approval, EALC-01 updated the introduction. EALC-02 separated this history from the short walkthrough so peers can choose when to inspect the evidence.
 
-**Review question.** Can a peer new to SDLC explain which decision the developer made after the automated checks passed?
+**Developer feedback.** The developer asked us to emphasize TDD for verification and atomic commits for learning. Minutes 3 and 4 now let a peer predict the event, then read the test and implementation separately.

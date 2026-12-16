@@ -2,7 +2,7 @@
 
 **Where would you let the agent work independently, and where would you want it to stop?** Use this question to open a short walkthrough with a few classmates. Follow one change from the first request to the point where the developer takes over.
 
-The example is a logging change. You can follow the whole workflow without knowing the logging levels. The [technical discussion](logging-lessons.md) is available if someone wants to dig into the code.
+**Use test-driven development (TDD) to verify the agent’s work. Use atomic commits to learn from it.** A test lets you check a prediction. A small, focused commit lets you study one decision at a time. Our example is a [logging change](logging-lessons.md).
 
 ## Three ways to look at the same change
 
@@ -21,7 +21,7 @@ block-beta
     space:5
     feedback("8 · Give<br/>feedback") space core(("EALC")) space approve("4 · Approve<br/>the plan")
     space:5
-    review("7 · Try<br/>the demo") space record("6 · Commit<br/>and document") space build("5 · Test and<br/>implement")
+    review("7 · Try<br/>the demo") space record("6 · Atomic<br/>commits") space build("5 · Verify<br/>with TDD")
     goal --> explore
     explore --> plan
     plan --> approve
@@ -45,7 +45,13 @@ In this session, approval moved the review from two tickets to four. At that che
 
 **Minute 2 · Set a boundary.** Find LOG-01 in the [original backlog](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/backlog/TODO-LOGGING.md#log-01-debug-pagination). Which document tells the agent when to stop, and who can change that decision?
 
-**Minutes 3–4 · Inspect the evidence.** Use the [Git commands in the session log](agentic-ai-session-log.md#4-follow-one-ticket-through-git). Read the test first. Predict what should happen when a client asks for 200 items.
+**Minute 3 · Verify with TDD.** A caller asks for 200 items. The API caps the page size at 100. What should the log show? Write the prediction as a test before changing the code.
+
+- **Red.** The test expects one event with both numbers. It fails because the event is missing.
+- **Green.** Add the event. The test now confirms 200 requested and 100 effective.
+- **Refactor.** Improve the logging code to address an analyzer warning. Rerun the same test to check that the behavior holds.
+
+**Minute 4 · Learn from atomic commits.** Open the [LOG-01 Git exercise](agentic-ai-session-log.md#4-follow-one-ticket-through-git). Each commit answers one question. How did we observe the event? What changed? How did we verify it? Pause before each diff and predict what you’ll find.
 
 **Minute 5 · Challenge the result.** Show the [feedback exchange](agentic-ai-session-log.md#5-turn-feedback-into-another-ticket). Why did we need another ticket after the tests passed?
 
@@ -59,8 +65,8 @@ flowchart TD
     Ice["ICE-BACKLOG.md<br/>Score and describe tasks"] --> Tickets
     Tickets["TODO-LOGGING.md<br/>Tickets and acceptance criteria"] --> Approval{"Developer<br/>approval?"}
     Approval -->|Revise| Tickets
-    Approval -->|Approved| Tests["TDD · Fail, pass, refactor"]
-    Tests --> Git["Atomic commits<br/>One ticket per commit"]
+    Approval -->|Approved| Tests["TDD for verification<br/>Red, green, refactor"]
+    Tests --> Git["Atomic commits for learning<br/>One decision at a time"]
     Git --> Evidence["TODO-LOGGING.md<br/>Test results and commit IDs"]
     Evidence --> Demo["agentic-ai-demo.md<br/>Lifecycle and file map"]
     Guides["mermaid.md and docfx.md<br/>Draw and preview"] --> Demo
@@ -86,4 +92,4 @@ The GitHub links preserve the files available at the first checkpoint. To see ho
 
 **Try this prompt on your own project**
 
-> Inspect the current behavior first. Propose one small change and tell me how we can verify it. Wait for my approval. Then run the check, make the smallest useful change and show me the diff and test results. Stop for my review.
+> Help me predict the behavior before you edit. Wait for my approval. Show me a test failing for the expected reason, make it pass and rerun it after refactoring. Keep each commit small and buildable. Let me explain each diff before you walk me through it.
