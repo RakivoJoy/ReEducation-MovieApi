@@ -1,85 +1,68 @@
-# Agentic AI class demo
+# Agentic AI workflow in MovieApi
 
-Follow the session from each request to the evidence that the work succeeded or still needs attention. As you read, ask which decisions came from the developer, which came from repository rules, and which the agent made.
+**Where would you let the agent work independently, and where would you want it to stop?** Use this question to open a short walkthrough with a few classmates. Follow one change from the first request to the point where the developer takes over.
 
-## 01 · Start the session log · 2026-12-16
+The example is a logging change. You can follow the whole workflow without knowing the logging levels. The [technical discussion](logging-lessons.md) is available if someone wants to dig into the code.
 
-**Request.** Keep a running record of the demo and leave space for diagrams as we explore MovieApi.
+## Five-minute walkthrough
 
-| What the agent observed | What the agent did | Why it mattered |
-|---|---|---|
-| The working tree was clean on `test/logging-levels`. | Refreshed `origin/main` and created `docs/agentic-ai-demo`. | The class log can be reviewed separately from the logging tests. |
-| The [DocFX guide](docfx.md) says the sidebar uses a table of contents. | Created this page and added it to the Guides sidebar. | Classmates can find the log without knowing its filename. |
-| The sandbox blocked the Git fetch and NuGet access. | Requested permission for the affected commands and retried them after approval. | Both succeeded. The tool restore made the project's pinned DocFX version available. |
+| Time | Show on screen | Ask your peers |
+| --- | --- | --- |
+| 1 min | The branch policy in `AGENTS.md` and the decision in step 1 below | What should the agent remember next time? |
+| 1 min | The acceptance criteria and checkpoint in `docs/backlog/TODO-LOGGING.md` | What would you change before approving this plan? |
+| 2 min | The three commits below, starting with the test | What evidence would convince you the change works? |
+| 1 min | The open checkpoint after LOG-04 | Would you continue, ask for a fix or change the plan? |
 
-**Verification.** DocFX generated the page and its sidebar link. The build reported one unresolved reference to `MovieApi.Services.MovieCatalog` in the separate [Blazor walkthrough](blazor-walkthrough.md).
+## Session log · 2026-12-16
 
-**Class discussion.** If the agent had stopped after saving the Markdown file, how would we know a classmate could find it on the documentation site?
+### 1. Set the goal and adjust the working agreement
 
-## 02 · Plan a logging experiment · 2026-12-16
+The developer asked the agent to keep a running demo log. The agent inspected the working tree and repository rules, then created `docs/agentic-ai-demo` from the refreshed main branch. The developer wanted fewer branch changes for small tasks. The agent updated `AGENTS.md` so later work could stay on a long-lived branch.
 
-**Request.** Explore log levels and choose where to instrument MovieApi. Reuse long-lived branches for small changes.
+**Point out the intervention.** A single correction changed how the agent would approach future tasks in this repository. The developer could review the new rule in Git.
 
-**Actions.** Updated the branch policy in `AGENTS.md` on the existing branch. Inspected both host settings files, `MoviesController` and `MovieCatalog`. Both files set the default minimum to `Information` and the ASP.NET Core minimum to `Warning`.
+### 2. Explore before committing to a solution
 
-**Experiment to try.** Predict which messages appear when a single movie list request emits all six levels. Repeat with a development override of `Trace` for `MovieApi.Controllers.MoviesController`. Compare the output, then discuss which messages belong in the application after the exercise.
+The developer asked for multiple-choice questions before implementation. That exchange exposed an assumption in the agent's own advice. It had suggested tracing query construction in `MovieCatalog.ListAsync`. Reading the method showed that it forwards the call to `MovieRepository.ListAsync`, where the query is built.
 
-**Pending.** The class will choose the logging location. No runtime logging changes or tests yet.
+**Try it together.** Open both methods in VS Code. Ask someone to find the line that settles the question. This is a quick way to check a confident recommendation against the code.
 
-## 03 · Choose where to log · 2026-12-16
+### 3. Agree on scope and stopping points
 
-**Exercise.** For each level, choose the point where the code has enough evidence to describe the event accurately. Consider which callers the log should cover and whether another layer already records it.
+The developer requested a backlog and explicitly held implementation for approval. The agent proposed six tickets with acceptance criteria and a pause after the second. The developer approved the plan, authorized atomic commits under the Codex identity and moved the pause to **after LOG-04**.
 
-| Level | Question for the class |
-|---|---|
-| Trace | Which code knows whether the genre filter was applied? |
-| Debug | Where can we compare requested and capped page sizes? |
-| Information | When can we confirm that a movie was saved? |
-| Warning | Where can we detect a stale cast edit before saving? |
-| Error | Where should we record an unexpected request failure once? |
-| Critical | Where can we tell that a failure prevents startup? |
+Two kinds of permission came up. The developer decided which work to undertake. Separately, the execution environment required permission for operations such as fetching Git history and restoring tools. A successful tool call alone says nothing about whether the developer approved the plan.
 
-**Code review.** The earlier suggestion to trace query construction in `MovieCatalog.ListAsync` needs refinement. That method forwards the call. `MovieRepository.ListAsync` builds the query.
+### 4. Follow one ticket through Git
 
-## 04 · Review the logging choices · 2026-12-16
+LOG-01 asked the agent to show both the page size a caller requested and the size the API actually used. Run these read-only commands from the repository root.
 
-We read the two answers to question 2 as a proposal to observe pagination at both ends of the call.
+```powershell
+git show --stat ecc6b8e
+git show 9e4d61f
+git show 64d242a
+```
 
-| Level | Class choice | What the code can tell us |
-|---|---|---|
-| Trace | A · Controller | The controller sees the supplied filters. The repository knows which conditions it applies. |
-| Debug | A + C · Controller and repository | The controller can compare the requested and capped sizes. The repository receives only the capped value. |
-| Information | C · Repository | Adding a movie stages it. The service can confirm creation after the save succeeds. |
-| Warning | C · Data layer | A stale version can be detected in the service before EF Core attempts a save. |
-| Error | E · Every layer | Logging the same exception repeatedly can inflate incident counts. Choose one place to log the failure. |
-| Critical | D · Health checks | A running health endpoint cannot report a startup failure that prevented the host from listening. |
+1. **Prepare.** The first commit added a way for tests to capture events from the test host.
+2. **Implement and test.** In the second commit, read `MovieReadLoggingTests.cs` first. The example requests 200 items and expects an effective size of 100. Then compare that expectation with the controller change.
+3. **Record evidence.** The third commit updated the acceptance criteria and recorded the test result. Compare the claim with the preceding diff.
 
-**Discussion.** Suppose a movie passes validation, then the database rejects the save. Which log entries would still be true?
+During the session, the two new Debug cases failed before implementation. The first working version passed the tests but produced analyzer warnings. The agent switched to .NET's built-in `LoggerMessage` generator and reran the checks with warnings treated as errors. The commit shows the resulting code and tests. The earlier failed run is recorded in the session and backlog.
 
-## 05 · Plan the logging exercise · 2026-12-16
+### 5. Review the result and hand control back
 
-Saved the [lessons from the six answers](logging-lessons.md) and drafted the repository backlog in `docs/backlog/TODO-LOGGING.md`. Implementation awaits approval. After the first two tickets, the developer will compare the same request at three logging thresholds before the class moves on to writes and failures.
+The agent completed four tickets in 11 commits. The full suite passed 31 unit tests and 244 integration tests. Two existing authorization tests were skipped because bearer authorization is disabled for these API writes.
 
-## 06 · Approve the plan and move the checkpoint
+**Current state — waiting for developer verification.** The developer still needs to compare the live output with the expected behavior and check a conflicting edit. The remaining two tickets are on hold. The developer can report a discrepancy, revise the plan or confirm that work should continue.
 
-The developer approved the backlog and moved the pause to after LOG-04. The checkpoint now covers reading, creation and concurrent cast edits. The agent will keep each ticket's implementation and verification in separate commits.
+For an optional live check, run the following command and open `https://localhost:7062/api/movies?genre=Drama&pageSize=200`. Compare the server output with the 200 and 100 values in the test. The override lasts for this run.
 
-## 07 · Verify the first four levels
+```powershell
+dotnet run --project src/MovieApi --launch-profile https -- --Logging:LogLevel:MovieApi=Trace
+```
 
-Each new event started with a failing test. The tests captured structured fields so a change in console formatting would not break them. The .NET analyzers flagged the initial Debug call, so the implementation uses source-generated logging methods with `LoggerMessage`.
+## Continue the session
 
-| Event | Evidence |
-|---|---|
-| Debug | Requested size 200 became 100. Omitting the size gave 10 for both fields. |
-| Trace | Predicate flags identified applied filters without including the search text. |
-| Information | Successful creation with and without cast produced the saved ID. Invalid genres and duplicate titles produced no creation event. |
-| Warning | A stale version and a competing SQL write each produced one event. The Stage field distinguished the version check from the save. |
+For the next entry, record what the developer observed, how it affected the plan, what the agent did and how a peer can verify the result. Add a diagram when it helps explain a decision or handoff. Follow the [Mermaid guide](mermaid.md).
 
-The full run passed 31 unit and 244 integration tests. Two existing bearer authorization tests were skipped for the classroom configuration. The developer checkpoint is open. Error and Critical remain pending.
-
-## Diagram space
-
-Add each diagram here under the matching entry number. Start with the question it answers, then link to the code that supports it. Follow the [Mermaid guide](mermaid.md) for syntax and preview steps.
-
-<!-- Append numbered session entries above Diagram space. Record the request, actions, decisions, checks and any open issues. -->
-<!-- Add fenced mermaid blocks below as the class explores concrete examples. -->
+<!-- Append the next session entry above this section. Reserve space here for a Mermaid sequence diagram of the developer, agent and tools. -->

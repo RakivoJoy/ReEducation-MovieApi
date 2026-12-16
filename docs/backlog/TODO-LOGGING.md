@@ -2,7 +2,7 @@
 
 **Backlog approved.** Pause for developer verification before LOG-05.
 
-Use the [class discussion](../guides/logging-lessons.md) to choose one observable event per level. Preserve HTTP contracts, persistence behavior and default logging thresholds. Use structured properties with synthetic test data. Exclude credentials, connection strings, request bodies and raw search terms.
+Use the [logging lessons](../guides/logging-lessons.md) to choose one observable event per level. Preserve HTTP contracts, persistence behavior and default logging thresholds. Use structured properties with synthetic test data. Exclude credentials, connection strings, request bodies and raw search terms.
 
 ## Prioritization
 

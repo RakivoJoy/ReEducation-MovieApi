@@ -26,4 +26,4 @@ Try `GET /api/movies?genre=Drama&pageSize=200`. Before running it, predict where
 
 If a duplicate title prevents a save, should there be a creation event? Should that expected outcome count as an unhandled Error? Explain each answer using the point at which the application knows the result.
 
-Return to the [class demo log](agentic-ai-demo.md).
+Return to the [agentic AI workflow walkthrough](agentic-ai-demo.md).
