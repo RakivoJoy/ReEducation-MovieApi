@@ -12,7 +12,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | LOG-01 | Debug pagination | 9 | 10 | 9 | 810 | Done |
 | LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | Done |
-| LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | In progress |
+| LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | Done |
 | LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Ready |
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Blocked |
 | LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Blocked |
@@ -67,10 +67,10 @@ After LOG-02, log the movie ID in `MovieCatalog.CreateWithCastAsync` after succe
 
 **Acceptance criteria**
 
-- [ ] Successful creation with or without cast emits one Information event with the saved ID.
-- [ ] Invalid input and duplicate-title failures emit no creation event.
+- [x] Successful creation with or without cast emits one Information event with the saved ID.
+- [x] Invalid input and duplicate-title failures emit no creation event.
 
-**Completion** — Pending verification.
+**Completion** — b45d524. Both creation cases failed before implementation. All 20 creation, title and write integration cases and 8 service rule cases passed.
 
 ### LOG-04 Warning on cast conflicts
 
