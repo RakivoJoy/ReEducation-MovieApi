@@ -10,7 +10,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| LOG-01 | Debug pagination | 9 | 10 | 9 | 810 | In progress |
+| LOG-01 | Debug pagination | 9 | 10 | 9 | 810 | Done |
 | LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | Ready |
 | LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | Ready |
 | LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Ready |
@@ -45,10 +45,10 @@ Compare the bound query and converted page in `MoviesController.GetMovies`. Both
 
 **Acceptance criteria**
 
-- [ ] A request for 200 emits one Debug event with structured requested and effective sizes of 200 and 100. An omitted size gives 10 and 10.
-- [ ] Verify the event is filtered at Information and the response and pagination header remain unchanged.
+- [x] A request for 200 emits one Debug event with structured requested and effective sizes of 200 and 100. An omitted size gives 10 and 10.
+- [x] Verify the event is filtered at Information and the response and pagination header remain unchanged.
 
-**Completion** — Pending verification.
+**Completion** — 9e4d61f. Both Debug cases failed before implementation. All 15 read logging and pagination cases passed with warnings treated as errors.
 
 ### LOG-02 Trace applied movie filters
 
