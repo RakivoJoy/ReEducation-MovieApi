@@ -1,0 +1,25 @@
+# EALC walkthrough follow-up
+
+Help peers understand the Educational AI Development Lifecycle through our MovieApi session. Await developer approval before implementing the tickets. Keep the completed logging backlog archived.
+
+## Prioritization
+
+Score learning impact, confidence in the estimate and ease of delivery from 1 to 10. Higher means more useful, more certain or easier. ICE = Impact × Confidence × Ease. Follow the [ICE template](../templates/ICE-BACKLOG.md).
+
+| ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| EALC-01 | Introduce SDLC visually and correct the ADLC attribution | 10 | 10 | 9 | 900 | Blocked |
+
+## Backlog items
+
+### EALC-01 Introduce SDLC visually and correct the ADLC attribution
+
+Give a first-time reader enough context to follow the [EALC cycle](../guides/agentic-ai-demo.md). Keep the explanation brief enough for the five-minute demo.
+
+**Acceptance criteria**
+
+- [ ] Expand Software Development Life Cycle (SDLC) and link to the [illustrated stages](https://www.geeksforgeeks.org/software-engineering/software-development-life-cycle-sdlc/).
+- [ ] Replace the Google reference with [Agentic Development Lifecycle (ADLC)](https://www.agenticlifecycle.ai/). Explain how automated evidence and human decisions relate to this session's approval and feedback.
+- [ ] Identify EALC as our teaching adaptation. Check both links and the rendered DocFX introduction.
+
+**Completion** — Awaiting approval.
