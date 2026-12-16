@@ -11,7 +11,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | LOG-01 | Debug pagination | 9 | 10 | 9 | 810 | Done |
-| LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | Ready |
+| LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | In progress |
 | LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | Ready |
 | LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Ready |
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Blocked |
