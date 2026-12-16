@@ -23,6 +23,9 @@ public sealed partial class MovieCatalog(IUnitOfWork work, ILogger<MovieCatalog>
     [LoggerMessage(1, LogLevel.Information, "Created movie {MovieId}")]
     private partial void LogMovieCreated(int movieId);
 
+    [LoggerMessage(2, LogLevel.Warning, "Cast edit conflict for movie {MovieId} during {Stage}")]
+    private partial void LogCastConflict(int movieId, string stage);
+
     public Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
         CancellationToken cancellationToken) => work.Movies.ListAsync(genre, year, actor, page, cancellationToken);
 
@@ -66,6 +69,7 @@ public sealed partial class MovieCatalog(IUnitOfWork work, ILogger<MovieCatalog>
 
         if (movie.CatalogVersion != version)
         {
+            LogCastConflict(id, "version check");
             return new(MovieWriteStatus.Conflict);
         }
 
@@ -102,6 +106,7 @@ public sealed partial class MovieCatalog(IUnitOfWork work, ILogger<MovieCatalog>
         }
         catch (PersistenceConcurrencyException)
         {
+            LogCastConflict(id, "save");
             return new(MovieWriteStatus.Conflict);
         }
         catch (CastActorMissingException exception)
