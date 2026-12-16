@@ -21,7 +21,8 @@ Give a first-time reader enough context to follow the [EALC cycle](../guides/age
 
 - [ ] Expand Software Development Life Cycle (SDLC) and link to the [illustrated stages](https://www.geeksforgeeks.org/software-engineering/software-development-life-cycle-sdlc/).
 - [ ] Replace the Google reference with [Agentic Development Lifecycle (ADLC)](https://www.agenticlifecycle.ai/). Explain how automated evidence and human decisions relate to this session's approval and feedback.
-- [ ] Identify EALC as our teaching adaptation. Check both links and the rendered DocFX introduction.
+- [ ] Include [Mentimeter’s ADLC](https://adlc.mentimeter.com/) as a further reference that gave the developer confidence in the direction of EALC.
+- [ ] Identify EALC as our teaching adaptation. Check all three links and the rendered DocFX introduction.
 
 **Completion** — Awaiting approval.
 
