@@ -17,7 +17,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Done |
 | LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Done |
 | LOG-07 | Focus Development tracing on movie filters | 9 | 10 | 9 | 810 | Done |
-| LOG-08 | Explain the agent workflow with Mermaid | 9 | 9 | 8 | 648 | Ready |
+| LOG-08 | Explain the agent workflow with Mermaid | 9 | 9 | 8 | 648 | In progress |
 
 ## Delivery and verification
 
