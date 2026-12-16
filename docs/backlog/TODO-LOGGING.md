@@ -14,7 +14,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | Done |
 | LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | Done |
 | LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Done |
-| LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | In progress |
+| LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Done |
 | LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Ready |
 | LOG-07 | Focus Development tracing on movie filters | 9 | 10 | 9 | 810 | Done |
 | LOG-08 | Explain the agent workflow with Mermaid | 9 | 9 | 8 | 648 | Ready |
@@ -81,10 +81,10 @@ After the checkpoint, inspect ASP.NET Core diagnostics before adding logging. Ex
 
 **Acceptance criteria**
 
-- [ ] Simulate a failing dependency in a test host. Identify the category and verify a single request-level Error with exception context, without duplicating it in each layer.
-- [ ] Verify a normal 404 produces no such Error. Preserve existing HTTP behavior.
+- [x] Simulate a failing dependency in a test host. Identify the category and verify a single request-level Error with exception context, without duplicating it in each layer.
+- [x] Verify a normal 404 produces no such Error. Preserve existing HTTP behavior.
 
-**Completion** — Pending verification.
+**Completion** — f9eda8f. All 19 Release logging cases passed. In Development, Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware recorded the original exception once for HTTP 500 and no Error for 404. No additional handler was needed.
 
 ### LOG-06 Critical on aborted startup
 
