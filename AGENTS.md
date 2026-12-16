@@ -126,11 +126,11 @@ Do not overexplain basic programming concepts that I already understand.
 ### Git branch policy
 
 - Work on a non-`main` branch. Never make, commit, or push changes directly on `main`.
-- If you are already on a non-`main` branch, check whether its scope fits the task before creating another branch. Reuse a suitable branch for related work across multiple commits and development sessions.
-- When starting work on `main` or starting distinct or substantial work outside the current branch's scope, run `git fetch origin main`, then branch from the refreshed `origin/main` with `git switch --no-track -c <branch-name> origin/main`. The starting commit and the upstream used for push and pull are separate settings.
+- Stay on the current non-`main` branch by default. Long-lived branches can cover a class demo or learning exercise across sessions, including small code, test, documentation and instruction changes.
+- When on `main`, reuse a suitable existing work branch if available. Create a branch only when no suitable branch exists for work starting on `main`, for substantial unrelated work, or when explicitly requested. For a new branch, run `git fetch origin main`, then `git switch --no-track -c <branch-name> origin/main`.
 - Treat `main` as protected: changes must reach it only through a reviewed pull request.
 - Never merge a feature branch locally into `main`, bypass branch protection, or push directly to `main`.
-- Keep each branch focused on a coherent feature, fix, documentation effort, or refactoring. Include related follow-up changes on the same branch.
+- Keep related follow-up changes on the same branch even when the branch prefix describes only the initial task.
 
 Before publishing or syncing:
 
