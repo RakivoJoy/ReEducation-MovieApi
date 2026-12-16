@@ -22,3 +22,5 @@
   href: api-versioning-tests.md
 - name: Agentic AI class demo
   href: agentic-ai-demo.md
+- name: Where to log MovieApi events
+  href: logging-lessons.md

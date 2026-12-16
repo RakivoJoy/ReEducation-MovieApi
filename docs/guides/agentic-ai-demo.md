@@ -26,6 +26,44 @@ Follow the session from each request to the evidence that the work succeeded or 
 
 **Pending.** The class will choose the logging location. No runtime logging changes or tests yet.
 
+## 03 · Choose where to log · 2026-12-16
+
+**Exercise.** For each level, choose the point where the code has enough evidence to describe the event accurately. Consider which callers the log should cover and whether another layer already records it.
+
+| Level | Question for the class |
+|---|---|
+| Trace | Which code knows whether the genre filter was applied? |
+| Debug | Where can we compare requested and capped page sizes? |
+| Information | When can we confirm that a movie was saved? |
+| Warning | Where can we detect a stale cast edit before saving? |
+| Error | Where should we record an unexpected request failure once? |
+| Critical | Where can we tell that a failure prevents startup? |
+
+**Code review.** The earlier suggestion to trace query construction in `MovieCatalog.ListAsync` needs refinement. That method forwards the call. `MovieRepository.ListAsync` builds the query.
+
+## 04 · Review the logging choices · 2026-12-16
+
+We read the two answers to question 2 as a proposal to observe pagination at both ends of the call.
+
+| Level | Class choice | What the code can tell us |
+|---|---|---|
+| Trace | A · Controller | The controller sees the supplied filters. The repository knows which conditions it applies. |
+| Debug | A + C · Controller and repository | The controller can compare the requested and capped sizes. The repository receives only the capped value. |
+| Information | C · Repository | Adding a movie stages it. The service can confirm creation after the save succeeds. |
+| Warning | C · Data layer | A stale version can be detected in the service before EF Core attempts a save. |
+| Error | E · Every layer | Logging the same exception repeatedly can inflate incident counts. Choose one place to log the failure. |
+| Critical | D · Health checks | A running health endpoint cannot report a startup failure that prevented the host from listening. |
+
+**Discussion.** Suppose a movie passes validation, then the database rejects the save. Which log entries would still be true?
+
+## 05 · Plan the logging exercise · 2026-12-16
+
+Saved the [lessons from the six answers](logging-lessons.md) and drafted the repository backlog in `docs/backlog/TODO-LOGGING.md`. Implementation awaits approval. After the first two tickets, the developer will compare the same request at three logging thresholds before the class moves on to writes and failures.
+
+## 06 · Approve the plan and move the checkpoint
+
+The developer approved the backlog and moved the pause to after LOG-04. The checkpoint now covers reading, creation and concurrent cast edits. The agent will keep each ticket's implementation and verification in separate commits.
+
 ## Diagram space
 
 Add each diagram here under the matching entry number. Start with the question it answers, then link to the code that supports it. Follow the [Mermaid guide](mermaid.md) for syntax and preview steps.
