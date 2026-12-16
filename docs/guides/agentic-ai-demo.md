@@ -39,11 +39,45 @@ In this session, approval moved the review from two tickets to four. At that che
 
 EALC is our name for this session's learning cycle. We borrowed the idea of evaluation and observation from the [Google Cloud Agent Development Lifecycle](https://docs.cloud.google.com/gemini/platform/build/runtime). Here we are learning to work with an existing coding agent.
 
-**Minute 2 · Set a boundary.** Open the LOG-01 ticket in the backlog. Which document tells the agent when to stop, and who can change that decision?
+**Minute 2 · Set a boundary.** Find LOG-01 in the [original backlog](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/backlog/TODO-LOGGING.md#log-01-debug-pagination). Which document tells the agent when to stop, and who can change that decision?
 
 **Minutes 3–4 · Inspect the evidence.** Use the Git commands in step 4 of the session log. Read the test first. Predict what should happen when a client asks for 200 items.
 
 **Minute 5 · Challenge the result.** Show the feedback exchange in step 5. Why did we need another ticket after the tests passed?
+
+## Which Markdown files guide the work?
+
+Follow the arrows from the rules and template to the record of what actually happened. Blue boxes are Markdown files. The other boxes show decisions and actions.
+
+```mermaid
+flowchart TD
+    Rules["AGENTS.md<br/>Working agreements"] --> Tickets
+    Ice["ICE-BACKLOG.md<br/>Score and describe tasks"] --> Tickets
+    Tickets["TODO-LOGGING.md<br/>Tickets and acceptance criteria"] --> Approval{"Developer<br/>approval?"}
+    Approval -->|Revise| Tickets
+    Approval -->|Approved| Tests["TDD · Fail, pass, refactor"]
+    Tests --> Git["Atomic commits<br/>One ticket per commit"]
+    Git --> Evidence["TODO-LOGGING.md<br/>Test results and commit IDs"]
+    Evidence --> Demo["agentic-ai-demo.md<br/>Session log and Mermaid diagrams"]
+    Guides["mermaid.md and docfx.md<br/>Draw and preview"] --> Demo
+    Demo --> Feedback["Developer feedback"]
+    Feedback -->|New ticket| Tickets
+    classDef file fill:#dbeafe,stroke:#2563eb,color:#172554
+    class Rules,Ice,Tickets,Evidence,Demo,Guides file
+    style Approval fill:#d1fae5,stroke:#047857,color:#064e3b
+    style Feedback fill:#d1fae5,stroke:#047857,color:#064e3b
+```
+
+| Open this file | What to look for in this session |
+| --- | --- |
+| [AGENTS.md](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/AGENTS.md) | The developer changed the branch policy. The [atomic commit rules](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/AGENTS.md#atomic-commits-for-backlog-work) explain why LOG-01 spans several small commits, each belonging to one ticket. |
+| [ICE-BACKLOG.md](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/templates/ICE-BACKLOG.md) | ICE multiplies **Impact × Confidence × Ease**. LOG-01 scored 9 × 10 × 9 = 810. The score helped order the work. The developer still chose when to begin. |
+| [TODO-LOGGING.md at the first checkpoint](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/backlog/TODO-LOGGING.md) | Compare the checklist with the completion notes. The same file holds the plan before implementation and the evidence afterwards. |
+| [Testing rules](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/AGENTS.md#7-testing-and-quality) and [local-development.md](local-development.md) | With **test-driven development (TDD)**, first see a test fail for the expected reason. Make it pass, then improve the code while keeping the test green. LOG-01 shows how an analyzer warning prompted that last step. |
+| [logging-lessons.md](logging-lessons.md) | The quiz answers and corrections explain why the agent changed its advice after inspecting the code. |
+| [mermaid.md](mermaid.md) and [docfx.md](docfx.md) | Write the diagrams in Markdown and preview the generated documentation. This page, [agentic-ai-demo.md](#session-log--2026-12-16), records the decisions someone else can replay. |
+
+The GitHub links preserve the files available at the first checkpoint. For later feedback, look up LOG-07 in the local backlog.
 
 ## Session log · 2026-12-16
 
