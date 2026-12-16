@@ -4,21 +4,30 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using MovieApi.Repositories;
 using MovieApi.DTOs;
 using MovieApi.Models;
 
 namespace MovieApi.Data;
 
-/// <summary>Queries the movie catalog and stages movie additions and removals in the scoped context.</summary>
-public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
+/// <summary>
+/// Queries the movie catalog and stages movie additions and removals in the scoped context.
+/// </summary>
+public sealed partial class MovieRepository(MovieDbContext context, ILogger<MovieRepository> logger) : IMovieRepository
 {
+    [LoggerMessage(1, LogLevel.Trace, "Movie filters applied: genre {GenreApplied}, year {YearApplied}, actor {ActorApplied}")]
+    private partial void LogFilters(bool genreApplied, bool yearApplied, bool actorApplied);
+
     public Task<PagedResult<MovieDto>> ListAsync(
         string? genre, int? year, string? actor, PageRequest page, CancellationToken cancellationToken)
     {
         IQueryable<Movie> movies = context.Movies;
+        var genreApplied = false;
+        var actorApplied = !string.IsNullOrWhiteSpace(actor);
         if (!string.IsNullOrWhiteSpace(genre))
         {
+            genreApplied = true;
             var genreName = genre.Trim();
             // Any becomes EXISTS in SQL, so a movie still contributes only one row to the page and count.
             movies = movies.Where(movie => movie.Genres.Any(item => item.Name == genreName));
@@ -29,10 +38,12 @@ public sealed class MovieRepository(MovieDbContext context) : IMovieRepository
             movies = movies.Where(movie => movie.Year == year.Value);
         }
 
-        if (!string.IsNullOrWhiteSpace(actor))
+        if (actorApplied)
         {
             movies = movies.Where(movie => movie.Actors.Any(castActor => castActor.Name == actor));
         }
+
+        LogFilters(genreApplied, year.HasValue, actorApplied);
 
         // A unique final sort key keeps tied titles in the same order across page requests.
         return ProjectSummaries(movies.OrderBy(movie => movie.Title).ThenBy(movie => movie.Id))

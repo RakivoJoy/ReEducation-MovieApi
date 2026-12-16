@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using MovieApi.Repositories;
@@ -10,12 +11,20 @@ using MovieApi.Service.Contracts;
 
 namespace MovieApi.Services;
 
-/// <summary>Coordinates movie catalog queries, movie changes, and cast assignments through the unit of work.</summary>
-public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
+/// <summary>
+/// Coordinates movie catalog queries, movie changes, and cast assignments through the unit of work.
+/// </summary>
+public sealed partial class MovieCatalog(IUnitOfWork work, ILogger<MovieCatalog> logger) : IMovieService
 {
     private const int DocumentaryCastLimit = 10;
     private const decimal DocumentaryBudgetLimit = 1_000_000m;
     private const decimal MaximumStoredBudget = 999_999_999_999_999.9999m;
+
+    [LoggerMessage(1, LogLevel.Information, "Created movie {MovieId}")]
+    private partial void LogMovieCreated(int movieId);
+
+    [LoggerMessage(2, LogLevel.Warning, "Cast edit conflict for movie {MovieId} during {Stage}")]
+    private partial void LogCastConflict(int movieId, string stage);
 
     public Task<PagedResult<MovieDto>> ListAsync(string? genre, int? year, string? actor, PageRequest page,
         CancellationToken cancellationToken) => work.Movies.ListAsync(genre, year, actor, page, cancellationToken);
@@ -60,6 +69,7 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
 
         if (movie.CatalogVersion != version)
         {
+            LogCastConflict(id, "version check");
             return new(MovieWriteStatus.Conflict);
         }
 
@@ -96,6 +106,7 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
         }
         catch (PersistenceConcurrencyException)
         {
+            LogCastConflict(id, "save");
             return new(MovieWriteStatus.Conflict);
         }
         catch (CastActorMissingException exception)
@@ -153,6 +164,7 @@ public sealed class MovieCatalog(IUnitOfWork work) : IMovieService
             return new(MovieWriteStatus.InvalidCast, CastError: exception.Message);
         }
 
+        LogMovieCreated(movie.Id);
         var names = movie.Genres.Select(genre => genre.Name).Order(StringComparer.OrdinalIgnoreCase).ToArray();
         var summary = new MovieDto(movie.Id, movie.Title, movie.Year, names, movie.Duration)
         {
