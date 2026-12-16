@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging.Abstractions;
 using MovieApi.DTOs;
 using MovieApi.Models;
 using MovieApi.Repositories;
@@ -50,7 +51,7 @@ public class MovieServiceRuleTests
         {
             Genres = [new Genre { Name = "Drama" }, new Genre { Name = documentary ? "Documentary" : "Mystery" }]
         };
-        var service = new MovieCatalog(catalog);
+        var service = new MovieCatalog(catalog, NullLogger<MovieCatalog>.Instance);
 
         // Act
         var result = await service.AssignRoleAsync(1, 2, "Narrator", CancellationToken.None);
