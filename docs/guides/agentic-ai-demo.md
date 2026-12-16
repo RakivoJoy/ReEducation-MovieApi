@@ -55,10 +55,10 @@ The agent completed four tickets in 11 commits. The full suite passed 31 unit te
 
 **Current state — waiting for developer verification.** The developer still needs to compare the live output with the expected behavior and check a conflicting edit. The remaining two tickets are on hold. The developer can report a discrepancy, revise the plan or confirm that work should continue.
 
-For an optional live check, run the following command and open `https://localhost:7062/api/movies?genre=Drama&pageSize=200`. Compare the server output with the 200 and 100 values in the test. The override lasts for this run.
+For an optional live check, run the following command and open `https://localhost:7062/api/movies?genre=Drama&pageSize=200`. Watch for one Trace message identifying the genre filter. Check the `X-Pagination` response header for the effective page size of 100.
 
 ```powershell
-dotnet run --project src/MovieApi --launch-profile https -- --Logging:LogLevel:MovieApi=Trace
+dotnet run --project src/MovieApi --launch-profile https
 ```
 
 ## Continue the session

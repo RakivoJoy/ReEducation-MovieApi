@@ -1,8 +1,8 @@
 # MovieApi logging backlog
 
-**Backlog approved.** Pause for developer verification before LOG-05.
+**Backlog approved.** After LOG-04 the developer requested quieter output, then authorized the remaining tickets.
 
-Use the [logging lessons](../guides/logging-lessons.md) to choose one observable event per level. Preserve HTTP contracts, persistence behavior and default logging thresholds. Use structured properties with synthetic test data. Exclude credentials, connection strings, request bodies and raw search terms.
+Use the [logging lessons](../guides/logging-lessons.md) to choose one observable event per level. Preserve HTTP contracts, persistence behavior and production logging thresholds. Use structured properties with synthetic test data. Exclude credentials, connection strings, request bodies and raw search terms.
 
 ## Prioritization
 
@@ -14,8 +14,9 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | Done |
 | LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | Done |
 | LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Done |
-| LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Blocked |
-| LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Blocked |
+| LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Ready |
+| LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Ready |
+| LOG-07 | Focus Development tracing on movie filters | 9 | 10 | 9 | 810 | In progress |
 
 ## Delivery and verification
 
@@ -23,19 +24,9 @@ Work on one ticket at a time. Use only its ID in each Codex commit subject. Plan
 
 ## Developer checkpoint after LOG-04
 
-**Stop here and wait for the developer to confirm the observations before LOG-05.** Use Development with a local test database. Run the host from PowerShell with `dotnet run --project src/MovieApi`. In Swagger, repeat `GET /api/movies?genre=Drama&pageSize=200` after each restart. Compare only the two new application events.
-
-| Minimum level for MovieApi | Expected console output |
-| --- | --- |
-| Information (default) | Neither event |
-| Debug | Requested size 200 and effective size 100 |
-| Trace | Same Debug event plus the applied genre filter |
-
-Set `$env:Logging__LogLevel__MovieApi = 'Debug'` in the host terminal before restarting, then repeat with `'Trace'`. Check that the response stays successful and the paging header reports size 100. After the write checks below, stop the host and restore the previous variable value, or use `Remove-Item Env:Logging__LogLevel__MovieApi` if previously unset.
+The developer reported excessive output and requested narrower tracing before continuing. Other manual checks were not reported. To repeat the read check, start Development without a namespace override and request `GET /api/movies?genre=Drama&pageSize=200`. Expect a single repository Trace describing the active predicates and an effective page size of 100 in the response header.
 
 With editor access, open `/movies/create` and create a movie with a unique title and a valid genre. Check for one Information event with its saved ID. Open `/movies/{id}/cast/edit` in two tabs. Save a change in the first, then submit the stale second tab. Expect one Warning for that ID and a conflict response. Verify that the first change remains after reloading.
-
-- [ ] Developer records observations or discrepancies here and confirms whether to continue.
 
 ## Backlog items
 
@@ -92,7 +83,7 @@ After the checkpoint, inspect ASP.NET Core diagnostics before adding logging. Ex
 - [ ] Simulate a failing dependency in a test host. Identify the category and verify a single request-level Error with exception context, without duplicating it in each layer.
 - [ ] Verify a normal 404 produces no such Error. Preserve existing HTTP behavior.
 
-**Completion** — Pending checkpoint.
+**Completion** — Pending verification.
 
 ### LOG-06 Critical on aborted startup
 
@@ -103,4 +94,15 @@ After the checkpoint, inspect startup diagnostics around `app.SeedData()` in Pro
 - [ ] Simulate initialization failure in isolation without modifying a real database. Verify one Critical event identifying the failed step and verify startup still fails.
 - [ ] Successful and disabled seeding produce no such Critical event. No new health endpoint or production failure switch is introduced.
 
-**Completion** — Pending checkpoint.
+**Completion** — Pending verification.
+
+### LOG-07 Focus Development tracing on movie filters
+
+The demo command enabled Trace across MovieApi. Keep one educational example in Development and suppress routine SQL command output.
+
+**Acceptance criteria**
+
+- [ ] Verify that MovieRepository alone among the instrumented classes allows Trace and that SQL command warnings remain visible.
+- [ ] Remove the broad demo override and verify the existing filter event without changing production settings.
+
+**Completion** — Pending verification.
