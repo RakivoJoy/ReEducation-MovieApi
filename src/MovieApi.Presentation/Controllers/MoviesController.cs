@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using MovieApi.DTOs;
 using MovieApi.Presentation;
 using MovieApi.Repositories;
@@ -18,15 +19,20 @@ namespace MovieApi.Controllers;
 // ASP.NET Core replaces [controller] with the class name minus the Controller suffix.
 // ApiController enables automatic request binding and returns HTTP 400 for invalid model state.
 // Dependency injection supplies the scoped service manager through the primary constructor.
-/// <summary>Exposes movie catalog and cast assignment endpoints.</summary>
+/// <summary>
+/// Exposes movie catalog and cast assignment endpoints.
+/// </summary>
 [Route("api/[controller]")]
 [ApiController]
 [ApiVersion(1.0)]
 [ApiVersion(2.0)]
-public class MoviesController(IServiceManager services) : ControllerBase
+public partial class MoviesController(IServiceManager services, ILogger<MoviesController> logger) : ControllerBase
 {
     private const string LegacyMovieReadRoute = "LegacyMovieRead";
     private const string VersionedMovieReadRoute = "VersionedMovieRead";
+
+    [LoggerMessage(1, LogLevel.Debug, "Movie list requested page size {RequestedPageSize}, effective size {EffectivePageSize}")]
+    private partial void LogPageSize(int requestedPageSize, int effectivePageSize);
 
     /// <summary>Lists a page of movie summaries matching all supplied filters.</summary>
     /// <param name="genre">The optional genre.</param>
@@ -57,7 +63,9 @@ public class MoviesController(IServiceManager services) : ControllerBase
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
         [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)
     {
-        var result = await services.Movies.ListAsync(genre, year, actor, pagination.ToPageRequest(), cancellationToken);
+        var page = pagination.ToPageRequest();
+        LogPageSize(pagination.PageSize, page.PageSize);
+        var result = await services.Movies.ListAsync(genre, year, actor, page, cancellationToken);
         PaginationHeaders.Write(Response, result);
         return Ok(result.Items);
     }
