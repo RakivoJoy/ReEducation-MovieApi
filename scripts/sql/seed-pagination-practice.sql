@@ -18,7 +18,8 @@ IF @dramaId IS NULL OR @documentaryId IS NULL
 
 DECLARE @practice TABLE (
     [Number] int PRIMARY KEY,
-    [Title] nvarchar(200) NOT NULL,
+    -- Match Movies.Title even when the database default collation differs.
+    [Title] nvarchar(200) COLLATE Latin1_General_100_CI_AS_SC NOT NULL,
     [Duration] int NOT NULL
 );
 WITH numbers AS (
