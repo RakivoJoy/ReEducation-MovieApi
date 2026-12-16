@@ -9,7 +9,7 @@ Score learning impact, confidence in the estimate and ease of delivery from 1 to
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | EALC-01 | Introduce SDLC visually and correct the ADLC attribution | 10 | 10 | 9 | 900 | Done |
-| EALC-02 | Separate the session log from the five-minute demo | 9 | 9 | 8 | 648 | Ready |
+| EALC-02 | Separate the session log from the five-minute demo | 9 | 9 | 8 | 648 | In progress |
 
 ## Backlog items
 
