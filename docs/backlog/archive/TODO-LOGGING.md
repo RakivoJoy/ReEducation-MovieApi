@@ -1,8 +1,8 @@
 # MovieApi logging backlog
 
-**Backlog approved.** After LOG-04 the developer requested quieter output, then authorized the remaining tickets.
+**Completed.** After LOG-04 the developer requested quieter output, then authorized the remaining tickets. See the [EALC walkthrough](../../guides/agentic-ai-demo.md).
 
-Use the [logging lessons](../guides/logging-lessons.md) to choose one observable event per level. Preserve HTTP contracts, persistence behavior and production logging thresholds. Use structured properties with synthetic test data. Exclude credentials, connection strings, request bodies and raw search terms.
+Use the [logging lessons](../../guides/logging-lessons.md) to choose one observable event per level. Preserve HTTP contracts, persistence behavior and production logging thresholds. Use structured properties with synthetic test data. Exclude credentials, connection strings, request bodies and raw search terms.
 
 ## Prioritization
 
@@ -17,7 +17,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Done |
 | LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Done |
 | LOG-07 | Focus Development tracing on movie filters | 9 | 10 | 9 | 810 | Done |
-| LOG-08 | Explain the agent workflow with Mermaid | 9 | 9 | 8 | 648 | In progress |
+| LOG-08 | Explain the agent workflow with Mermaid | 9 | 9 | 8 | 648 | Done |
 
 ## Delivery and verification
 
@@ -114,7 +114,7 @@ Finish after LOG-05 and LOG-06 so the walkthrough can use the completed work. Ad
 
 **Acceptance criteria**
 
-- [ ] Show the short lifecycle and a concrete feedback loop in two Mermaid diagrams with plain-language explanations.
-- [ ] Link to the inspiration and repository evidence, distinguish human decisions from automated checks, and preview both diagrams in DocFX.
+- [x] Show the short lifecycle and a concrete feedback loop in two Mermaid diagrams with plain-language explanations.
+- [x] Link to the inspiration and repository evidence, distinguish human decisions from automated checks, and preview both diagrams in DocFX.
 
-**Completion** — Pending verification.
+**Completion** — 683345f and 4c695ff. Reviewed the EALC cycle, file map and feedback sequence in rendered DocFX. Verified the linked instructions against the checkpoint revision. Release tests passed 281 cases with two existing skips.

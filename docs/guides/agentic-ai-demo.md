@@ -77,7 +77,7 @@ flowchart TD
 | [logging-lessons.md](logging-lessons.md) | The quiz answers and corrections explain why the agent changed its advice after inspecting the code. |
 | [mermaid.md](mermaid.md) and [docfx.md](docfx.md) | Write the diagrams in Markdown and preview the generated documentation. This page, [agentic-ai-demo.md](#session-log--2026-12-16), records the decisions someone else can replay. |
 
-The GitHub links preserve the files available at the first checkpoint. For later feedback, look up LOG-07 in the local backlog.
+The GitHub links preserve the files available at the first checkpoint. To see how feedback changed the plan, compare that snapshot with LOG-07 in `docs/backlog/archive/TODO-LOGGING.md`.
 
 ## Session log · 2026-12-16
 
