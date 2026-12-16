@@ -15,7 +15,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | Done |
 | LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Done |
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Done |
-| LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | In progress |
+| LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Done |
 | LOG-07 | Focus Development tracing on movie filters | 9 | 10 | 9 | 810 | Done |
 | LOG-08 | Explain the agent workflow with Mermaid | 9 | 9 | 8 | 648 | Ready |
 
@@ -92,10 +92,10 @@ After the checkpoint, inspect startup diagnostics around `app.SeedData()` in Pro
 
 **Acceptance criteria**
 
-- [ ] Simulate initialization failure in isolation without modifying a real database. Verify one Critical event identifying the failed step and verify startup still fails.
-- [ ] Successful and disabled seeding produce no such Critical event. No new health endpoint or production failure switch is introduced.
+- [x] Simulate initialization failure in isolation without modifying a real database. Verify one Critical event identifying the failed step and verify startup still fails.
+- [x] Successful and disabled seeding produce no such Critical event. No new health endpoint or production failure switch is introduced.
 
-**Completion** — Pending verification.
+**Completion** — 1d1f1ff. Missing Critical reproduced with a simulated context failure. All nine startup and seeding cases passed after the fix. Release solution run with warnings treated as errors passed 31 unit and 250 integration tests. Two existing classroom authorization tests were skipped.
 
 ### LOG-07 Focus Development tracing on movie filters
 
