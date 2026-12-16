@@ -11,7 +11,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | LOG-01 | Debug pagination | 9 | 10 | 9 | 810 | Done |
-| LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | In progress |
+| LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | Done |
 | LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | Ready |
 | LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Ready |
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Blocked |
@@ -56,10 +56,10 @@ After LOG-01, instrument `MovieRepository.ListAsync` where query conditions are 
 
 **Acceptance criteria**
 
-- [ ] At Trace, verify which genre, year and actor predicates were applied. A whitespace-only genre is reported as skipped. No raw filter text appears.
-- [ ] At Debug, the Trace event disappears while the pagination event remains. Verify results and ordering are unchanged.
+- [x] At Trace, verify which genre, year and actor predicates were applied. A whitespace-only genre is reported as skipped. No raw filter text appears.
+- [x] At Debug, the Trace event disappears while the pagination event remains. Verify results and ordering are unchanged.
 
-**Completion** — Pending verification.
+**Completion** — f8b0ff0. The initial Trace cases failed before implementation. All 20 read logging and pagination cases passed, including individual filters and ordering.
 
 ### LOG-03 Information on confirmed creation
 
