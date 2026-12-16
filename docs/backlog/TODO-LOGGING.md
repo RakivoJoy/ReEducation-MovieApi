@@ -17,6 +17,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Ready |
 | LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Ready |
 | LOG-07 | Focus Development tracing on movie filters | 9 | 10 | 9 | 810 | Done |
+| LOG-08 | Explain the agent workflow with Mermaid | 9 | 9 | 8 | 648 | Ready |
 
 ## Delivery and verification
 
@@ -106,3 +107,14 @@ The demo command enabled Trace across MovieApi. Keep one educational example in 
 - [x] Remove the broad demo override and verify the existing filter event without changing production settings.
 
 **Completion** — 28df237. The new test first failed with no Trace event. All nine Development and read logging cases then passed against SQL Server. Production settings were untouched.
+
+### LOG-08 Explain the agent workflow with Mermaid
+
+Finish after LOG-05 and LOG-06 so the walkthrough can use the completed work. Adapt Google's agent lifecycle ideas for peers learning to work with a coding agent.
+
+**Acceptance criteria**
+
+- [ ] Show the short lifecycle and a concrete feedback loop in two Mermaid diagrams with plain-language explanations.
+- [ ] Link to the inspiration and repository evidence, distinguish human decisions from automated checks, and preview both diagrams in DocFX.
+
+**Completion** — Pending verification.
