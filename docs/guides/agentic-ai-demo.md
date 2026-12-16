@@ -4,6 +4,12 @@
 
 The example is a logging change. You can follow the whole workflow without knowing the logging levels. The [technical discussion](logging-lessons.md) is available if someone wants to dig into the code.
 
+## Three ways to look at the same change
+
+- **Software Development Life Cycle (SDLC).** How does an idea become working software? Follow the [illustrated stages of software development](https://www.geeksforgeeks.org/software-engineering/software-development-life-cycle-sdlc/) from planning through testing, release and maintenance.
+- **[Agentic Development Lifecycle (ADLC)](https://www.agenticlifecycle.ai/).** When an agent does some of the work, which checks can a tool run and which decisions need a person? In MovieApi, tests checked the output and the developer approved the plan.
+- **Educational AI Development Lifecycle (EALC).** Our teaching adaptation adds a learning goal. Predict the result, inspect what the agent did and explain what you would change. Seeing [Mentimeter’s ADLC](https://adlc.mentimeter.com/) gave the developer confidence in this approach.
+
 ## EALC in five minutes
 
 **Minute 1 · Start at 1 and follow the arrows clockwise.** We asked the agent to teach us how to choose logging locations. By the end of the first cycle, our question had changed to “How can we see one useful event in all that output?”
@@ -36,8 +42,6 @@ block-beta
 **Developer (green)** sets the goal, approves scope, tries the result and gives feedback. **Developer and agent (blue)** explore the code and agree on tickets. **Agent (gold)** implements one approved ticket at a time, verifies it and records the evidence.
 
 In this session, approval moved the review from two tickets to four. At that checkpoint, the developer reported excessive output. That feedback became LOG-07, a new ticket with a measurable goal for a movie-list request. Show one filter event and keep routine SQL quiet.
-
-EALC is our name for this session's learning cycle. We borrowed the idea of evaluation and observation from the [Google Cloud Agent Development Lifecycle](https://docs.cloud.google.com/gemini/platform/build/runtime). Here we are learning to work with an existing coding agent.
 
 **Minute 2 · Set a boundary.** Find LOG-01 in the [original backlog](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/backlog/TODO-LOGGING.md#log-01-debug-pagination). Which document tells the agent when to stop, and who can change that decision?
 
