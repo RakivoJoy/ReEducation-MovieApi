@@ -1,6 +1,6 @@
 # MovieApi logging backlog
 
-**Approved for LOG-01 through LOG-04.** Pause for developer verification before LOG-05.
+**Backlog approved.** Pause for developer verification before LOG-05.
 
 Use the [class discussion](../guides/logging-lessons.md) to choose one observable event per level. Preserve HTTP contracts, persistence behavior and default logging thresholds. Use structured properties with synthetic test data. Exclude credentials, connection strings, request bodies and raw search terms.
 
@@ -13,7 +13,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | LOG-01 | Debug pagination | 9 | 10 | 9 | 810 | Done |
 | LOG-02 | Trace applied movie filters | 9 | 9 | 8 | 648 | Done |
 | LOG-03 | Information on confirmed creation | 9 | 9 | 7 | 567 | Done |
-| LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | In progress |
+| LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Done |
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Blocked |
 | LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Blocked |
 
@@ -31,9 +31,9 @@ Work on one ticket at a time. Use only its ID in each Codex commit subject. Plan
 | Debug | Requested size 200 and effective size 100 |
 | Trace | Same Debug event plus the applied genre filter |
 
-Set `$env:Logging__LogLevel__MovieApi = 'Debug'` in the host terminal before restarting, then repeat with `'Trace'`. Check that the response stays successful and the paging header reports size 100. Stop the host and restore the previous variable value, or use `Remove-Item Env:Logging__LogLevel__MovieApi` if previously unset.
+Set `$env:Logging__LogLevel__MovieApi = 'Debug'` in the host terminal before restarting, then repeat with `'Trace'`. Check that the response stays successful and the paging header reports size 100. After the write checks below, stop the host and restore the previous variable value, or use `Remove-Item Env:Logging__LogLevel__MovieApi` if previously unset.
 
-Using the local Blazor editor with edit access, create a movie with a unique title and a valid genre. Check for one Information event with its saved ID. Open its cast editor in two tabs. Save a change in the first, then submit the stale second tab. Expect one Warning for that ID and a conflict response. Verify that the first change remains after reloading.
+With editor access, open `/movies/create` and create a movie with a unique title and a valid genre. Check for one Information event with its saved ID. Open `/movies/{id}/cast/edit` in two tabs. Save a change in the first, then submit the stale second tab. Expect one Warning for that ID and a conflict response. Verify that the first change remains after reloading.
 
 - [ ] Developer records observations or discrepancies here and confirms whether to continue.
 
@@ -78,10 +78,10 @@ Reuse LOG-03 service logging. Treat a rejected stale edit as worth investigating
 
 **Acceptance criteria**
 
-- [ ] Verify one Warning with movie ID for each conflict path in `MovieCatalog.UpdateCastAsync`, covering both the version check and a persistence race.
-- [ ] Successful updates and missing movies emit no conflict warning. Existing outcomes are preserved.
+- [x] Verify one Warning with movie ID for each conflict path in `MovieCatalog.UpdateCastAsync`, covering both the version check and a persistence race.
+- [x] Successful updates and missing movies emit no conflict warning. Existing outcomes are preserved.
 
-**Completion** — Pending verification.
+**Completion** — 062441f. Both conflict cases failed before implementation. All 27 write logging and cast form cases passed. Full solution with warnings treated as errors: 31 unit and 244 integration tests passed, zero failures. Two existing bearer authorization tests were skipped for classroom API writes.
 
 ### LOG-05 Error on unexpected request failure
 

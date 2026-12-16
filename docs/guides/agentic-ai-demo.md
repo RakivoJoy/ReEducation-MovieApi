@@ -64,6 +64,19 @@ Saved the [lessons from the six answers](logging-lessons.md) and drafted the rep
 
 The developer approved the backlog and moved the pause to after LOG-04. The checkpoint now covers reading, creation and concurrent cast edits. The agent will keep each ticket's implementation and verification in separate commits.
 
+## 07 · Verify the first four levels
+
+Each new event started with a failing test. The tests captured structured fields so a change in console formatting would not break them. The .NET analyzers flagged the initial Debug call, so the implementation uses source-generated logging methods with `LoggerMessage`.
+
+| Event | Evidence |
+|---|---|
+| Debug | Requested size 200 became 100. Omitting the size gave 10 for both fields. |
+| Trace | Predicate flags identified applied filters without including the search text. |
+| Information | Successful creation with and without cast produced the saved ID. Invalid genres and duplicate titles produced no creation event. |
+| Warning | A stale version and a competing SQL write each produced one event. The Stage field distinguished the version check from the save. |
+
+The full run passed 31 unit and 244 integration tests. Two existing bearer authorization tests were skipped for the classroom configuration. The developer checkpoint is open. Error and Critical remain pending.
+
 ## Diagram space
 
 Add each diagram here under the matching entry number. Start with the question it answers, then link to the code that supports it. Follow the [Mermaid guide](mermaid.md) for syntax and preview steps.
