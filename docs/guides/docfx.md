@@ -22,3 +22,13 @@ Updates to `main` generate the same artifact and deploy the [public DocFX site](
 Put contributor articles in `docs/guides/` and add them to `docs/guides/toc.yml`. Add architecture articles to `docs/architecture/toc.yml`. Each section's table of contents becomes its sidebar, and `docs/toc.yml` defines the top navigation. Link to another article with a relative Markdown link. Use `<xref:MovieApi.Services.CastAssignmentService>` to link to a generated type.
 
 If an article is missing, check the content glob and TOC. If a type is missing, check `docs/api-filter.yml` and the generated metadata first. For an unresolved cross-reference, compare the link target with the UID in the generated YAML. Edit the Markdown or C# source for the fix.
+
+## Add a screenshot to a guide
+
+Save a PNG, JPG, JPEG, WebP or GIF under `docs/guides/images/`. Choose a descriptive filename and remove private information before committing. From a guide in `docs/guides/`, use a relative link like this example.
+
+```markdown
+![The test expects a page size of 100 when I request 200](images/page-size-test.png)
+```
+
+Commit the image with the Markdown file. Preview the page in DocFX before publishing.

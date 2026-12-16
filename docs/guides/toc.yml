@@ -22,5 +22,7 @@
   href: api-versioning-tests.md
 - name: EALC - Educational AI Development Lifecycle
   href: agentic-ai-demo.md
+- name: EALC session log
+  href: agentic-ai-session-log.md
 - name: Where to log MovieApi events
   href: logging-lessons.md
