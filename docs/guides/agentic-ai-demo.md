@@ -19,8 +19,8 @@ block-beta
     columns 5
     goal("1 · Pick a<br/>learning goal") space explore("2 · Quiz and<br/>inspect code") space plan("3 · Create the<br/>ICE backlog")
     space:5
-    feedback("8 · Give<br/>feedback") space core(("EALC")) space approve("4 · Approve<br/>the plan")
-    space:5
+    feedback("8 · Give<br/>feedback") space core(("  EALC  ")) space approve("4 · Approve<br/>the plan")
+    space:2 name["Educational AI<br/>Development<br/>Lifecycle"] space:2
     review("7 · Try<br/>the demo") space record("6 · Atomic<br/>commits") space build("5 · Verify<br/>with TDD")
     goal --> explore
     explore --> plan
@@ -37,6 +37,7 @@ block-beta
     class explore,plan shared
     class build,record agent
     style core fill:#172554,stroke:#172554,color:#ffffff
+    style name fill:transparent,stroke:transparent,font-weight:bold
 ```
 
 **Green** marks my decisions. I set the goal, approve the plan, try the result and give feedback. **Blue** shows where Codex and I work together on the code and backlog. **Gold** shows the work I delegate to Codex, one approved ticket at a time.
@@ -89,7 +90,3 @@ flowchart TD
 | [mermaid.md](mermaid.md) and [docfx.md](docfx.md) | Write the diagrams in Markdown and preview the generated documentation. The [session log](agentic-ai-session-log.md) records the decisions someone else can replay. |
 
 The GitHub links preserve the files available at the first checkpoint. To see how feedback changed the plan, compare that snapshot with LOG-07 in `docs/backlog/archive/TODO-LOGGING.md`.
-
-**A prompt I’d use next time**
-
-> Help me predict the behavior before you edit. Wait for my approval. Show me a test failing for the expected reason, make it pass and rerun it after refactoring. Keep each commit small and buildable. Let me explain each diff before you walk me through it.
