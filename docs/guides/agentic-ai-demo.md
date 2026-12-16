@@ -1,18 +1,18 @@
 # EALC - Educational AI Development Lifecycle
 
-**Where would you let the agent work independently, and where would you want it to stop?** Use this question to open a short walkthrough with a few classmates. Follow one change from the first request to the point where the developer takes over.
+I asked Codex to help me learn where to log events in MovieApi. Before it wrote any code, I asked it to quiz me. That gave me a way to compare my reasoning with its advice.
 
-**Use test-driven development (TDD) to verify the agent’s work. Use atomic commits to learn from it.** A test lets you check a prediction. A small, focused commit lets you study one decision at a time. Our example is a [logging change](logging-lessons.md).
+**I use test-driven development (TDD) to verify the agent’s work and atomic commits to learn from it.** I’ll use one [logging change](logging-lessons.md) to show how. As we go, think about where you’d let the agent work independently and where you’d ask it to stop.
 
 ## Three ways to look at the same change
 
 - **Software Development Life Cycle (SDLC).** How does an idea become working software? Follow the [illustrated stages of software development](https://www.geeksforgeeks.org/software-engineering/software-development-life-cycle-sdlc/) from planning through testing, release and maintenance.
-- **[Agentic Development Lifecycle (ADLC)](https://www.agenticlifecycle.ai/).** When an agent does some of the work, which checks can a tool run and which decisions need a person? In MovieApi, tests checked the output and the developer approved the plan.
-- **Educational AI Development Lifecycle (EALC).** Our teaching adaptation adds a learning goal. Predict the result, inspect what the agent did and explain what you would change. Seeing [Mentimeter’s ADLC](https://adlc.mentimeter.com/) gave the developer confidence in this approach.
+- **[Agentic Development Lifecycle (ADLC)](https://www.agenticlifecycle.ai/).** When an agent does some of the work, which checks can a tool run and which decisions need a person? In MovieApi, tests checked the output and I approved the plan.
+- **Educational AI Development Lifecycle (EALC).** I added a learning goal to the process. I want to predict the result, inspect the agent’s work and explain what I’d change. Seeing [Mentimeter’s ADLC](https://adlc.mentimeter.com/) gave me confidence in this approach.
 
 ## EALC in five minutes
 
-**Minute 1 · Start at 1 and follow the arrows clockwise.** We asked the agent to teach us how to choose logging locations. By the end of the first cycle, our question had changed to “How can we see one useful event in all that output?”
+**Minute 1 · Start at 1 and follow the arrows clockwise.** I started by asking where to log events. After trying the demo, I had a different question. How could I pick out one useful event in all that output?
 
 ```mermaid
 block-beta
@@ -39,21 +39,21 @@ block-beta
     style core fill:#172554,stroke:#172554,color:#ffffff
 ```
 
-**Developer (green)** sets the goal, approves scope, tries the result and gives feedback. **Developer and agent (blue)** explore the code and agree on tickets. **Agent (gold)** implements one approved ticket at a time, verifies it and records the evidence.
+**Green** marks my decisions. I set the goal, approve the plan, try the result and give feedback. **Blue** shows where Codex and I work together on the code and backlog. **Gold** shows the work I delegate to Codex, one approved ticket at a time.
 
-In this session, approval moved the review from two tickets to four. At that checkpoint, the developer reported excessive output. That feedback became LOG-07, a new ticket with a measurable goal for a movie-list request. Show one filter event and keep routine SQL quiet.
+I moved the checkpoint from the second ticket to the fourth. When I tried the demo, the terminal was too noisy. I asked Codex to create LOG-07 so I could see one filter event without scrolling through routine SQL.
 
-**Minute 2 · Set a boundary.** Find LOG-01 in the [original backlog](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/backlog/TODO-LOGGING.md#log-01-debug-pagination). Which document tells the agent when to stop, and who can change that decision?
+**Minute 2 · Set a boundary.** Find LOG-01 in the [original backlog](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/backlog/TODO-LOGGING.md#log-01-debug-pagination). I asked Codex to wait for my approval. Where would you put your checkpoint?
 
-**Minute 3 · Verify with TDD.** A caller asks for 200 items. The API caps the page size at 100. What should the log show? Write the prediction as a test before changing the code.
+**Minute 3 · Verify with TDD.** A caller asks for 200 items. The API caps the page size at 100. What should the log show? I asked Codex to turn that prediction into a test before changing the controller.
 
 - **Red.** The test expects one event with both numbers. It fails because the event is missing.
-- **Green.** Add the event. The test now confirms 200 requested and 100 effective.
-- **Refactor.** Improve the logging code to address an analyzer warning. Rerun the same test to check that the behavior holds.
+- **Green.** Codex adds the event. The test now confirms 200 requested and 100 effective.
+- **Refactor.** Codex addresses an analyzer warning and reruns the test. I can check that the behavior still holds.
 
-**Minute 4 · Learn from atomic commits.** Open the [LOG-01 Git exercise](agentic-ai-session-log.md#4-follow-one-ticket-through-git). Each commit answers one question. How did we observe the event? What changed? How did we verify it? Pause before each diff and predict what you’ll find.
+**Minute 4 · Learn from atomic commits.** I use the [LOG-01 Git exercise](agentic-ai-session-log.md#4-follow-one-ticket-through-git). Each commit answers one question. How did Codex capture the event? What changed? How can I verify it? I pause before each diff to predict what I’ll find.
 
-**Minute 5 · Challenge the result.** Show the [feedback exchange](agentic-ai-session-log.md#5-turn-feedback-into-another-ticket). Why did we need another ticket after the tests passed?
+**Minute 5 · Challenge the result.** I’ll show you the [feedback exchange](agentic-ai-session-log.md#5-turn-feedback-into-another-ticket). Why did I ask for another ticket after the tests passed?
 
 ## Which Markdown files guide the work?
 
@@ -63,7 +63,7 @@ Follow the arrows from the rules and template to the record of what actually hap
 flowchart TD
     Rules["AGENTS.md<br/>Working agreements"] --> Tickets
     Ice["ICE-BACKLOG.md<br/>Score and describe tasks"] --> Tickets
-    Tickets["TODO-LOGGING.md<br/>Tickets and acceptance criteria"] --> Approval{"Developer<br/>approval?"}
+    Tickets["TODO-LOGGING.md<br/>Tickets and acceptance criteria"] --> Approval{"Do I<br/>approve?"}
     Approval -->|Revise| Tickets
     Approval -->|Approved| Tests["TDD for verification<br/>Red, green, refactor"]
     Tests --> Git["Atomic commits for learning<br/>One decision at a time"]
@@ -71,7 +71,7 @@ flowchart TD
     Evidence --> Demo["agentic-ai-demo.md<br/>Lifecycle and file map"]
     Guides["mermaid.md and docfx.md<br/>Draw and preview"] --> Demo
     Demo --> History["agentic-ai-session-log.md<br/>Decisions and feedback"]
-    History --> Feedback["Developer feedback"]
+    History --> Feedback["My feedback"]
     Feedback -->|New ticket| Tickets
     classDef file fill:#dbeafe,stroke:#2563eb,color:#172554
     class Rules,Ice,Tickets,Evidence,Demo,Guides,History file
@@ -81,15 +81,15 @@ flowchart TD
 
 | Open this file | What to look for in this session |
 | --- | --- |
-| [AGENTS.md](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/AGENTS.md) | The developer changed the branch policy. The [atomic commit rules](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/AGENTS.md#atomic-commits-for-backlog-work) explain why LOG-01 spans several small commits, each belonging to one ticket. |
-| [ICE-BACKLOG.md](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/templates/ICE-BACKLOG.md) | ICE multiplies **Impact × Confidence × Ease**. LOG-01 scored 9 × 10 × 9 = 810. The score helped order the work. The developer still chose when to begin. |
+| [AGENTS.md](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/AGENTS.md) | I asked Codex to change the branch policy. The [atomic commit rules](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/AGENTS.md#atomic-commits-for-backlog-work) explain why LOG-01 spans several small commits, each belonging to one ticket. |
+| [ICE-BACKLOG.md](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/templates/ICE-BACKLOG.md) | ICE multiplies **Impact × Confidence × Ease**. LOG-01 scored 9 × 10 × 9 = 810. The score helped order the work. I still chose when to begin. |
 | [TODO-LOGGING.md at the first checkpoint](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/docs/backlog/TODO-LOGGING.md) | Compare the checklist with the completion notes. The same file holds the plan before implementation and the evidence afterwards. |
 | [Testing rules](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/555803f0564fe4668621344bdb3995f93a103b47/AGENTS.md#7-testing-and-quality) and [local-development.md](local-development.md) | With **test-driven development (TDD)**, first see a test fail for the expected reason. Make it pass, then improve the code while keeping the test green. LOG-01 shows how an analyzer warning prompted that last step. |
-| [logging-lessons.md](logging-lessons.md) | The quiz answers and corrections explain why the agent changed its advice after inspecting the code. |
+| [logging-lessons.md](logging-lessons.md) | My quiz answers and the corrections explain why the agent changed its advice after inspecting the code. |
 | [mermaid.md](mermaid.md) and [docfx.md](docfx.md) | Write the diagrams in Markdown and preview the generated documentation. The [session log](agentic-ai-session-log.md) records the decisions someone else can replay. |
 
 The GitHub links preserve the files available at the first checkpoint. To see how feedback changed the plan, compare that snapshot with LOG-07 in `docs/backlog/archive/TODO-LOGGING.md`.
 
-**Try this prompt on your own project**
+**A prompt I’d use next time**
 
 > Help me predict the behavior before you edit. Wait for my approval. Show me a test failing for the expected reason, make it pass and rerun it after refactoring. Keep each commit small and buildable. Let me explain each diff before you walk me through it.
