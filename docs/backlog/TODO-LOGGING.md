@@ -16,7 +16,7 @@ Score Impact (learning value), Confidence (evidence for the estimate) and Ease (
 | LOG-04 | Warning on cast conflicts | 8 | 9 | 7 | 504 | Done |
 | LOG-05 | Error on unexpected request failure | 9 | 7 | 6 | 378 | Ready |
 | LOG-06 | Critical on aborted startup | 7 | 7 | 5 | 245 | Ready |
-| LOG-07 | Focus Development tracing on movie filters | 9 | 10 | 9 | 810 | In progress |
+| LOG-07 | Focus Development tracing on movie filters | 9 | 10 | 9 | 810 | Done |
 
 ## Delivery and verification
 
@@ -102,7 +102,7 @@ The demo command enabled Trace across MovieApi. Keep one educational example in 
 
 **Acceptance criteria**
 
-- [ ] Verify that MovieRepository alone among the instrumented classes allows Trace and that SQL command warnings remain visible.
-- [ ] Remove the broad demo override and verify the existing filter event without changing production settings.
+- [x] Verify that MovieRepository alone among the instrumented classes allows Trace and that SQL command warnings remain visible.
+- [x] Remove the broad demo override and verify the existing filter event without changing production settings.
 
-**Completion** — Pending verification.
+**Completion** — 28df237. The new test first failed with no Trace event. All nine Development and read logging cases then passed against SQL Server. Production settings were untouched.
