@@ -20,7 +20,7 @@
   href: api-versioning.md
 - name: API versioning integration tests
   href: api-versioning-tests.md
-- name: Agentic AI workflow in MovieApi
+- name: EALC - Educational AI Development Lifecycle
   href: agentic-ai-demo.md
 - name: Where to log MovieApi events
   href: logging-lessons.md

@@ -1,36 +1,49 @@
-# Agentic AI workflow in MovieApi
+# EALC - Educational AI Development Lifecycle
 
 **Where would you let the agent work independently, and where would you want it to stop?** Use this question to open a short walkthrough with a few classmates. Follow one change from the first request to the point where the developer takes over.
 
 The example is a logging change. You can follow the whole workflow without knowing the logging levels. The [technical discussion](logging-lessons.md) is available if someone wants to dig into the code.
 
-## Five-minute walkthrough
+## EALC in five minutes
 
-A coding agent can inspect a repository, make an edit, run a test and use the result to decide what to do next. The developer sets the goal and decides when the work is useful enough to accept.
-
-**Minute 1 · Who decides what happens next?** Follow the arrows. The short loop handles a failing check. The long loop handles a change in what the developer needs.
+**Minute 1 · Start at 1 and follow the arrows clockwise.** We asked the agent to teach us how to choose logging locations. By the end of the first cycle, our question had changed to “How can we see one useful event in all that output?”
 
 ```mermaid
-flowchart TD
-    Goal["Developer describes a goal"] --> Plan["Agent reads the code and proposes a plan"]
-    Plan --> Scope{"Developer approves?"}
-    Scope -->|Revise| Plan
-    Scope -->|Yes| Work["Agent changes one ticket"]
-    Work --> Check{"Do the tests pass?"}
-    Check -->|No| Fix["Agent investigates the failure"]
-    Fix --> Work
-    Check -->|Yes| Review{"Developer reviews the result"}
-    Review -->|Needs a change| Goal
-    Review -->|Accept| Done["Ready for the next task"]
+block-beta
+    columns 5
+    goal("1 · Pick a<br/>learning goal") space explore("2 · Quiz and<br/>inspect code") space plan("3 · Create the<br/>ICE backlog")
+    space:5
+    feedback("8 · Give<br/>feedback") space core(("EALC")) space approve("4 · Approve<br/>the plan")
+    space:5
+    review("7 · Try<br/>the demo") space record("6 · Commit<br/>and document") space build("5 · Test and<br/>implement")
+    goal --> explore
+    explore --> plan
+    plan --> approve
+    approve --> build
+    build --> record
+    record --> review
+    review --> feedback
+    feedback --> goal
+    classDef human fill:#d1fae5,stroke:#047857,color:#064e3b
+    classDef shared fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef agent fill:#fef3c7,stroke:#b45309,color:#78350f
+    class goal,approve,review,feedback human
+    class explore,plan shared
+    class build,record agent
+    style core fill:#172554,stroke:#172554,color:#ffffff
 ```
 
-This teaching model borrows the idea of evaluation and observation from the [Google Cloud Agent Development Lifecycle (ADLC)](https://docs.cloud.google.com/gemini/platform/build/runtime). Google's guide covers building and operating an agent. Here we use an existing agent to change a .NET application. The approval points come from our own working agreement.
+**Developer (green)** sets the goal, approves scope, tries the result and gives feedback. **Developer and agent (blue)** explore the code and agree on tickets. **Agent (gold)** implements one approved ticket at a time, verifies it and records the evidence.
 
-**Minute 2 · Set a boundary.** Open `AGENTS.md` and the LOG-01 acceptance criteria in `docs/backlog/TODO-LOGGING.md`. A ticket is one small job. Its acceptance criteria describe what someone can check. Ask a peer to choose where they would pause the agent.
+In this session, approval moved the review from two tickets to four. At that checkpoint, the developer reported excessive output. That feedback became LOG-07, a new ticket with a measurable goal for a movie-list request. Show one filter event and keep routine SQL quiet.
 
-**Minutes 3–4 · Inspect the evidence.** Use the three Git commands in step 4 below. Read the test before the implementation. Can someone predict what should happen when a client asks for 200 items?
+EALC is our name for this session's learning cycle. We borrowed the idea of evaluation and observation from the [Google Cloud Agent Development Lifecycle](https://docs.cloud.google.com/gemini/platform/build/runtime). Here we are learning to work with an existing coding agent.
 
-**Minute 5 · Challenge the result.** Show the second diagram. Ask why the developer requested another change after the tests passed.
+**Minute 2 · Set a boundary.** Open the LOG-01 ticket in the backlog. Which document tells the agent when to stop, and who can change that decision?
+
+**Minutes 3–4 · Inspect the evidence.** Use the Git commands in step 4 of the session log. Read the test first. Predict what should happen when a client asks for 200 items.
+
+**Minute 5 · Challenge the result.** Show the feedback exchange in step 5. Why did we need another ticket after the tests passed?
 
 ## Session log · 2026-12-16
 
