@@ -4,18 +4,18 @@ Help peers understand the Educational AI Development Lifecycle through our Movie
 
 ## Prioritization
 
-Score learning impact, confidence in the estimate and ease of delivery from 1 to 10. Higher means more useful, more certain or easier. ICE = Impact × Confidence × Ease. Follow the [ICE template](../templates/ICE-BACKLOG.md).
+Score learning impact, confidence in the estimate and ease of delivery from 1 to 10. Higher means more useful, more certain or easier. ICE = Impact × Confidence × Ease. Follow the [ICE template](../../templates/ICE-BACKLOG.md).
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | EALC-01 | Introduce SDLC visually and correct the ADLC attribution | 10 | 10 | 9 | 900 | Done |
-| EALC-02 | Separate the session log from the five-minute demo | 9 | 9 | 8 | 648 | In progress |
+| EALC-02 | Separate the session log from the five-minute demo | 9 | 9 | 8 | 648 | Done |
 
 ## Backlog items
 
 ### EALC-01 Introduce SDLC visually and correct the ADLC attribution
 
-Give a first-time reader enough context to follow the [EALC cycle](../guides/agentic-ai-demo.md). Keep the explanation brief enough for the five-minute demo.
+Give a first-time reader enough context to follow the [EALC cycle](../../guides/agentic-ai-demo.md). Keep the explanation brief enough for the five-minute demo.
 
 **Acceptance criteria**
 
@@ -33,8 +33,8 @@ After EALC-01, keep the short explanation, cycle and file map in the main guide.
 **Acceptance criteria**
 
 - [x] Move the dated session log, Git examples and feedback sequence to `docs/guides/agentic-ai-session-log.md`. Preserve the history and record this follow-up.
-- [x] Link both pages to each other, update the timed walkthrough and file map, and register the session log in the [DocFX sidebar](../guides/toc.yml).
+- [x] Link both pages to each other, update the timed walkthrough and file map, and register the session log in the [DocFX sidebar](../../guides/toc.yml).
 - [x] Build DocFX, follow both links and verify the three Mermaid diagrams across the two pages.
-- [ ] Pause for developer feedback on whether the short demo works for a peer unfamiliar with SDLC.
+- [x] Pause for developer feedback on whether the short demo works for a peer unfamiliar with SDLC.
 
-**Completion** — 097eb59. Verified both DocFX pages, the two section links, return navigation and all three rendered diagrams. Release tests passed 281 cases with two existing skips. Awaiting developer feedback.
+**Completion** — 097eb59. Verified both DocFX pages, the two section links, return navigation and all three rendered diagrams. Release tests passed 281 cases with two existing skips. 22e07d8 applied developer feedback on TDD and atomic commits. Verified both updated diagrams in DocFX.
