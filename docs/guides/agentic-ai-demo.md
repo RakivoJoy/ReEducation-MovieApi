@@ -90,3 +90,7 @@ flowchart TD
 | [mermaid.md](mermaid.md) and [docfx.md](docfx.md) | Write the diagrams in Markdown and preview the generated documentation. The [session log](agentic-ai-session-log.md) records the decisions someone else can replay. |
 
 The GitHub links preserve the files available at the first checkpoint. To see how feedback changed the plan, compare that snapshot with LOG-07 in `docs/backlog/archive/TODO-LOGGING.md`.
+
+## How I review the complete change
+
+In my [pull request walkthrough](agentic-ai-pull-request.md), I compare two PRs from this branch, check whether CI ran the tests and explain what I want a peer to review before merging.

@@ -35,7 +35,7 @@ Fördelarna är att det blir ett skalbart och testbart system. Varje lager är i
 I ett riktigt projekt som ska leva länge och användas av flera teams, så hade olika teams kunnat ansvara för olika lager. Dessa plattform teams skulle hjälpa produktteams att leverera features.
 
 Affärsverksamheten skulle leva i Core.
-
+k
 ---
 
 ## Diagrams
