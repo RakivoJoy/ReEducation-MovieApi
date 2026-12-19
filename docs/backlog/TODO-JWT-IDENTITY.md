@@ -65,7 +65,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Done |
 | JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Done |
 | JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | In progress |
-| ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | In progress |
+| ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Done |
 | ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | Blocked |
 | ID-07 | Use one Identity session for Blazor and the API | 10 | 9 | 6 | 540 | Blocked |
 | ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | Blocked |
@@ -270,10 +270,10 @@ PR 2 only. After the JWT PR is open, bring forward the existing Identity store, 
 
 **Acceptance criteria**
 
-- [ ] Verify a populated demo database retains all three logins and role assignments. Use an isolated test database for migrations.
-- [ ] Remove Entra sign-in, external token trust, the bypass login, obsolete settings and direct Microsoft.Identity.Web dependency. Test that legacy sessions cannot grant access. Leave external registrations untouched.
+- [x] Verify a populated demo database retains all three logins and role assignments. Use an isolated test database for migrations.
+- [x] Remove Entra sign-in, external token trust, the bypass login, obsolete settings and direct Microsoft.Identity.Web dependency. Test that legacy sessions cannot grant access. Leave external registrations untouched.
 
-**Completion** — Pending.
+**Completion** — Retired the classroom bypass and Entra dependencies. Verified legacy cookie rejection, both account migration cases and role provisioning. The combined implementation was already on main via PR 45.
 
 ### ID-08 Protect cookie-authenticated writes against CSRF
 

@@ -36,6 +36,21 @@ public class BlazorEditorSessionTests(WebApplicationFactory<Program> factory)
         Assert.DoesNotContain(result.Headers, header => header.Key == "Set-Cookie");
     }
 
+    [Fact]
+    public async Task LegacySessionCookieCannotOpenProtectedPages()
+    {
+        // Arrange. The previous cookie name is outside the Identity application scheme.
+        using var client = CreateClient(factory, false);
+        client.DefaultRequestHeaders.Add("Cookie", "__Host-MovieApi=obsolete");
+
+        // Act
+        using var response = await client.GetAsync("/movies/create");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("/account/login", response.Headers.Location?.OriginalString);
+    }
+
     [Theory]
     [InlineData(false, HttpStatusCode.Redirect)]
     [InlineData(true, HttpStatusCode.Forbidden)]
