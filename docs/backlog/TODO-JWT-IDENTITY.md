@@ -70,7 +70,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-07 | Use one Identity session for Blazor and the API | 10 | 9 | 6 | 540 | Done |
 | ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | Done |
 | ID-09 | Expose the signed-in user's permissions | 7 | 8 | 7 | 392 | Done |
-| ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Blocked |
+| ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | In progress |
 | ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | Blocked |
 | AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Blocked |
 | AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Blocked |

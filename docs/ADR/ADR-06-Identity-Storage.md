@@ -1,5 +1,7 @@
 # ADR 06 Local Identity storage
 
+The local issuer decision was superseded by [ADR 07](ADR-07-Identity-Sessions.md). The Identity storage decision remains in effect.
+
 ## Context
 
 The classroom exercise needs persistent local accounts and a private administrator. Existing SQL Server catalogs already have a migration history and may contain movie data.

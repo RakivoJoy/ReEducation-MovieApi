@@ -1,4 +1,4 @@
-@MovieApi_HostAddress = http://localhost:5087
+@MovieApi_HostAddress = https://localhost:7062
 
 GET {{MovieApi_HostAddress}}/weatherforecast?page=2&pageSize=2
 Accept: application/json
@@ -20,6 +20,7 @@ Accept: application/json
 
 ###
 
+# An anonymous POST returns 401. For an authorized example, see docs/guides/demo-accounts.md.
 POST {{MovieApi_HostAddress}}/api/movies
 Content-Type: application/json
 

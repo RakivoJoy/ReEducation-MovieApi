@@ -8,6 +8,7 @@ The Windows Development configuration uses Windows Authentication, the local def
 sqlcmd -S lpc:localhost -E -C -b -i scripts/sql/create-movieapi-databases.sql
 dotnet tool restore
 dotnet ef database update --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
+dotnet ef database update --context AccountDbContext --project src/MovieApi -- --environment Development
 ```
 
 Set `ConnectionStrings__MovieApi` to use another database or server. Keep credentials in environment variables or another secret store.
@@ -26,7 +27,7 @@ dotnet run --project src/MovieApi --launch-profile https
 
 The `http` and `https` profiles apply pending migrations and populate an empty catalog with demo data. Startup preserves existing catalog entries. Set `SeedData__Enabled` to `false` on your local profile to skip startup initialization.
 
-The public Blazor catalog is at `/movies`. The [Blazor walkthrough](blazor-walkthrough.md) covers the pages and forms. For editor sign-in, follow the [Entra configuration guide](blazor-entra.md).
+The public Blazor catalog is at `/movies`. The [Blazor walkthrough](blazor-walkthrough.md) covers the pages and forms. For authenticated writes use [the isolated Identity demo](demo-accounts.md). The regular HTTPS profile uses MovieApiDev and has no seeded teacher accounts.
 
 ## Run verification
 
