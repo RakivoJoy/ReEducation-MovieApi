@@ -70,7 +70,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-07 | Use one Identity session for Blazor and the API | 10 | 9 | 6 | 540 | Done |
 | ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | Done |
 | ID-09 | Expose the signed-in user's permissions | 7 | 8 | 7 | 392 | Done |
-| ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | In progress |
+| ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Done |
 | ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | Blocked |
 | AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Blocked |
 | AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Blocked |
@@ -326,10 +326,10 @@ After ID-09, prepare PR 2 for comparison with the JWT implementation.
 
 **Acceptance criteria**
 
-- [ ] Update OpenAPI, setup, rollback and teacher instructions. Record the replacement decision in an ADR linked to ADR 06. Verify fresh setup and upgrade without the provisioning files at runtime.
-- [ ] Run the full Release suite and DocFX. Record the actual PR URL, base, tested head SHA and verification evidence. Confirm the diff against PR 1 remains reviewable.
+- [x] Update OpenAPI, setup, rollback and teacher instructions. Record the replacement decision in an ADR linked to ADR 06. Verify fresh setup and upgrade without the provisioning files at runtime.
+- [x] Run the full Release suite and DocFX. Record the actual PR URL, base, tested head SHA and verification evidence. Confirm the diff against PR 1 remains reviewable.
 
-**Completion** — Pending.
+**Completion** — [PR 47](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/47) · [872e634cddc3a350095cd6f2ebb11b552bf2bbbe](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/872e634cddc3a350095cd6f2ebb11b552bf2bbbe) targets main after PR 45. Compared with PR 46 (56 files including Identity migrations). Verified setup and upgrade, 302 Release tests passed and DocFX built cleanly.
 
 ### ID-11 Checkpoint 2 — Review cookie authentication
 
