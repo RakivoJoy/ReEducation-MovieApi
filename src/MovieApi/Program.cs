@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -108,6 +110,13 @@ if (practice)
     authentication.AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
+        options.Events.OnTokenValidated = context =>
+        {
+            var identity = (ClaimsIdentity)context.Principal!.Identity!;
+            foreach (var scope in identity.FindAll("scope").ToArray())
+                identity.AddClaim(new Claim("permission", scope.Value));
+            return Task.CompletedTask;
+        };
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidIssuer = "dotnet-user-jwts",
@@ -137,12 +146,21 @@ else
 }
 
 // The browser policy requires a valid session cookie with the catalog editor role.
-builder.Services.AddAuthorizationBuilder()
+var authorization = builder.Services.AddAuthorizationBuilder()
     .AddPolicy(CatalogAuthorization.BrowserEditorPolicy, policy => policy
         .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
         .RequireAuthenticatedUser()
-        .RequireRole(CatalogAuthorization.EditorRole))
-    .AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
+        .RequireRole(CatalogAuthorization.EditorRole));
+if (practice)
+{
+    authorization.AddPermissions(JwtBearerDefaults.AuthenticationScheme);
+    authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
+        .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+        .RequireAuthenticatedUser().RequireClaim("permission", CatalogPermissions.Write));
+}
+else
+{
+    authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
         .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
         .RequireAuthenticatedUser()
         .RequireRole(CatalogAuthorization.EditorRole)
@@ -150,6 +168,7 @@ builder.Services.AddAuthorizationBuilder()
         .RequireAssertion(context => context.User.FindAll("scp").Any(claim => claim.Value
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
+}
 
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
     .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
@@ -213,7 +232,9 @@ app.UseAuthorization();
 // Razor component endpoints use antiforgery middleware to validate browser form submissions.
 app.UseAntiforgery();
 
-app.MapControllers();
+var controllers = app.MapControllers();
+if (practice)
+    controllers.RequireCatalogPermissions();
 // The return URL is fixed by the app so a sign-in request cannot redirect to an external site.
 if (developmentSignIn.Enabled)
 {

@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -35,7 +36,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
             Audience = scenario == "audience" ? "other" : "movie-api",
             NotBefore = now.AddHours(-1),
             Expires = scenario == "expired" ? now.AddMinutes(-1) : now.AddMinutes(5),
-            Claims = new System.Collections.Generic.Dictionary<string, object>() { ["permission"] = permissions, ["role"] = "Moderator" },
+            Claims = new System.Collections.Generic.Dictionary<string, object>() { ["scope"] = permissions, ["role"] = "Moderator" },
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(signingKey), SecurityAlgorithms.HmacSha256)
         });
     }
@@ -58,7 +59,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        using var response = await client.PatchAsync("/api/movies/1", null);
+        using var response = await client.PatchAsync("/api/movies/1", new StringContent("[]", null, "application/json-patch+json"));
 
         Assert.Equal(scenario == "valid" ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -72,5 +73,68 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
         using var response = await client.PatchAsync("/api/movies/1", null);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("POST", "/api/movies", "catalog.write")]
+    [InlineData("POST", "/api/v1/movies", "catalog.write")]
+    [InlineData("POST", "/api/v2/movies", "catalog.write")]
+    [InlineData("PUT", "/api/movies/1", "catalog.write")]
+    [InlineData("PATCH", "/api/movies/1", "catalog.write")]
+    [InlineData("POST", "/api/actors", "catalog.write")]
+    [InlineData("PUT", "/api/actors/1", "catalog.write")]
+    [InlineData("POST", "/api/movies/1/actors/2", "catalog.write")]
+    [InlineData("POST", "/api/movies/1/reviews", "reviews.create")]
+    [InlineData("DELETE", "/api/reviews/1", "reviews.delete")]
+    [InlineData("DELETE", "/api/movies/1", "movies.delete")]
+    public async Task WritesRequireTheSpecificPermission(string method, string path, string required)
+    {
+        await using var database = new SqlServerTestDatabase();
+        using var app = LocalApp().WithWebHostBuilder(builder =>
+            builder.UseSetting("ConnectionStrings:MovieApi", database.ConnectionString));
+        await using var context = database.CreateContext();
+        await context.Database.MigrateAsync();
+        using var client = MovieApiTestHost.CreateClient(app);
+        string[][] grants = [[], ["reviews.create"], ["reviews.create", "reviews.delete", "catalog.write"],
+            ["reviews.create", "reviews.delete", "catalog.write", "movies.delete"]];
+
+        foreach (var permissions in grants)
+        {
+            using var request = new HttpRequestMessage(new HttpMethod(method), path);
+            if (method == "PATCH")
+                request.Content = new StringContent("[]", null, "application/json-patch+json");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token("valid", permissions));
+
+            using var response = await client.SendAsync(request);
+
+            if (Array.IndexOf(permissions, required) < 0)
+                Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            else
+                Assert.Contains(response.StatusCode, new[] { HttpStatusCode.BadRequest, HttpStatusCode.NotFound,
+                    HttpStatusCode.UnsupportedMediaType, HttpStatusCode.NoContent });
+        }
+    }
+
+    [Fact]
+    public async Task DeniedDeletePreservesAPubliclyReadableMovie()
+    {
+        await using var database = new SqlServerTestDatabase();
+        using var app = LocalApp().WithWebHostBuilder(builder =>
+            builder.UseSetting("ConnectionStrings:MovieApi", database.ConnectionString));
+        await using var context = database.CreateContext();
+        await context.Database.MigrateAsync();
+        var movie = await MovieApiTestHost.AddMovieWithRelationsAsync(app);
+        using var client = MovieApiTestHost.CreateClient(app);
+        var path = $"/api/movies/{movie.Id}";
+
+        using var anonymous = await client.DeleteAsync(path);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token("valid", "catalog.write"));
+        using var denied = await client.DeleteAsync(path);
+        client.DefaultRequestHeaders.Authorization = null;
+        using var read = await client.GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
     }
 }
