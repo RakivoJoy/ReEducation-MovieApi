@@ -24,7 +24,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Done |
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Done |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Done |
-| JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | In progress |
+| JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Done |
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
@@ -73,10 +73,10 @@ After JWT-03, use the existing ASP.NET Core OpenAPI generator and Swagger UI to 
 
 **Acceptance criteria**
 
-- [ ] Test both OpenAPI documents for bearer requirements on protected API operations and anonymous access on public reads.
-- [ ] Verify Swagger UI can send a development bearer token to PATCH and clear authorization. Keep tokens out of saved examples and persistent browser storage. Continue to Identity after verification.
+- [x] Test both OpenAPI documents for bearer requirements on protected API operations and anonymous access on public reads.
+- [x] Verify Swagger UI can send a development bearer token to PATCH and clear authorization. Keep tokens out of saved examples and persistent browser storage. Continue to Identity after verification.
 
-**Completion** — Pending.
+**Completion** — Both document tests passed. In an isolated Edge session Swagger sent application/json-patch+json and received 403 with a User token, then 401 after clearing authorization.
 
 ### ID-01 Persist Identity accounts and role claims
 
