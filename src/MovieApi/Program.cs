@@ -14,10 +14,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Web;
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using MovieApi.Client;
 using MovieApi.Components;
@@ -34,82 +31,26 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 
-var authMode = builder.Configuration["AuthMode"] ?? "Entra";
-var practice = authMode == "Practice" && builder.Environment.IsDevelopment();
-var localIdentity = authMode == "Identity" && builder.Environment.IsDevelopment();
-var localPermissions = practice || localIdentity;
-if (!localPermissions && authMode != "Entra")
-{
-    throw new InvalidOperationException("Unsupported authentication mode for this environment.");
-}
-
-var developmentSignIn = new DevelopmentEditorSignIn(!localPermissions && builder.Environment.IsDevelopment()
-    && builder.Configuration.GetValue<bool>("DevelopmentAuth:Enabled"));
-builder.Services.AddSingleton(developmentSignIn);
-
-var entraWeb = builder.Configuration.GetSection("EntraWeb");
-var webSignInConfigured = !localPermissions && !developmentSignIn.Enabled
-    && Guid.TryParse(entraWeb["TenantId"], out var webTenantId)
-    && webTenantId != Guid.Empty
-    && Guid.TryParse(entraWeb["ClientId"], out var webClientId)
-    && webClientId != Guid.Empty;
-var cookieScheme = localIdentity ? IdentityConstants.ApplicationScheme : CookieAuthenticationDefaults.AuthenticationScheme;
+var practice = builder.Configuration["AuthMode"] == "Practice" && builder.Environment.IsDevelopment();
+var localIdentity = !practice && builder.Environment.IsDevelopment();
+var cookieScheme = IdentityConstants.ApplicationScheme;
 var authentication = builder.Services.AddAuthentication(cookieScheme);
-if (webSignInConfigured)
+authentication.AddCookie(cookieScheme, options =>
 {
-    // OIDC validates the identity at sign-in. A protected cookie carries the session on later requests.
-    authentication.AddMicrosoftIdentityWebApp(entraWeb);
-    builder.Services.Configure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme, options =>
-    {
-        options.ResponseType = OpenIdConnectResponseType.Code;
-        // PKCE ties the authorization code to the browser's original sign-in challenge.
-        options.UsePkce = true;
-        options.SaveTokens = false;
-        options.RequireHttpsMetadata = true;
-        // Keep Entra's claim names visible and tell ASP.NET Core which ones represent name and role.
-        options.MapInboundClaims = false;
-        options.TokenValidationParameters.NameClaimType = "name";
-        options.TokenValidationParameters.RoleClaimType = "roles";
-    });
-}
-else
-{
-    // The browser uses the cookie handler for public browsing and optional development sign-in.
-    authentication.AddCookie(cookieScheme);
-}
-
-builder.Services.Configure<CookieAuthenticationOptions>(cookieScheme, options =>
-{
-    options.Cookie.Name = localIdentity ? "__Host-MovieApiIdentity" : "__Host-MovieApi";
+    options.Cookie.Name = "__Host-MovieApiIdentity";
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.Path = "/";
-    options.LoginPath = localIdentity ? "/account/login" : "/account/sign-in";
-    if (localIdentity)
-        options.Events.OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync;
-    var validatePrincipal = options.Events.OnValidatePrincipal;
-    options.Events.OnValidatePrincipal = async context =>
-    {
-        // A cookie issued by a previous development run can still be present after a restart.
-        if (!developmentSignIn.Enabled && context.Properties.Items.ContainsKey(DevelopmentEditorSignIn.TicketMarker))
-        {
-            context.RejectPrincipal();
-            await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return;
-        }
-
-        await validatePrincipal(context);
-    };
+    options.LoginPath = "/account/login";
+    options.Events.OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync;
     options.Events.OnRedirectToAccessDenied = context =>
     {
-        // A signed-in viewer can authenticate successfully and still lack editor access.
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        return context.Response.WriteAsync(localIdentity ? "Permission denied." : "Editor access is required.");
+        return context.Response.WriteAsync("Permission denied.");
     };
 });
 
-var entraApi = builder.Configuration.GetSection("EntraApi");
 if (practice)
 {
     var secret = builder.Configuration["Authentication:Schemes:Practice:SigningKeys:0:Value"]
@@ -136,20 +77,7 @@ if (practice)
 }
 else if (!localIdentity)
 {
-    authentication.AddJwtBearer(options =>
-    {
-        // The API trusts only v2 tokens for its own registration in the configured tenant.
-        // Without both IDs there is no authority, audience, or signing key to accept a token.
-        if (Guid.TryParse(entraApi["TenantId"], out var tenantId) && tenantId != Guid.Empty
-            && Guid.TryParse(entraApi["ClientId"], out var clientId) && clientId != Guid.Empty)
-        {
-            options.Authority = $"https://login.microsoftonline.com/{tenantId:D}/v2.0";
-            options.Audience = clientId.ToString("D");
-        }
-
-        options.MapInboundClaims = false;
-        options.TokenValidationParameters.RoleClaimType = "roles";
-    });
+    authentication.AddJwtBearer();
 }
 
 var authorization = builder.Services.AddAuthorizationBuilder();
@@ -158,35 +86,18 @@ foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "Br
     authorization.AddPolicy(policyName, policy =>
     {
         policy.AddAuthenticationSchemes(cookieScheme).RequireAuthenticatedUser();
-        if (localIdentity)
-            policy.RequireClaim("permission", policyName == "BrowserDeleteMovie"
-                ? CatalogPermissions.DeleteMovie : CatalogPermissions.Write);
-        else
-            policy.RequireRole(CatalogAuthorization.EditorRole);
+        policy.RequireClaim("permission", policyName == "BrowserDeleteMovie"
+            ? CatalogPermissions.DeleteMovie : CatalogPermissions.Write);
     });
 }
 
-if (localPermissions)
-{
-    var scheme = localIdentity
+var scheme = localIdentity
         ? OpenIddict.Validation.AspNetCore.OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
         : JwtBearerDefaults.AuthenticationScheme;
-    authorization.AddPermissions(scheme);
-    authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
-        .AddAuthenticationSchemes(scheme)
-        .RequireAuthenticatedUser().RequireClaim("permission", CatalogPermissions.Write));
-}
-else
-{
-    authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
-        .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
-        .RequireAuthenticatedUser()
-        .RequireRole(CatalogAuthorization.EditorRole)
-        // Entra can send multiple delegated scopes in a single space-delimited claim.
-        .RequireAssertion(context => context.User.FindAll("scp").Any(claim => claim.Value
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
-}
+authorization.AddPermissions(scheme);
+authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
+    .AddAuthenticationSchemes(scheme)
+    .RequireAuthenticatedUser().RequireClaim("permission", CatalogPermissions.Write));
 
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
     .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
@@ -215,10 +126,10 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 var accounts = builder.Services.AddIdentityCore<IdentityUser>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<AccountDbContext>();
+accounts.AddSignInManager();
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
 if (localIdentity)
 {
-    accounts.AddSignInManager();
-    builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
     builder.Logging.AddFilter("OpenIddict", LogLevel.Warning);
     builder.Services.AddLocalIssuer();
 }
@@ -241,14 +152,12 @@ builder.Services.AddDbContext<MovieDbContext>(options =>
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi(options =>
 {
-    if (localPermissions)
-        options.AddDocumentTransformer<CatalogOpenApi>();
+    options.AddDocumentTransformer<CatalogOpenApi>();
 });
 builder.Services.AddOpenApi("v2", options =>
 {
     options.ShouldInclude = description => description.GroupName == "v2";
-    if (localPermissions)
-        options.AddDocumentTransformer<CatalogOpenApi>();
+    options.AddDocumentTransformer<CatalogOpenApi>();
 });
 
 var app = builder.Build();
@@ -303,33 +212,10 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 var controllers = app.MapControllers();
-if (localPermissions)
-    controllers.RequireCatalogPermissions();
-// The return URL is fixed by the app so a sign-in request cannot redirect to an external site.
+controllers.RequireCatalogPermissions();
+app.MapLocalSignIn();
 if (localIdentity)
-{
-    app.MapLocalSignIn();
     app.MapLocalIssuer();
-}
-else if (developmentSignIn.Enabled)
-{
-    // A cookie challenge sends an anonymous browser to the catalog, where it can submit the local sign-in form.
-    app.MapGet("/account/sign-in", () => Results.Redirect("/movies")).ExcludeFromDescription();
-    app.MapPost("/account/sign-in", async (HttpContext context, IAntiforgery antiforgery) =>
-    {
-        return await antiforgery.IsRequestValidAsync(context)
-            ? DevelopmentEditorSignIn.CreateSignInResult()
-            : Results.BadRequest();
-    }).ExcludeFromDescription();
-}
-else
-{
-    app.MapGet("/account/sign-in", () => webSignInConfigured
-        ? Results.Challenge(new AuthenticationProperties { RedirectUri = "/movies" },
-            [OpenIdConnectDefaults.AuthenticationScheme])
-        : Results.Text("Entra sign-in has not been configured.", statusCode: StatusCodes.Status503ServiceUnavailable))
-        .ExcludeFromDescription();
-}
 
 // Sign-out changes session state, so it requires a POST with a valid antiforgery token.
 app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antiforgery) =>
@@ -339,11 +225,7 @@ app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antifo
         return Results.BadRequest();
     }
 
-    // Clear the local cookie first, then end the remote session when Entra is configured.
-    string[] schemes = webSignInConfigured
-        ? [CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme]
-        : [cookieScheme];
-    return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, schemes);
+    return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, [cookieScheme]);
 }).RequireAuthorization().ExcludeFromDescription();
 // Discover the component routes in this assembly and render App as their shared HTML document.
 app.MapStaticAssets();

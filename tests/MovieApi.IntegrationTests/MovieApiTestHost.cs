@@ -42,7 +42,7 @@ internal static class MovieApiTestHost
         var app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:MovieApi", testDatabase.ConnectionString);
-            builder.ConfigureTestServices(CatalogTestTokens.ConfigureBearer);
+            CatalogTestTokens.ConfigurePractice(builder);
             if (interceptor is not null)
             {
                 builder.ConfigureTestServices(services =>

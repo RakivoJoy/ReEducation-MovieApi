@@ -126,12 +126,12 @@ public class MovieWriteApiTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
-    public async Task AnonymousPutUpdatesFieldsAndPreservesRelations()
+    public async Task AuthorizedPutUpdatesFieldsAndPreservesRelations()
     {
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = CreateEditorApiClient(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var uri = $"{MoviesRoute}/{movie.Id}";
         var request = new MovieUpdateDto { Title = "Updated title", Year = 2017, Genres = ["Drama"], Duration = 120 };

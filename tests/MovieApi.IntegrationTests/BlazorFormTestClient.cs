@@ -1,4 +1,5 @@
 using System;
+using Microsoft.AspNetCore.TestHost;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -23,6 +24,10 @@ internal static partial class BlazorFormTestClient
     internal static HttpClient CreateBrowserClient(
         WebApplicationFactory<Program> app, bool? isEditor, bool handleCookies = false)
     {
+        // Synthetic principals have no database security stamp. Real session tests use the unmodified host.
+        app = app.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.PostConfigure<CookieAuthenticationOptions>(Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme,
+                options => options.Events.OnValidatePrincipal = _ => Task.CompletedTask)));
         var client = app.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost"),
@@ -32,12 +37,13 @@ internal static partial class BlazorFormTestClient
 
         if (isEditor.HasValue)
         {
-            var scheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            var scheme = Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme;
             var options = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(scheme);
             var claims = new List<Claim> { new("name", "Test User"), new("sub", "catalog-test-user") };
             if (isEditor.Value)
             {
-                claims.Add(new Claim("roles", "Catalog.Editor"));
+                claims.Add(new Claim("permission", "catalog.write"));
+                claims.Add(new Claim("permission", "movies.delete"));
             }
 
             var identity = new ClaimsIdentity(claims, scheme, "name", "roles");
@@ -59,14 +65,6 @@ internal static partial class BlazorFormTestClient
         client.DefaultRequestHeaders.Remove("Cookie");
         client.DefaultRequestHeaders.Add("Cookie", string.Join("; ", cookies));
         return token;
-    }
-
-    internal static async Task<HttpResponseMessage> SignInAsLocalEditorAsync(HttpClient client)
-    {
-        var catalog = await client.GetStringAsync("/movies");
-        Assert.Contains("Sign in as local editor", catalog, StringComparison.Ordinal);
-        using var form = AntiforgeryForm(catalog);
-        return await client.PostAsync("/account/sign-in", form);
     }
 
     internal static FormUrlEncodedContent AntiforgeryForm(string html) =>

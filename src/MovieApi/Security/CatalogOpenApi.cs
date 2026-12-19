@@ -19,7 +19,7 @@ internal sealed class CatalogOpenApi(IConfiguration configuration) : IOpenApiDoc
     {
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-        var identity = configuration["AuthMode"] == "Identity";
+        var identity = configuration["AuthMode"] != "Practice";
         var scheme = identity ? "LocalLogin" : "Bearer";
         document.Components.SecuritySchemes[scheme] = identity ? new OpenApiSecurityScheme
         {

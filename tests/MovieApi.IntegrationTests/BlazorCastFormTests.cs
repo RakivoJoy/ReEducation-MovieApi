@@ -172,7 +172,8 @@ public class BlazorCastFormTests(WebApplicationFactory<Program> factory)
 
         if (scenario == "stale")
         {
-            using var assignment = await client.PostAsJsonAsync($"/api/movies/{movie.Id}/actors/{removed.Id}",
+            using var editor = CreateEditorApiClient(app);
+            using var assignment = await editor.PostAsJsonAsync($"/api/movies/{movie.Id}/actors/{removed.Id}",
                 new { Role = "Concurrent role" });
             Assert.Equal(HttpStatusCode.NoContent, assignment.StatusCode);
         }

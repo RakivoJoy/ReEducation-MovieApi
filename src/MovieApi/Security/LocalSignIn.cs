@@ -23,6 +23,9 @@ internal static class LocalSignIn
                 return Results.BadRequest();
 
             var form = await context.Request.ReadFormAsync(context.RequestAborted);
+            if (string.IsNullOrWhiteSpace(form["username"]) || string.IsNullOrEmpty(form["password"]))
+                return Results.BadRequest();
+
             var target = form["returnUrl"].ToString();
             if (!target.StartsWith("/connect/authorize?", StringComparison.Ordinal))
                 target = "/movies";

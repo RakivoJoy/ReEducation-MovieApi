@@ -70,7 +70,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
     }
 
     [Fact]
-    public async Task EntraRejectsLocalToken()
+    public async Task IdentityRejectsPracticeToken()
     {
         // Arrange
         using var client = MovieApiTestHost.CreateClient(factory);
