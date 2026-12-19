@@ -83,22 +83,37 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         Assert.Equal(TimeSpan.FromMinutes(5), jwt.ValidTo - jwt.IssuedAt);
         Assert.DoesNotContain(jwt.Claims, claim => claim.Type.Contains("SecurityStamp", StringComparison.Ordinal));
         var settings = services.GetRequiredService<IOptionsMonitor<OpenIddictServerOptions>>().CurrentValue;
-        var idToken = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        var now = DateTime.UtcNow;
+        string InvalidToken(string scenario) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
-            Issuer = jwt.Issuer,
-            Audience = "swagger",
-            TokenType = "JWT",
-            SigningCredentials = settings.SigningCredentials[0],
+            Issuer = scenario == "issuer" ? "https://other.invalid/" : jwt.Issuer,
+            Audience = scenario == "audience" ? "swagger" : "movie-api",
+            TokenType = scenario == "identity" ? "JWT" : "at+jwt",
+            NotBefore = now.AddHours(-1),
+            Expires = scenario == "expired" ? now.AddMinutes(-1) : now.AddMinutes(5),
+            SigningCredentials = scenario == "practice"
+                ? new SigningCredentials(new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32)), SecurityAlgorithms.HmacSha256)
+                : settings.SigningCredentials[0],
             Claims = new Dictionary<string, object> { ["sub"] = user.Id }
         });
-        foreach (var rejectedToken in new[] { idToken, CatalogTestTokens.Create() })
+        foreach (var scenario in new[] { "issuer", "audience", "expired", "identity", "practice" })
         {
-            api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", rejectedToken);
+            api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", InvalidToken(scenario));
             Assert.Equal(HttpStatusCode.Unauthorized, (await api.DeleteAsync("/api/movies/99999")).StatusCode);
         }
         api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var expectedEdit = role == "User" ? HttpStatusCode.Forbidden : HttpStatusCode.UnsupportedMediaType;
-        Assert.Equal(expectedEdit, (await api.PostAsync("/api/movies", null)).StatusCode);
+        foreach (var endpoint in new[] { "/api/movies", "/api/v1/movies", "/api/v2/movies",
+            "/api/actors", "/api/movies/1/actors/2" })
+        {
+            using var invalid = await api.PostAsync(endpoint, null);
+            Assert.Equal(expectedEdit, invalid.StatusCode);
+        }
+        foreach (var endpoint in new[] { "/api/movies/1", "/api/actors/1" })
+            Assert.Equal(expectedEdit, (await api.PutAsync(endpoint, null)).StatusCode);
+        using var patch = new StringContent("[]", null, "application/json-patch+json");
+        Assert.Equal(role == "User" ? HttpStatusCode.Forbidden : HttpStatusCode.BadRequest,
+            (await api.PatchAsync("/api/movies/1", patch)).StatusCode);
         Assert.Equal(role == "Admin" ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden,
             (await api.DeleteAsync("/api/movies/99999")).StatusCode);
         Assert.Equal(HttpStatusCode.UnsupportedMediaType, (await api.PostAsync("/api/movies/1/reviews", null)).StatusCode);
@@ -107,6 +122,8 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
 
         Assert.True((await users.RemoveFromRoleAsync(user, role)).Succeeded);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(path + "/edit")).StatusCode);
+        // An issued access token keeps its claims until expiry. A fresh code exchange reads current grants.
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, (await api.PostAsync("/api/movies/1/reviews", null)).StatusCode);
         api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
         Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsync("/api/movies/1/reviews", null)).StatusCode);
         using var form = AntiforgeryForm(await client.GetStringAsync(path));
