@@ -1,11 +1,15 @@
 using System;
 using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -14,6 +18,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
 using MovieApi.Client;
 using MovieApi.Components;
 using MovieApi.Data;
@@ -29,17 +34,27 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 
-var developmentSignIn = new DevelopmentEditorSignIn(builder.Environment.IsDevelopment()
+var authMode = builder.Configuration["AuthMode"] ?? "Entra";
+var practice = authMode == "Practice" && builder.Environment.IsDevelopment();
+var localIdentity = authMode == "Identity" && builder.Environment.IsDevelopment();
+var localPermissions = practice || localIdentity;
+if (!localPermissions && authMode != "Entra")
+{
+    throw new InvalidOperationException("Unsupported authentication mode for this environment.");
+}
+
+var developmentSignIn = new DevelopmentEditorSignIn(!localPermissions && builder.Environment.IsDevelopment()
     && builder.Configuration.GetValue<bool>("DevelopmentAuth:Enabled"));
 builder.Services.AddSingleton(developmentSignIn);
 
 var entraWeb = builder.Configuration.GetSection("EntraWeb");
-var webSignInConfigured = !developmentSignIn.Enabled
+var webSignInConfigured = !localPermissions && !developmentSignIn.Enabled
     && Guid.TryParse(entraWeb["TenantId"], out var webTenantId)
     && webTenantId != Guid.Empty
     && Guid.TryParse(entraWeb["ClientId"], out var webClientId)
     && webClientId != Guid.Empty;
-var authentication = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme);
+var cookieScheme = localIdentity ? IdentityConstants.ApplicationScheme : CookieAuthenticationDefaults.AuthenticationScheme;
+var authentication = builder.Services.AddAuthentication(cookieScheme);
 if (webSignInConfigured)
 {
     // OIDC validates the identity at sign-in. A protected cookie carries the session on later requests.
@@ -60,17 +75,19 @@ if (webSignInConfigured)
 else
 {
     // The browser uses the cookie handler for public browsing and optional development sign-in.
-    authentication.AddCookie();
+    authentication.AddCookie(cookieScheme);
 }
 
-builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+builder.Services.Configure<CookieAuthenticationOptions>(cookieScheme, options =>
 {
-    options.Cookie.Name = "__Host-MovieApi";
+    options.Cookie.Name = localIdentity ? "__Host-MovieApiIdentity" : "__Host-MovieApi";
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.Path = "/";
-    options.LoginPath = "/account/sign-in";
+    options.LoginPath = localIdentity ? "/account/login" : "/account/sign-in";
+    if (localIdentity)
+        options.Events.OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync;
     var validatePrincipal = options.Events.OnValidatePrincipal;
     options.Events.OnValidatePrincipal = async context =>
     {
@@ -88,33 +105,80 @@ builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefa
     {
         // A signed-in viewer can authenticate successfully and still lack editor access.
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        return context.Response.WriteAsync("Editor access is required.");
+        return context.Response.WriteAsync(localIdentity ? "Permission denied." : "Editor access is required.");
     };
 });
 
 var entraApi = builder.Configuration.GetSection("EntraApi");
-authentication.AddJwtBearer(options =>
+if (practice)
 {
-    // The API trusts only v2 tokens for its own registration in the configured tenant.
-    // Without both IDs there is no authority, audience, or signing key to accept a token.
-    if (Guid.TryParse(entraApi["TenantId"], out var tenantId) && tenantId != Guid.Empty
-        && Guid.TryParse(entraApi["ClientId"], out var clientId) && clientId != Guid.Empty)
+    var secret = builder.Configuration["Authentication:Schemes:Practice:SigningKeys:0:Value"]
+        ?? throw new InvalidOperationException("Create a Practice signing key with dotnet user-jwts first.");
+    authentication.AddJwtBearer(options =>
     {
-        options.Authority = $"https://login.microsoftonline.com/{tenantId:D}/v2.0";
-        options.Audience = clientId.ToString("D");
-    }
+        options.MapInboundClaims = false;
+        options.Events.OnTokenValidated = context =>
+        {
+            var identity = (ClaimsIdentity)context.Principal!.Identity!;
+            foreach (var scope in identity.FindAll("scope").ToArray())
+                identity.AddClaim(new Claim("permission", scope.Value));
+            return Task.CompletedTask;
+        };
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = "dotnet-user-jwts",
+            ValidAudience = "movie-api",
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(secret)),
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+}
+else if (!localIdentity)
+{
+    authentication.AddJwtBearer(options =>
+    {
+        // The API trusts only v2 tokens for its own registration in the configured tenant.
+        // Without both IDs there is no authority, audience, or signing key to accept a token.
+        if (Guid.TryParse(entraApi["TenantId"], out var tenantId) && tenantId != Guid.Empty
+            && Guid.TryParse(entraApi["ClientId"], out var clientId) && clientId != Guid.Empty)
+        {
+            options.Authority = $"https://login.microsoftonline.com/{tenantId:D}/v2.0";
+            options.Audience = clientId.ToString("D");
+        }
 
-    options.MapInboundClaims = false;
-    options.TokenValidationParameters.RoleClaimType = "roles";
-});
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters.RoleClaimType = "roles";
+    });
+}
 
-// The browser policy requires a valid session cookie with the catalog editor role.
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(CatalogAuthorization.BrowserEditorPolicy, policy => policy
-        .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
-        .RequireAuthenticatedUser()
-        .RequireRole(CatalogAuthorization.EditorRole))
-    .AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
+var authorization = builder.Services.AddAuthorizationBuilder();
+foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "BrowserDeleteMovie" })
+{
+    authorization.AddPolicy(policyName, policy =>
+    {
+        policy.AddAuthenticationSchemes(cookieScheme).RequireAuthenticatedUser();
+        if (localIdentity)
+            policy.RequireClaim("permission", policyName == "BrowserDeleteMovie"
+                ? CatalogPermissions.DeleteMovie : CatalogPermissions.Write);
+        else
+            policy.RequireRole(CatalogAuthorization.EditorRole);
+    });
+}
+
+if (localPermissions)
+{
+    var scheme = localIdentity
+        ? OpenIddict.Validation.AspNetCore.OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
+        : JwtBearerDefaults.AuthenticationScheme;
+    authorization.AddPermissions(scheme);
+    authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
+        .AddAuthenticationSchemes(scheme)
+        .RequireAuthenticatedUser().RequireClaim("permission", CatalogPermissions.Write));
+}
+else
+{
+    authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
         .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
         .RequireAuthenticatedUser()
         .RequireRole(CatalogAuthorization.EditorRole)
@@ -122,6 +186,7 @@ builder.Services.AddAuthorizationBuilder()
         .RequireAssertion(context => context.User.FindAll("scp").Any(claim => claim.Value
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Contains(CatalogAuthorization.WriteScope, StringComparer.Ordinal))));
+}
 
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
     .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
@@ -147,6 +212,25 @@ builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IActorRepository, ActorRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+var accounts = builder.Services.AddIdentityCore<IdentityUser>()
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AccountDbContext>();
+if (localIdentity)
+{
+    accounts.AddSignInManager();
+    builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
+    builder.Logging.AddFilter("OpenIddict", LogLevel.Warning);
+    builder.Services.AddLocalIssuer();
+}
+builder.Services.AddScoped<AccountRoles>();
+builder.Services.AddScoped<AccountProvisioner>();
+builder.Services.AddDbContext<AccountDbContext>((services, options) =>
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    options.UseSqlServer(configuration.GetConnectionString("MovieApi"),
+        sql => sql.MigrationsHistoryTable("__AccountMigrationsHistory"));
+    options.UseOpenIddict();
+});
 // Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
 {
@@ -155,11 +239,38 @@ builder.Services.AddDbContext<MovieDbContext>(options =>
     options.UseSqlServer(connectionString);
 });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    if (localPermissions)
+        options.AddDocumentTransformer<CatalogOpenApi>();
+});
 builder.Services.AddOpenApi("v2", options =>
-    options.ShouldInclude = description => description.GroupName == "v2");
+{
+    options.ShouldInclude = description => description.GroupName == "v2";
+    if (localPermissions)
+        options.AddDocumentTransformer<CatalogOpenApi>();
+});
 
 var app = builder.Build();
+
+if (app.Configuration["Provision"] is { } command)
+{
+    if (!app.Environment.IsDevelopment() || command is not ("teachers" or "admin"))
+        throw new InvalidOperationException("Select teachers or admin in Development.");
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var database = scope.ServiceProvider.GetRequiredService<AccountDbContext>();
+    if (database.Database.GetDbConnection().Database != "MovieApiAuthDemo")
+        throw new InvalidOperationException("Provisioning requires the isolated MovieApiAuthDemo database.");
+
+    var file = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MovieApi", "Provisioning", command + ".json");
+    await database.Database.MigrateAsync();
+    if (localIdentity)
+        await LocalIssuer.RegisterSwaggerAsync(scope.ServiceProvider);
+    await scope.ServiceProvider.GetRequiredService<AccountProvisioner>().SeedAsync(file, command == "admin");
+    return;
+}
 
 app.UseHttpsRedirection();
 
@@ -169,6 +280,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
+        if (localIdentity)
+        {
+            options.OAuthClientId("swagger");
+            options.OAuthUsePkce();
+            options.OAuthScopes("movie-api");
+        }
         options.SwaggerEndpoint("/openapi/v1.json", "Movie API v1");
         options.SwaggerEndpoint("/openapi/v2.json", "Movie API v2");
     });
@@ -185,9 +302,16 @@ app.UseAuthorization();
 // Razor component endpoints use antiforgery middleware to validate browser form submissions.
 app.UseAntiforgery();
 
-app.MapControllers();
+var controllers = app.MapControllers();
+if (localPermissions)
+    controllers.RequireCatalogPermissions();
 // The return URL is fixed by the app so a sign-in request cannot redirect to an external site.
-if (developmentSignIn.Enabled)
+if (localIdentity)
+{
+    app.MapLocalSignIn();
+    app.MapLocalIssuer();
+}
+else if (developmentSignIn.Enabled)
 {
     // A cookie challenge sends an anonymous browser to the catalog, where it can submit the local sign-in form.
     app.MapGet("/account/sign-in", () => Results.Redirect("/movies")).ExcludeFromDescription();
@@ -218,7 +342,7 @@ app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antifo
     // Clear the local cookie first, then end the remote session when Entra is configured.
     string[] schemes = webSignInConfigured
         ? [CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme]
-        : [CookieAuthenticationDefaults.AuthenticationScheme];
+        : [cookieScheme];
     return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, schemes);
 }).RequireAuthorization().ExcludeFromDescription();
 // Discover the component routes in this assembly and render App as their shared HTML document.

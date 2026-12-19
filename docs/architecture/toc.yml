@@ -18,3 +18,5 @@
       href: ../ADR/ADR-04-Cast-Editor-Rendering.md
     - name: API versioning
       href: ../ADR/ADR-05-API-Versioning.md
+    - name: Local Identity storage
+      href: ../ADR/ADR-06-Identity-Storage.md
