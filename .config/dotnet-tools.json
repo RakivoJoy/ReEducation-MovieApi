@@ -4,17 +4,11 @@
   "tools": {
     "docfx": {
       "version": "2.78.5",
-      "commands": [
-        "docfx"
-      ],
-      "rollForward": false
+      "commands": ["docfx"]
     },
     "dotnet-ef": {
       "version": "10.0.16",
-      "commands": [
-        "dotnet-ef"
-      ],
-      "rollForward": false
+      "commands": ["dotnet-ef"]
     }
   }
 }
