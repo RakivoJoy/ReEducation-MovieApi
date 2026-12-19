@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using System;
@@ -190,6 +191,9 @@ public class BlazorSignInTests(WebApplicationFactory<Program> factory)
         using var app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("DevelopmentAuth:Enabled", "false");
+            // Microsoft.Identity.Web installs a process-wide IdentityModel logger. A later token
+            // validation can outlive this test host and write to its disposed Windows Event Log.
+            builder.ConfigureLogging(logging => logging.ClearProviders().AddDebug());
             builder.UseSetting("EntraWeb:Instance", "https://login.microsoftonline.com/");
             builder.UseSetting("EntraWeb:TenantId", "7faa5240-a562-430f-a2f7-faa4959079cd");
             builder.UseSetting("EntraWeb:ClientId", "5359b0a7-6a18-43c3-a20d-4701415ecfd0");

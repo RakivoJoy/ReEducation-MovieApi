@@ -160,8 +160,13 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
             ["code"] = query["code"].ToString(), ["code_verifier"] = verifier
         });
         using var response = await client.PostAsync("/connect/token", exchange);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = body.RootElement.GetProperty("error");
+            var description = body.RootElement.GetProperty("error_description");
+            Assert.Fail($"OAuth error {error} ({description}) {body.RootElement.GetProperty("error_uri")}");
+        }
         Assert.False(body.RootElement.TryGetProperty("id_token", out _));
         return body.RootElement.GetProperty("access_token").GetString()!;
     }
