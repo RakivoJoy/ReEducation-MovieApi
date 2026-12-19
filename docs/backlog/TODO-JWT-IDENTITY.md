@@ -381,6 +381,31 @@ After ID-10, demonstrate one login and independent server-side authorization and
 
 This is the third manual review overall and the second replay. Use the same private browser session for Blazor and Swagger.
 
+#### Identity practice questions · 35–44
+
+Question 24 can wait. When ready, compare an already issued JWT with a fresh Identity request after the user's Moderator role membership is removed. Look for the security stamp validation interval and explain what happens to the claims.
+
+These ten new questions are optional. Predict first, then identify the evidence you would trust.
+
+35. If Movies is open in a regular window and Swagger in a private window, what will Swagger GET /api/me return after login in Movies?
+36. What should the browser send on GET /api/me, and why can it work without JavaScript reading the session cookie?
+37. How can you distinguish an API authentication challenge from a page redirect in the Network tab?
+38. A signed-in User sends DELETE without a request token. Which check fails first and why?
+39. After switching accounts, why should you fetch another request token even if the previous tab still displays one?
+40. Why can you submit a Blazor form without manually entering a request token? Where do Blazor and Swagger each send it?
+41. How could a stale page still display an edit button after logout? Which request would establish the current session state?
+42. How would you verify that a failed PATCH never changed the SQL-backed movie using only HTTP requests?
+43. If React runs on a different port, what assumptions about the browser origin and credential handling need revisiting?
+44. Where would you check whether PR 48 changed the permission required for movie deletion, and which two role tests would reveal a regression?
+
+#### Replay preparation for 872e634
+
+1. Stop the JWT host and close its browser session. Start PowerShell at the original repository root. Use **Replay either snapshot** above with `$sha = '872e634cddc3a350095cd6f2ebb11b552bf2bbbe'`. For an existing worktree, enter it and confirm `git rev-parse HEAD`. Compare with the 302 passing tests at this snapshot.
+2. Use only MovieApiAuthDemo. Existing seeded accounts can sign in directly. For a fresh database follow [private inputs and provisioning](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/872e634/docs/guides/demo-accounts.md) first. Stop if the configured database differs. Never paste passwords into the report.
+3. Before each signed-in Swagger write, visit [GET /api/antiforgery](https://localhost:7062/api/antiforgery) in the same private session. In Swagger v1 select **Try it out**, enter the recorded movie ID and paste the plain text into **X-CSRF-TOKEN**. Choose `application/json-patch+json` for PATCH. Clear the clipboard. Fetch a fresh token after changing users.
+4. For question 17 clear the header entirely. If Swagger prevents submission, enter `invalid` and record that variant separately. Expect HTTP 400 for a submitted invalid token. Verify the duration with a new GET before continuing. Record the actual codes, one improvement and an approve or hold decision. Keep session data private.
+
+
 | Scenario | Developer prediction | Manual observation |
 | --- | --- | --- |
 | 12. Anonymous GET /api/me | 200 | Pending |
