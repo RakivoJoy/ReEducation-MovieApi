@@ -78,7 +78,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Done |
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Done |
 | AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Done |
-| AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | In progress |
+| AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Done |
 
 ## Backlog items
 
@@ -420,7 +420,7 @@ Compared with 872e634, public route declarations were unchanged and normalized O
 
 **Acceptance criteria**
 
-- [ ] Compare public routes, OpenAPI and authorization outcomes. Run the Release suite and record results, PR 3 URL and tested SHA.
-- [ ] Keep all merges subject to normal review. Close the backlog only after both manual reviews and all required checks are recorded.
+- [x] Compare public routes, OpenAPI and authorization outcomes. Run the Release suite and record results, PR 3 URL and tested SHA.
+- [x] Keep all merges subject to normal review. Close the backlog only after both manual reviews and all required checks are recorded.
 
-**Completion** — Pending.
+**Completion** — [PR 48](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/48) targets feature/identity-authentication. [Tested commit 920b30f](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/920b30f) followed only by tracking updates. No merges performed. Keep this backlog open until JWT-08 and ID-11 have developer decisions.
