@@ -30,6 +30,6 @@ flowchart LR
     Swagger["OpenApiTests"] --> Schemas["Swagger offers v1 and v2 with their respective JSON schemas"]
 ```
 
-A direct controller call can check which route values the action supplies for `Location`. The HTTP test also verifies that ASP.NET Core generates the expected URL and that the client can follow it to the saved movie. The test verifies anonymous creation in the classroom configuration. The two existing bearer authorization tests are marked as skipped.
+A direct controller call can check which route values the action supplies for `Location`. The HTTP test also verifies that ASP.NET Core generates the expected URL and that the client can follow it to the saved movie. Versioned writes use an authenticated session and a valid antiforgery token. Anonymous writes must return 401.
 
 See [API versioning routes and contracts](api-versioning.md).

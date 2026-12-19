@@ -1,25 +1,25 @@
 # Walk through the Blazor movie catalog
 
-Start MovieAPI using the HTTPS profile from the repository root.
+After [provisioning accounts](demo-accounts.md), start MovieApi using the demo profile from the repository root.
 
 ```powershell
-dotnet run --project src/MovieApi --launch-profile https
+dotnet run --project src/MovieApi --launch-profile identity-demo
 ```
 
-Open `https://localhost:7062/movies`. On a fresh local SQL Server database the Development profile applies the migrations and loads the demo catalog. Browse, search, and open a detail page before [configuring Entra sign-in](blazor-entra.md).
+Open `https://localhost:7062/movies`. On a fresh local SQL Server database the Development profile applies the migrations and loads the demo catalog. Browse, search, and open a detail page before signing in.
 
 ## Follow a catalog request
 
 1. In `Program.cs`, find `AddRazorComponents` and `MapRazorComponents<App>`. The first registers the component services. The second discovers the routes and uses `App.razor` as the HTML document.
 2. In `Movies.razor`, `@page "/movies"` defines the route and `SupplyParameterFromQuery` reads `q` from the URL. Search for part of a title, then reload the URL to see that it carries the search.
-3. Open a movie and follow `MovieDetails.razor`. ASP.NET Core binds the ID to the component parameter, then Blazor calls `OnParametersSetAsync`. The component and API share the [catalog service](xref:MovieApi.Services.MovieCatalog) so both read the same details.
+3. Open a movie and follow `MovieDetails.razor`. ASP.NET Core binds the ID to the component parameter, then Blazor calls `OnParametersSetAsync`. The component and API share the `IMovieService` contract so both read the same details.
 
 ## Follow an editor submission
 
-1. In `CreateMovie.razor`, look for `@attribute [Authorize(...)]`. The server validates the session and editor role before rendering the form or processing its POST.
+1. In `CreateMovie.razor`, look for `@attribute [Authorize(...)]`. The server validates the session and catalog.write permission before rendering the form or processing its POST.
 2. The named `EditForm` supplies an antiforgery token and the framework binds submitted values to the property marked with `SupplyParameterFromForm`. `MovieFields.razor` uses input components to bind fields and display validation messages. Try leaving the title blank after signing in as an editor.
 3. A valid submission calls the catalog service and redirects to the result page. Edit uses the same inputs and starts with stored values. Delete displays a confirmation on GET and changes the database only after an authorized POST.
-4. An external API client sends its own Entra access token. The API validates the token for its own audience and checks both the delegated scope and editor role. A signed-in browser editor uses the cookie policy for Blazor pages.
+4. Swagger uses the same browser session. For writes, supply the request token from `/api/antiforgery` in the `X-CSRF-TOKEN` header.
 
 ## Follow an interactive grid update
 

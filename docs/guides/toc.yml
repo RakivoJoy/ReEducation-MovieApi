@@ -6,7 +6,7 @@
   href: csharp-comments.md
 - name: Mermaid
   href: mermaid.md
-- name: Configure Entra sign-in
+- name: Previous Entra sign-in
   href: blazor-entra.md
 - name: Blazor movie catalog walkthrough
   href: blazor-walkthrough.md
@@ -28,7 +28,7 @@
   href: agentic-ai-session-log.md
 - name: Where to log MovieApi events
   href: logging-lessons.md
-- name: Practice JWT authorization
+- name: Historical JWT exercise
   href: local-jwt.md
 - name: Local demo accounts
   href: demo-accounts.md
