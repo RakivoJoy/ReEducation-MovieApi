@@ -47,6 +47,24 @@ Normal login reads SQL Server, so move the credentials into your password manage
 
 ## How one login covers two interfaces
 
+In [AccountRoles](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/4d9e282/src/MovieApi/Security/AccountRoles.cs), the provisioning process assigns permissions to roles. Identity builds the signed-in user's claims from the account store. In PR 48, [CatalogAuthorization](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/4d9e282/src/MovieApi.Presentation/Security/CatalogAuthorization.cs) names the policies used by both interfaces.
+
+```mermaid
+flowchart TD
+    AccountRoles -->|role grants| DB[(AccountDbContext)]
+    DB -->|users and claims| Identity[ASP.NET Core Identity]
+    Identity -->|sign in| Cookie[Browser session cookie]
+    Cookie --> Forms[Blazor form POST]
+    Cookie --> API[Swagger API write]
+    Forms -->|page policy| Auth[Server authorization]
+    API -->|action policy| Auth
+    Auth -->|allowed| CSRF{Valid request token?}
+    CSRF -->|Yes| Services[Catalog services]
+    CSRF -->|No| Reject[Reject write]
+```
+
+For a movie edit, Blazor supplies the request token through a hidden form field. Swagger uses a header. The sequence below follows a successful Swagger edit. For a bearer-only comparison see [the Practice diagrams](local-jwt.md).
+
 Compare the [JWT exercise at 58d74d9](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b/docs/guides/local-jwt.md) with the [Identity checkpoint at 872e634](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/872e634cddc3a350095cd6f2ebb11b552bf2bbbe/docs/guides/demo-accounts.md). In this version Blazor forms and Swagger use the same origin. The browser sends the HttpOnly cookie automatically. A request token helps the server reject unwanted submissions from other sites.
 
 ```mermaid

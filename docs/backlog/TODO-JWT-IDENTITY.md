@@ -79,7 +79,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Done |
 | AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Done |
 | AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Done |
-| AUTH-08 | Diagram both implementations for pre-merge review | 8 | 9 | 9 | 648 | In progress |
+| AUTH-08 | Diagram both implementations for pre-merge review | 8 | 9 | 9 | 648 | Done |
 
 ## Backlog items
 
@@ -89,10 +89,17 @@ After JWT-07, ID-10 and AUTH-06, help teachers and reviewers trace how a write g
 
 **Acceptance criteria**
 
-- [ ] Link the JWT and Identity implementation and request diagrams in the two guides. Build DocFX and preview the rendered diagrams.
-- [ ] Explain which PRs to compare before merging. Leave JWT-08 and ID-11 open for developer decisions.
+- [x] Link the JWT and Identity implementation and request diagrams in the two guides. Build DocFX and preview the rendered diagrams.
+- [x] Explain which PRs to compare before merging. Leave JWT-08 and ID-11 open for developer decisions.
 
-**Completion** — Pending.
+#### Pre-merge review order
+
+1. **JWT-07 / JWT-08** — [Practice diagrams](../guides/local-jwt.md). Use PR 46 as a teaching reference only. Review the pinned commit, since main already received the combined implementation through PR 45. Do not merge the teaching branch into main.
+2. **ID-10 / ID-11** — [Session diagrams](../guides/demo-accounts.md) and [ADR 07](../ADR/ADR-07-Identity-Sessions.md). Inspect PR 47 against main. Verify the default session scheme, sign-out, permission checks, antiforgery order and reversible issuer migration. Confirm no private inputs appear in Files changed. Resolve unexpected responses before approving.
+3. **AUTH-06 / AUTH-07** — Review PR 48 against PR 47. Compare the explicit controller policies with Blazor controls and direct requests. Inspect the route coverage test. For a spot check repeat the Moderator PATCH and denied DELETE on the refactor using a new disposable movie, then clean up as Admin. No third approval checkpoint is required.
+4. Before merging either change, confirm the intended base and head, required reviews and current CI results. After PR 47 reaches main, ensure PR 48 targets main and inspect its diff again. If prior work reappears or checks fail, hold the merge and investigate. Record manual observations and approval separately for each checkpoint.
+
+**Completion** — Release host and DocFX built without warnings. Edge rendered both implementation diagrams and both request sequences. The manual decisions remain pending.
 
 
 ### EALC-03 Require a dedicated documentation ticket in every backlog
