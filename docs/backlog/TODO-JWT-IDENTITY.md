@@ -22,7 +22,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Done |
-| JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | In progress |
+| JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Done |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Blocked |
 | JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Blocked |
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
@@ -50,11 +50,11 @@ After JWT-01, use [dotnet user-jwts](https://learn.microsoft.com/en-us/aspnet/co
 
 **Acceptance criteria**
 
-- [ ] An explicit Development setting selects local validation. Verify local and Entra tokens cannot cross configurations. Missing trust settings fail closed. Keep existing Entra tests green.
-- [ ] Integration tests exercise real bearer validation on a protected route. Valid tokens authenticate. Missing, expired, wrong-audience, wrong-issuer and incorrectly signed tokens receive 401. Cookies alone cannot authorize API writes.
-- [ ] Document local token creation for each role with the matrix claims in a guide. Keep keys and token values out of Git and logs.
+- [x] An explicit Development setting selects local validation. Verify local and Entra tokens cannot cross configurations. Missing trust settings fail closed. Keep existing Entra tests green.
+- [x] Integration tests exercise real bearer validation on a protected route. Valid tokens authenticate. Missing, expired, wrong-audience, wrong-issuer and incorrectly signed tokens receive 401. Cookies alone cannot authorize API writes.
+- [x] Document local token creation for each role with the matrix claims in a guide. Keep keys and token values out of Git and logs.
 
-**Completion** — Pending.
+**Completion** — Verified signed practice tokens and Entra isolation in 12 tests. Confirmed the SDK signing key location and repeated scope format. See the [practice guide](../guides/local-jwt.md).
 
 ### JWT-03 Enforce permissions on API writes
 

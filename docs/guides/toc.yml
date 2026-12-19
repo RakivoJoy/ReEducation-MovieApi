@@ -28,3 +28,5 @@
   href: agentic-ai-session-log.md
 - name: Where to log MovieApi events
   href: logging-lessons.md
+- name: Practice JWT authorization
+  href: local-jwt.md
