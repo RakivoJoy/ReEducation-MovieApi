@@ -21,7 +21,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Ready |
+| JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Done |
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Blocked |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Blocked |
 | JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Blocked |
@@ -39,10 +39,10 @@ Follow the [EALC walkthrough](../guides/agentic-ai-demo.md). Before coding, quiz
 
 **Acceptance criteria**
 
-- [ ] Predict how the existing Entra role and delegated scope affect PATCH and how the cookie policy protects the cast form. Identify writes currently lacking a policy.
-- [ ] Record developer approval or corrections to the matrix, including changes to previously public endpoints and course examples. For each implementation ticket, start with a failing xUnit test, review atomic diffs and record verification.
+- [x] Predict how the existing Entra role and delegated scope affect PATCH and how the cookie policy protects the cast form. Identify writes currently lacking a policy.
+- [x] Record developer approval or corrections to the matrix, including changes to previously public endpoints and course examples. For each implementation ticket, start with a failing xUnit test, review atomic diffs and record verification.
 
-**Completion** — Pending.
+**Completion** — Developer approved the matrix and changes to classroom API examples. Reviewed the quiz against Program.cs and CatalogAuthorizationTests. PATCH needs both editor role and write scope (403 if scope is absent). Cast forms use the editor cookie and antiforgery. Movie POST, PUT and DELETE, actor writes, cast assignment and review writes currently allow anonymous callers.
 
 ### JWT-02 Validate development JWTs independently of Entra
 
