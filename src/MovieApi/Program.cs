@@ -205,6 +205,7 @@ builder.Services.AddDbContext<AccountDbContext>((services, options) =>
     var configuration = services.GetRequiredService<IConfiguration>();
     options.UseSqlServer(configuration.GetConnectionString("MovieApi"),
         sql => sql.MigrationsHistoryTable("__AccountMigrationsHistory"));
+    options.UseOpenIddict();
 });
 // Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
