@@ -249,6 +249,19 @@ After JWT-05, make the JWT implementation independently runnable and inspectable
 
 After JWT-07, compare authentication failures with missing permissions at the published JWT commit.
 
+This is the second manual review overall, following the approved ID-04, and the first of the two planned replays.
+
+| Request | Developer prediction | Manual observation |
+| --- | --- | --- |
+| GET existing movie anonymously | 200 | Pending |
+| PATCH without a token | 403 | Pending |
+| PATCH with an expired Admin token | 200 | Pending |
+| PATCH as User | 403 | Pending |
+| PATCH as Moderator | 200 | Pending |
+| DELETE as Moderator | 403 | Pending |
+| DELETE as Admin | 200 | Pending |
+| GET after deletion | 404 | Pending |
+
 **Acceptance criteria**
 
 - [x] Record the tested SHA, PR link and automated evidence before continuing. Keep the human outcome pending until reported.
