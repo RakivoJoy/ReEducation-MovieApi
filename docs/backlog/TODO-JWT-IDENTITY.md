@@ -370,6 +370,14 @@ This is the third manual review overall and the second replay. Use the same priv
 | 19. Admin DELETE with valid request token | 403 | Pending |
 | 20. Swagger GET /api/me after Blazor sign-out | 200 | Pending |
 
+#### Bonus predictions before replay
+
+21. The developer suggested preventing credential spoofing or exploitation of cached results.
+22. A moderator submitting the hidden delete form with a valid antiforgery token receives 403.
+23. React can use alternatives to JWT.
+
+Review points — CSRF exploits the browser sending an existing session cookie with a forged request. A same-origin React client can reuse the Identity session and send the request token on writes. Server policies still enforce permissions.
+
 **Acceptance criteria**
 
 - [x] Record the PR 2 SHA, setup and test evidence. Rehearse the steps against the actual Swagger controls and update them before handoff.
