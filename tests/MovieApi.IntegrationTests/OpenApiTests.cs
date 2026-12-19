@@ -13,6 +13,26 @@ namespace MovieApi.IntegrationTests;
 public class OpenApiTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
+    [Fact]
+    public async Task ReviewCreationDocumentsActualSuccessAndErrorResponses()
+    {
+        // Arrange
+        using var client = CreateClient(factory);
+
+        // Act
+        using var document = System.Text.Json.JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+        var responses = document.RootElement.GetProperty("paths").GetProperty("/api/movies/{movieId}/reviews")
+            .GetProperty("post").GetProperty("responses");
+
+        // Assert. Swagger previously showed a misleading 200 and an undocumented 401.
+        Assert.False(responses.TryGetProperty("200", out _));
+        var created = responses.GetProperty("201");
+        Assert.True(created.GetProperty("headers").TryGetProperty("Location", out _));
+        Assert.True(created.GetProperty("content").TryGetProperty("application/json", out _));
+        foreach (var status in new[] { "400", "401", "403", "404", "409" })
+            Assert.True(responses.TryGetProperty(status, out _), status);
+    }
+
     [Theory]
     [InlineData("v1")]
     [InlineData("v2")]

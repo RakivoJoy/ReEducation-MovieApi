@@ -68,7 +68,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Done |
 | ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | Done |
 | ID-07 | Use one Identity session for Blazor and the API | 10 | 9 | 6 | 540 | Done |
-| ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | In progress |
+| ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | Done |
 | ID-09 | Expose the signed-in user's permissions | 7 | 8 | 7 | 392 | Blocked |
 | ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Blocked |
 | ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | Blocked |
@@ -303,11 +303,11 @@ Only after ID-07 and a verified PR 1 URL. Retire Practice and OAuth code paths o
 
 **Acceptance criteria**
 
-- [ ] Remove JWT handlers, token endpoints, OpenIddict registration, related direct packages and OAuth Swagger configuration. Test that bearer credentials alone grant no access.
-- [ ] Review a migration and rollback plan for obsolete issuer tables. Preserve account hashes, roles, claims and catalog data. Obtain approval before destructive database operations.
-- [ ] Replace obsolete runtime tests with cookie coverage. Retain the JWT tests and walkthrough at the published PR 1 SHA.
+- [x] Remove JWT handlers, token endpoints, OpenIddict registration, related direct packages and OAuth Swagger configuration. Test that bearer credentials alone grant no access.
+- [x] Review a migration and rollback plan for obsolete issuer tables. Preserve account hashes, roles, claims and catalog data. Obtain approval before destructive database operations.
+- [x] Replace obsolete runtime tests with cookie coverage. Retain the JWT tests and walkthrough at the published PR 1 SHA.
 
-**Completion** — Pending.
+**Completion** — Retired all token endpoints and dependencies. Kept the documented review regression. Migration 20261219204957 transfers the four issuer tables to retired. Tested upgrade, rollback to 20261219191717_AddAuthorizationCodes and reapplication on a disposable database without losing the account, role or password.
 
 ### ID-09 Expose the signed-in user's permissions
 
