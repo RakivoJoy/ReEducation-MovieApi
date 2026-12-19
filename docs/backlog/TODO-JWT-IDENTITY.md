@@ -26,7 +26,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Done |
 | JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Done |
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Done |
-| ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | In progress |
+| ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Done |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
 | ID-04 | Run the manual Blazor EALC checkpoint before disabling Entra | 10 | 8 | 6 | 480 | Blocked |
 | ID-05 | Retire unused Entra integration | 5 | 8 | 6 | 240 | Later |
@@ -95,13 +95,13 @@ After ID-01, seed all three Identity accounts in the isolated SQL Server databas
 
 **Acceptance criteria**
 
-- [ ] Create separate local files for ID-02 under the owner's private configuration directory outside the repository and web root. Use `teachers.json` for the two demo logins and `admin.json` for the owner alone. Restrict file access to the owner, generate distinct passwords and never overwrite existing credentials.
-- [ ] Run separate explicit seed commands using UserManager and fixed role assignments. Verify missing or invalid input stops the affected command. Confirm all three accounts can authenticate after restart without loading the files.
-- [ ] Never commit provisioning files. Verify Git, build and publish outputs, logs and test evidence exclude credentials. Document private setup, rotation and removal of the local files without including values.
-- [ ] Only an explicitly enabled isolated demo creates testuser and testmoderator. Read passwords from protected configuration. Verify hashed storage, successful logins and repeat setup without resets or duplicate assignments.
-- [ ] Provision a private database-backed Admin separately. Test that demo setup cannot create or modify Admin, bind to an existing privileged account or grant elevated roles through request fields. No shared Admin credentials or public role selection.
+- [x] Create separate local files for ID-02 under the owner's private configuration directory outside the repository and web root. Use `teachers.json` for the two demo logins and `admin.json` for the owner alone. Restrict file access to the owner, generate distinct passwords and never overwrite existing credentials.
+- [x] Run separate explicit seed commands using UserManager and fixed role assignments. Verify missing or invalid input stops the affected command. Confirm all three accounts can authenticate after restart without loading the files.
+- [x] Never commit provisioning files. Verify Git, build and publish outputs, logs and test evidence exclude credentials. Document private setup, rotation and removal of the local files without including values.
+- [x] Only an explicitly enabled isolated demo creates testuser and testmoderator. Read passwords from protected configuration. Verify hashed storage, successful logins and repeat setup without resets or duplicate assignments.
+- [x] Provision a private database-backed Admin separately. Test that demo setup cannot create or modify Admin, bind to an existing privileged account or grant elevated roles through request fields. No shared Admin credentials or public role selection.
 
-**Completion** — Pending.
+**Completion** — Verified owner-only files outside Git, build and publish outputs. Both seed commands succeeded twice in MovieApiAuthDemo. Four account tests passed including invalid credentials input and privilege conflicts. See [private setup](../guides/demo-accounts.md).
 
 ### ID-03 Connect Identity to browser and API sign-in
 

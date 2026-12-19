@@ -8,7 +8,7 @@ The classroom exercise needs persistent local accounts and a private administrat
 
 Use ASP.NET Core Identity managers and a separate AccountDbContext in the same SQL Server database. Keep account tables under the auth schema and migration records in __AccountMigrationsHistory. Select the context explicitly in EF commands. Use an isolated database for the [local exercise](../guides/local-jwt.md).
 
-Seed role permissions cumulatively. Check the resulting principal for the requested permission at the endpoint. Reject unexpected grants during setup so a privileged role cannot silently become a teacher role.
+Follow the [private account setup](../guides/demo-accounts.md). Seed role permissions cumulatively. Check the resulting principal for the requested permission at the endpoint. Reject unexpected grants during setup so a privileged role cannot silently become a teacher role.
 
 ## Consequences
 

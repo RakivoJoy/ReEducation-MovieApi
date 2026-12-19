@@ -30,3 +30,5 @@
   href: logging-lessons.md
 - name: Practice JWT authorization
   href: local-jwt.md
+- name: Local demo accounts
+  href: demo-accounts.md
