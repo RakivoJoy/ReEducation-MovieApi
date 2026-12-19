@@ -262,6 +262,14 @@ This is the second manual review overall, following the approved ID-04, and the 
 | DELETE as Admin | 200 | Pending |
 | GET after deletion | 404 | Pending |
 
+#### Bonus predictions before replay
+
+9. Admin token without `movies.delete` — 403.
+10. User token edited to claim Admin without a new signature — 401.
+11. No user database lookup per request. The developer suggested that something is stored or hashed.
+
+Review point for question 11 — Practice mode stores a signing key in user secrets. The API verifies the presented token's signature, issuer, audience and lifetime without looking up a stored token hash.
+
 **Acceptance criteria**
 
 - [x] Record the tested SHA, PR link and automated evidence before continuing. Keep the human outcome pending until reported.
