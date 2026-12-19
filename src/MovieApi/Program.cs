@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
 using MovieApi.Client;
 using MovieApi.Components;
 using MovieApi.Data;
@@ -28,6 +29,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
+
+var authMode = builder.Configuration["AuthMode"] ?? "Entra";
+var practice = authMode == "Practice" && builder.Environment.IsDevelopment();
+if (!practice && authMode != "Entra")
+{
+    throw new InvalidOperationException("Unsupported authentication mode for this environment.");
+}
 
 var developmentSignIn = new DevelopmentEditorSignIn(builder.Environment.IsDevelopment()
     && builder.Configuration.GetValue<bool>("DevelopmentAuth:Enabled"));
@@ -93,20 +101,40 @@ builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefa
 });
 
 var entraApi = builder.Configuration.GetSection("EntraApi");
-authentication.AddJwtBearer(options =>
+if (practice)
 {
-    // The API trusts only v2 tokens for its own registration in the configured tenant.
-    // Without both IDs there is no authority, audience, or signing key to accept a token.
-    if (Guid.TryParse(entraApi["TenantId"], out var tenantId) && tenantId != Guid.Empty
-        && Guid.TryParse(entraApi["ClientId"], out var clientId) && clientId != Guid.Empty)
+    var secret = builder.Configuration["Authentication:Schemes:Practice:SigningKeys:0:Value"]
+        ?? throw new InvalidOperationException("Create a Practice signing key with dotnet user-jwts first.");
+    authentication.AddJwtBearer(options =>
     {
-        options.Authority = $"https://login.microsoftonline.com/{tenantId:D}/v2.0";
-        options.Audience = clientId.ToString("D");
-    }
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = "dotnet-user-jwts",
+            ValidAudience = "movie-api",
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(secret)),
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+}
+else
+{
+    authentication.AddJwtBearer(options =>
+    {
+        // The API trusts only v2 tokens for its own registration in the configured tenant.
+        // Without both IDs there is no authority, audience, or signing key to accept a token.
+        if (Guid.TryParse(entraApi["TenantId"], out var tenantId) && tenantId != Guid.Empty
+            && Guid.TryParse(entraApi["ClientId"], out var clientId) && clientId != Guid.Empty)
+        {
+            options.Authority = $"https://login.microsoftonline.com/{tenantId:D}/v2.0";
+            options.Audience = clientId.ToString("D");
+        }
 
-    options.MapInboundClaims = false;
-    options.TokenValidationParameters.RoleClaimType = "roles";
-});
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters.RoleClaimType = "roles";
+    });
+}
 
 // The browser policy requires a valid session cookie with the catalog editor role.
 builder.Services.AddAuthorizationBuilder()

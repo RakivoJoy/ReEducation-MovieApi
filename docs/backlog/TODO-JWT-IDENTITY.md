@@ -22,7 +22,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Done |
-| JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Blocked |
+| JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | In progress |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Blocked |
 | JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Blocked |
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
