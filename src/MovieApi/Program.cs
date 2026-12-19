@@ -204,14 +204,12 @@ builder.Services.AddDbContext<MovieDbContext>(options =>
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi(options =>
 {
-    if (practice)
-        options.AddDocumentTransformer<CatalogOpenApi>();
+    options.AddDocumentTransformer<CatalogOpenApi>();
 });
 builder.Services.AddOpenApi("v2", options =>
 {
     options.ShouldInclude = description => description.GroupName == "v2";
-    if (practice)
-        options.AddDocumentTransformer<CatalogOpenApi>();
+    options.AddDocumentTransformer<CatalogOpenApi>();
 });
 
 var app = builder.Build();

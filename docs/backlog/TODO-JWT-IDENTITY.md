@@ -61,7 +61,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Done |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Done |
 | ID-04 | Review the combined Blazor and JWT demo | 10 | 8 | 6 | 480 | Done |
-| JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Blocked |
+| JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | In progress |
 | JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Done |
 | JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Blocked |
 | JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | Blocked |

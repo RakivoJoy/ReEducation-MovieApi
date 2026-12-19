@@ -21,6 +21,9 @@ public class ReviewsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The review list, which can be empty, or HTTP 404 if the movie is missing.</returns>
     [HttpGet("api/movies/{movieId:int}/reviews")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews(
         int movieId, [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)
     {
@@ -40,6 +43,11 @@ public class ReviewsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the review and its location, 404 for a missing movie, or 409 at the review limit.</returns>
     [HttpPost("api/movies/{movieId:int}/reviews")]
+    [ProducesResponseType(201)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    [ProducesResponseType(typeof(ProblemDetails), 415)]
     public async Task<ActionResult<ReviewDto>> PostReview(
         int movieId, ReviewCreateDto request, CancellationToken cancellationToken)
     {
@@ -60,6 +68,8 @@ public class ReviewsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The review or HTTP 404.</returns>
     [HttpGet("api/reviews/{id:int}")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<ActionResult<ReviewDto>> GetReview(int id, CancellationToken cancellationToken)
     {
         var review = await services.Reviews.FindAsync(id, cancellationToken);
@@ -72,6 +82,8 @@ public class ReviewsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the review is missing.</returns>
     [HttpDelete("api/reviews/{id:int}")]
+    [ProducesResponseType(typeof(void), 204)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IActionResult> DeleteReview(int id, CancellationToken cancellationToken)
     {
         return await services.Reviews.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
