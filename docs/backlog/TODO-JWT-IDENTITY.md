@@ -78,7 +78,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Done |
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Done |
 | AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Done |
-| AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Blocked |
+| AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | In progress |
 
 ## Backlog items
 
@@ -415,6 +415,8 @@ After AUTH-05, explain how browser sessions, CSRF and server policies interact.
 ### AUTH-07 Publish the behavior-preserving refactor
 
 After AUTH-06, compare the result with the PR 2 baseline. No third manual checkpoint.
+
+Compared with 872e634, public route declarations were unchanged and normalized OpenAPI v1 and v2 matched (14 and 2 paths). Release passed 31 unit and 272 integration tests. Edge reproduced the ID-11 outcomes for all three accounts and confirmed cleanup with 404.
 
 **Acceptance criteria**
 
