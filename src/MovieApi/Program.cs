@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Builder;
@@ -169,6 +171,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 // Razor component endpoints use antiforgery middleware to validate browser form submissions.
 app.UseAntiforgery();
+
+app.MapGet("/api/me", (HttpContext context) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    var user = context.User;
+    return new CurrentAccount(user.Identity!.Name!,
+        user.FindAll(ClaimTypes.Role).Select(claim => claim.Value).Distinct().Order().ToArray(),
+        user.FindAll("permission").Select(claim => claim.Value).Distinct().Order().ToArray());
+}).RequireAuthorization()
+    .WithSummary("Read the signed-in account's roles and permissions.")
+    .Produces(401);
 
 // The browser supplies the HttpOnly cookie. The caller must echo the separate request token.
 app.MapGet("/api/antiforgery", (HttpContext context, IAntiforgery antiforgery) =>

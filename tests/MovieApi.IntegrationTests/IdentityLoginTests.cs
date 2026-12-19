@@ -1,3 +1,6 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Linq;
 using System.Net.Http.Headers;
 using System;
 using System.Collections.Generic;
@@ -95,6 +98,35 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         Assert.Equal(edit, movieEdit.StatusCode);
         Assert.Equal(edit, castEdit.StatusCode);
         Assert.Equal(delete, movieDelete.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("User", 1)]
+    [InlineData("Moderator", 3)]
+    [InlineData("Admin", 4)]
+    public async Task CurrentAccountExposesOnlyItsPublicSessionFields(string role, int count)
+    {
+        // Arrange. Use a separate visitor so the signed-in cookie cannot leak into this check.
+        using var visitor = CreateClient(app, false);
+        await SignInAsync(role);
+        string[] permissions = ["reviews.create", "reviews.delete", "catalog.write", "movies.delete"];
+
+        // Act
+        using var anonymous = await visitor.GetAsync("/api/me");
+        using var response = await client.GetAsync("/api/me");
+
+        // Assert. An exact property list catches accidental serialization of Identity internals.
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        using var body = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var me = body!.RootElement;
+        string[] fields = ["permissions", "roles", "userName"];
+        Assert.Equal(fields, me.EnumerateObject().Select(field => field.Name).Order());
+        Assert.Equal("example", me.GetProperty("userName").GetString());
+        Assert.Equal(role, Assert.Single(me.GetProperty("roles").EnumerateArray()).GetString());
+        Assert.Equal(permissions.Take(count).Order(),
+            me.GetProperty("permissions").EnumerateArray().Select(value => value.GetString()).Order());
     }
 
     [Fact]
