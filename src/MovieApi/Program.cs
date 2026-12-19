@@ -44,6 +44,14 @@ authentication.AddCookie(cookieScheme, options =>
     options.Cookie.Path = "/";
     options.LoginPath = "/account/login";
     options.Events.OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync;
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
     options.Events.OnRedirectToAccessDenied = context =>
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -79,6 +87,8 @@ else if (!localIdentity)
 {
     authentication.AddJwtBearer();
 }
+
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 
 var authorization = builder.Services.AddAuthorizationBuilder();
 foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "BrowserDeleteMovie" })
@@ -210,6 +220,14 @@ app.UseAuthentication();
 app.UseAuthorization();
 // Razor component endpoints use antiforgery middleware to validate browser form submissions.
 app.UseAntiforgery();
+
+// The browser supplies the HttpOnly cookie. The caller must echo the separate request token.
+app.MapGet("/api/antiforgery", (HttpContext context, IAntiforgery antiforgery) =>
+    Results.Text(antiforgery.GetAndStoreTokens(context).RequestToken!))
+    .RequireAuthorization()
+    .WithSummary("Get the X-CSRF-TOKEN value for this signed-in session.")
+    .Produces<string>(200, "text/plain")
+    .Produces(401);
 
 var controllers = app.MapControllers();
 controllers.RequireCatalogPermissions();

@@ -107,6 +107,24 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
     }
 
     [Fact]
+    public async Task OnlyAuthenticatedClientsCanRequestAnAntiforgeryToken()
+    {
+        // Arrange
+        using var visitor = CreateClient(app, false);
+        await SignInAsync("User");
+
+        // Act
+        using var anonymous = await visitor.GetAsync("/api/antiforgery");
+        using var signedIn = await client.GetAsync("/api/antiforgery");
+
+        // Assert. A request token is tied to this session and must never be cached.
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
+        Assert.True(signedIn.Headers.CacheControl?.NoStore);
+        Assert.NotEmpty(await signedIn.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task AdminCookieAloneCannotAuthorizeApiWrites()
     {
         // Arrange. Admin can delete movies, so a rejection isolates the credential type.
