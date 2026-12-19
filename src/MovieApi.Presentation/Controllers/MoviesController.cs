@@ -113,6 +113,7 @@ public partial class MoviesController(IServiceManager services, ILogger<MoviesCo
     /// <param name="request">The role to assign.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 for a new link, 204 for filling a role, 404 for a missing resource, or 409 for an assigned role.</returns>
+    [Authorize(Policy = CatalogAuthorization.Write)]
     [HttpPost("{movieId:int}/actors/{actorId:int}")]
     [MapToApiVersion(1.0)]
     [ProducesResponseType(typeof(void), 201)]
@@ -147,6 +148,7 @@ public partial class MoviesController(IServiceManager services, ILogger<MoviesCo
     /// <param name="request">The values for the new movie.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the movie summary and a location for the new resource.</returns>
+    [Authorize(Policy = CatalogAuthorization.Write)]
     [HttpPost]
     [MapToApiVersion(1.0)]
     [ProducesResponseType(201)]
@@ -157,6 +159,7 @@ public partial class MoviesController(IServiceManager services, ILogger<MoviesCo
         CreateMovieAsync(request, version: null, cancellationToken);
 
     /// <summary>Creates a movie with the original request contract and returns a v1 resource link.</summary>
+    [Authorize(Policy = CatalogAuthorization.Write)]
     [HttpPost("/api/v{version:apiVersion}/movies")]
     [MapToApiVersion(1.0)]
     [ProducesResponseType(201)]
@@ -167,6 +170,7 @@ public partial class MoviesController(IServiceManager services, ILogger<MoviesCo
         CreateMovieAsync(request, version: "1", cancellationToken);
 
     /// <summary>Creates a movie with nested release information and returns a v2 resource link.</summary>
+    [Authorize(Policy = CatalogAuthorization.Write)]
     [HttpPost("/api/v{version:apiVersion}/movies")]
     [MapToApiVersion(2.0)]
     [ProducesResponseType(201)]
@@ -208,6 +212,7 @@ public partial class MoviesController(IServiceManager services, ILogger<MoviesCo
     /// <param name="request">The replacement catalog fields.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success, 400 for invalid genres, 404 for a missing movie, or 409 for a concurrent edit.</returns>
+    [Authorize(Policy = CatalogAuthorization.Write)]
     [HttpPut("{id:int}")]
     [MapToApiVersion(1.0)]
     [ProducesResponseType(typeof(void), 204)]
@@ -235,6 +240,7 @@ public partial class MoviesController(IServiceManager services, ILogger<MoviesCo
     /// <param name="body">The JSON Patch operations.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success, or Problem Details when the request fails.</returns>
+    [Authorize(Policy = CatalogAuthorization.Write)]
     [HttpPatch("{id:int}")]
     [MapToApiVersion(1.0)]
     [Consumes(MoviePatchContract.MediaType)]
@@ -292,6 +298,7 @@ public partial class MoviesController(IServiceManager services, ILogger<MoviesCo
     /// <param name="id">The movie identifier.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success, 404 if the movie is missing, or 409 for a concurrent edit.</returns>
+    [Authorize(Policy = CatalogAuthorization.DeleteMovie)]
     [HttpDelete("{id:int}")]
     [MapToApiVersion(1.0)]
     [ProducesResponseType(typeof(void), 204)]

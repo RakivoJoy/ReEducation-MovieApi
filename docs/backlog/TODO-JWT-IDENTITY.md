@@ -73,7 +73,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Done |
 | ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | In progress |
 | AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Done |
-| AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | In progress |
+| AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Done |
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Blocked |
 | AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Blocked |
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Blocked |
@@ -368,9 +368,9 @@ After AUTH-01, replace controller-name and HTTP-method inference.
 
 **Acceptance criteria**
 
-- [ ] Declare each permission explicitly. Add a test that detects unprotected catalog writes across API versions and verify public reads.
+- [x] Declare each permission explicitly. Add a test that detects unprotected catalog writes across API versions and verify public reads.
 
-**Completion** — Pending.
+**Completion** — The route regression detected duplicate PATCH authorization before the change. All 12 focused checks passed with explicit action policies.
 
 ### AUTH-03 Simplify host registration
 

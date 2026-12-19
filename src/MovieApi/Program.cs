@@ -203,8 +203,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
         await next(context);
     }));
 
-var controllers = app.MapControllers();
-controllers.RequireCatalogPermissions();
+app.MapControllers();
 app.MapLocalSignIn();
 
 // Sign-out changes session state, so it requires a POST with a valid antiforgery token.
