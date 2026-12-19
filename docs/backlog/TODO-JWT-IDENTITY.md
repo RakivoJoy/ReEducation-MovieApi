@@ -22,6 +22,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Ready |
+| JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Blocked |
 
 ## Backlog items
 
@@ -33,5 +34,17 @@ Follow the [EALC walkthrough](../guides/agentic-ai-demo.md). Before coding, quiz
 
 - [ ] Predict how the existing Entra role and delegated scope affect PATCH and how the cookie policy protects the cast form. Identify writes currently lacking a policy.
 - [ ] Record developer approval or corrections to the matrix, including changes to previously public endpoints and course examples. For each implementation ticket, start with a failing xUnit test, review atomic diffs and record verification.
+
+**Completion** — Pending.
+
+### JWT-02 Validate development JWTs independently of Entra
+
+After JWT-01, use [dotnet user-jwts](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/jwt-authn) for local API requests. This phase needs no account database or login endpoint.
+
+**Acceptance criteria**
+
+- [ ] An explicit Development setting selects local validation. Verify local and Entra tokens cannot cross configurations. Missing trust settings fail closed. Keep existing Entra tests green.
+- [ ] Integration tests exercise real bearer validation on a protected route. Valid tokens authenticate. Missing, expired, wrong-audience, wrong-issuer and incorrectly signed tokens receive 401. Cookies alone cannot authorize API writes.
+- [ ] Document local token creation for each role with the matrix claims in a guide. Keep keys and token values out of Git and logs.
 
 **Completion** — Pending.
