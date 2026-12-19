@@ -13,6 +13,40 @@ namespace MovieApi.IntegrationTests;
 public class OpenApiTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
+    [Theory]
+    [InlineData("v1")]
+    [InlineData("v2")]
+    public async Task SwaggerWritesRequireTheSessionAntiforgeryHeader(string version)
+    {
+        // Arrange
+        using var client = CreateClient(factory);
+
+        // Act
+        using var document = await client.GetFromJsonAsync<JsonDocument>($"/openapi/{version}.json");
+
+        // Assert. Swagger sends the browser cookie automatically. Each mutation also needs a request token.
+        var writes = 0;
+        foreach (var route in document!.RootElement.GetProperty("paths").EnumerateObject())
+        {
+            foreach (var operation in route.Value.EnumerateObject())
+            {
+                if (operation.Name is not ("post" or "put" or "patch" or "delete"))
+                    continue;
+
+                Assert.Contains(operation.Value.GetProperty("parameters").EnumerateArray(),
+                    parameter => parameter.GetProperty("name").GetString() == "X-CSRF-TOKEN");
+                var responses = operation.Value.GetProperty("responses");
+                foreach (var code in new[] { "400", "401", "403" })
+                    Assert.True(responses.TryGetProperty(code, out _), code);
+                Assert.False(responses.TryGetProperty("200", out _));
+                if (responses.TryGetProperty("204", out var empty))
+                    Assert.False(empty.TryGetProperty("content", out _));
+                writes++;
+            }
+        }
+        Assert.True(writes > 0);
+    }
+
     [Fact]
     public async Task RootRedirectsToSwaggerUiInDevelopment()
     {

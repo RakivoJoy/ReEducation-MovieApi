@@ -22,6 +22,8 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>The actor profiles, or an empty list.</returns>
     [HttpGet]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors(
         [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)
     {
@@ -36,6 +38,8 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <returns>The actor profile or HTTP 404.</returns>
     [HttpGet("{id:int}", Name = LegacyActorReadRoute)]
     [HttpGet("/api/v{version:apiVersion}/actors/{id:int}")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<ActionResult<ActorDto>> GetActor(int id, CancellationToken cancellationToken)
     {
         var actor = await services.Actors.FindAsync(id, cancellationToken);
@@ -48,6 +52,9 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the profile and its resource location.</returns>
     [HttpPost]
+    [ProducesResponseType(201)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 415)]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto request, CancellationToken cancellationToken)
     {
         var actor = await services.Actors.CreateAsync(request, cancellationToken);
@@ -60,6 +67,10 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the actor is missing.</returns>
     [HttpPut("{id:int}")]
+    [ProducesResponseType(typeof(void), 204)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 415)]
     public async Task<IActionResult> PutActor(int id, ActorUpdateDto request, CancellationToken cancellationToken)
     {
         return await services.Actors.UpdateAsync(id, request, cancellationToken) ? NoContent() : NotFound();

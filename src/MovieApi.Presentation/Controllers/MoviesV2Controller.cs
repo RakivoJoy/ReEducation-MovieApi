@@ -17,6 +17,8 @@ public class MoviesV2Controller(IServiceManager services) : ControllerBase
 {
     /// <summary>Lists matching movies with pagination metadata in the response body.</summary>
     [HttpGet]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<ActionResult<MoviePageResponse>> GetMovies(
         [FromQuery] string? genre, [FromQuery] int? year, [FromQuery] string? actor,
         [FromQuery] PaginationQuery pagination, CancellationToken cancellationToken)

@@ -197,12 +197,6 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
-        if (localIdentity)
-        {
-            options.OAuthClientId("swagger");
-            options.OAuthUsePkce();
-            options.OAuthScopes("movie-api");
-        }
         options.SwaggerEndpoint("/openapi/v1.json", "Movie API v1");
         options.SwaggerEndpoint("/openapi/v2.json", "Movie API v2");
     });

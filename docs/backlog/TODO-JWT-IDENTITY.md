@@ -66,7 +66,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Done |
 | JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | In progress |
 | ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Done |
-| ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | In progress |
+| ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | Done |
 | ID-07 | Use one Identity session for Blazor and the API | 10 | 9 | 6 | 540 | Blocked |
 | ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | Blocked |
 | ID-09 | Expose the signed-in user's permissions | 7 | 8 | 7 | 392 | Blocked |
@@ -281,10 +281,10 @@ After ID-05, prepare antiforgery enforcement before accepting cookies on API wri
 
 **Acceptance criteria**
 
-- [ ] Provide a same-origin antiforgery token and document the request header. Verify missing or mismatched tokens cannot mutate data and valid submissions reach the intended handler.
-- [ ] Verify Swagger can supply the header after login without embedding credentials or weakening Blazor form protection. Keep public reads available.
+- [x] Provide a same-origin antiforgery token and document the request header. Verify missing or mismatched tokens cannot mutate data and valid submissions reach the intended handler.
+- [x] Verify Swagger can supply the header after login without embedding credentials or weakening Blazor form protection. Keep public reads available.
 
-**Completion** — Pending.
+**Completion** — Verified anonymous rejection and no-store tokens, missing and cross-session failures without deletion and successful authorized writes through Swagger with X-CSRF-TOKEN.
 
 ### ID-07 Use one Identity session for Blazor and the API
 
