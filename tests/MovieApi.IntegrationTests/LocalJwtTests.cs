@@ -137,4 +137,43 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
     }
+
+    [Theory]
+    [InlineData("v1")]
+    [InlineData("v2")]
+    public async Task SwaggerRequiresBearerOnlyForWrites(string version)
+    {
+        using var app = LocalApp();
+        using var client = MovieApiTestHost.CreateClient(app);
+
+        using var document = System.Text.Json.JsonDocument.Parse(await client.GetStringAsync($"/openapi/{version}.json"));
+
+        var root = document.RootElement;
+        var scheme = root.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
+        Assert.Equal("bearer", scheme.GetProperty("scheme").GetString());
+        var writes = 0;
+        var reads = 0;
+        foreach (var path in root.GetProperty("paths").EnumerateObject())
+        {
+            foreach (var operation in path.Value.EnumerateObject())
+            {
+                if (operation.Name == "get")
+                {
+                    Assert.False(operation.Value.TryGetProperty("security", out _));
+                    reads++;
+                }
+                else if (operation.Name is "post" or "put" or "delete" or "patch")
+                {
+                    Assert.True(operation.Value.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+                    if (operation.Name == "patch")
+                    {
+                        var content = operation.Value.GetProperty("requestBody").GetProperty("content");
+                        Assert.Equal("application/json-patch+json", Assert.Single(content.EnumerateObject()).Name);
+                    }
+                    writes++;
+                }
+            }
+        }
+        Assert.True(writes > 0 && reads > 0);
+    }
 }
