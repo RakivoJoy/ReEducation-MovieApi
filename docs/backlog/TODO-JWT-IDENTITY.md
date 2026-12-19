@@ -62,7 +62,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Done |
 | ID-04 | Review the combined Blazor and JWT demo | 10 | 8 | 6 | 480 | Done |
 | JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Blocked |
-| JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Ready |
+| JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Done |
 | JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Blocked |
 | JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | Blocked |
 | ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Blocked |
@@ -228,10 +228,10 @@ After plan approval, prepare PR 1 from the reviewed main baseline. Use the JWT i
 
 **Acceptance criteria**
 
-- [ ] Compare the PR diff with its base. Include Practice JWT validation, permissions, Swagger and local JWT tests with Arrange–Act–Assert comments. Exclude Identity storage, accounts, OpenIddict and secrets.
-- [ ] Preserve feature/jwt-identity and its published history. Verify a clean build and JWT tests before the OpenAPI correction.
+- [x] Compare the PR diff with its base. Include Practice JWT validation, permissions, Swagger and local JWT tests with Arrange–Act–Assert comments. Exclude Identity storage, accounts, OpenIddict and secrets.
+- [x] Preserve feature/jwt-identity and its published history. Verify a clean build and JWT tests before the OpenAPI correction.
 
-**Completion** — Pending.
+**Completion** — Based on 39f0dbe with the later AAA comments. Verified a clean Release build, reviewed the changed source files and passed 22 JWT tests. Combined branch retained.
 
 ### JWT-07 Document and publish the teacher JWT demonstration
 
