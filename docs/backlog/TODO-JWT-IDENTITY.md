@@ -356,6 +356,20 @@ After ID-09, prepare PR 2 for comparison with the JWT implementation.
 
 After ID-10, demonstrate one login and independent server-side authorization and antiforgery checks.
 
+This is the third manual review overall and the second replay. Use the same private browser session for Blazor and Swagger.
+
+| Scenario | Developer prediction | Manual observation |
+| --- | --- | --- |
+| 12. Anonymous GET /api/me | 200 | Pending |
+| 13. Swagger GET /api/me after testuser signs in through Blazor | 200 | Pending |
+| 14. Does Swagger need a second login? | No | Pending |
+| 15. Testuser opens /movies/create directly | 403 | Pending |
+| 16. Moderator PATCH with valid request token | 200 | Pending |
+| 17. Moderator PATCH without request token | 401 | Pending |
+| 18. Moderator DELETE with valid request token | 403 | Pending |
+| 19. Admin DELETE with valid request token | 403 | Pending |
+| 20. Swagger GET /api/me after Blazor sign-out | 200 | Pending |
+
 **Acceptance criteria**
 
 - [x] Record the PR 2 SHA, setup and test evidence. Rehearse the steps against the actual Swagger controls and update them before handoff.
