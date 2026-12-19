@@ -24,7 +24,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Ready |
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Blocked |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Blocked |
-| JWT-04 | Run the manual EALC checkpoint | 10 | 9 | 9 | 810 | Blocked |
+| JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Blocked |
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
@@ -67,15 +67,14 @@ After JWT-02, use named policies for the local JWT configuration. Preserve exist
 
 **Completion** — Pending.
 
-### JWT-04 Run the manual EALC checkpoint
+### JWT-04 Verify JWT access through Swagger UI
 
-After JWT-03, stop before Identity. The developer reviews one red-to-green test and the corresponding commit, then runs the following exercise against disposable data.
+After JWT-03, use the existing ASP.NET Core OpenAPI generator and Swagger UI to prepare the API exercise for the later Blazor checkpoint.
 
 **Acceptance criteria**
 
-- [ ] Predict results before sending requests. GET /api/movies anonymously. Repeat a valid PATCH /api/movies/{id} with no token, an expired token and each of the three valid tokens.
-- [ ] Compare observations with a successful read, two 401 responses, User 403 and successful Moderator and Admin edits. Verify each edit by reading the movie. DELETE a disposable movie as Moderator (403), then Admin (success).
-- [ ] Record predictions, observed statuses, explanation of 401 versus 403 and one feedback item without recording tokens. Revise the plan if needed. Wait for explicit developer approval before starting Identity.
+- [ ] Test both OpenAPI documents for bearer requirements on protected API operations and anonymous access on public reads.
+- [ ] Verify Swagger UI can send a development bearer token to PATCH and clear authorization. Keep tokens out of saved examples and persistent browser storage. Continue to Identity after verification.
 
 **Completion** — Pending.
 
