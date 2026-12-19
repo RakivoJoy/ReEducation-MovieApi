@@ -66,17 +66,6 @@ internal static class IdentityExtensions
 
         services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 
-        var authorization = services.AddAuthorizationBuilder();
-        foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "BrowserDeleteMovie" })
-        {
-            authorization.AddPolicy(policyName, policy =>
-            {
-                policy.AddAuthenticationSchemes(cookieScheme).RequireAuthenticatedUser();
-                policy.RequireClaim(CatalogAuthorization.PermissionClaim, policyName == "BrowserDeleteMovie"
-                    ? CatalogAuthorization.DeleteMovie : CatalogAuthorization.Write);
-            });
-        }
-
-        authorization.AddPermissions(cookieScheme);
+        services.AddAuthorizationBuilder().AddPermissions(cookieScheme);
     }
 }

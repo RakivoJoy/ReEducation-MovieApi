@@ -75,7 +75,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Done |
 | AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Done |
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Done |
-| AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | In progress |
+| AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Done |
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Blocked |
 | AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Blocked |
 | AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Blocked |
@@ -388,9 +388,9 @@ After AUTH-03, use shared policies for page access and controls.
 
 **Acceptance criteria**
 
-- [ ] Verify hidden links and direct requests agree for each role. Keep server-side checks on submitted forms.
+- [x] Verify hidden links and direct requests agree for each role. Keep server-side checks on submitted forms.
 
-**Completion** — Pending.
+**Completion** — 70 login, cast and Blazor tests passed before and after removing the old browser aliases. Pages and controls now use the same permission policies as API actions.
 
 ### AUTH-05 Simplify authentication test setup
 
