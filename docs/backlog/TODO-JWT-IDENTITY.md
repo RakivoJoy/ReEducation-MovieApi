@@ -27,6 +27,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-04 | Run the manual EALC checkpoint | 10 | 9 | 9 | 810 | Blocked |
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
+| ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
 
 ## Backlog items
 
@@ -95,5 +96,17 @@ After ID-01, separate repeatable demo setup from private administration.
 
 - [ ] Only an explicitly enabled isolated demo creates testuser and testmoderator. Read passwords from protected configuration. Verify hashed storage, successful logins and repeat setup without resets or duplicate assignments.
 - [ ] Provision a private database-backed Admin separately. Test that demo setup cannot create or modify Admin, bind to an existing privileged account or grant elevated roles through request fields. No shared Admin credentials or public role selection.
+
+**Completion** — Pending.
+
+### ID-03 Connect Identity to browser and API sign-in
+
+After ID-02, document and approve the JWT issuer and client flow before adding dependencies. Identity's built-in bearer tokens are opaque. Use a standard OAuth/OIDC issuer integrated with Identity for JWT access tokens.
+
+**Acceptance criteria**
+
+- [ ] Verify browser sign-in and antiforgery-protected sign-out with Identity cookies. Check server-side cast permissions and matching Blazor controls for all four visitors. Disable the development editor shortcut in this configuration.
+- [ ] Obtain real API access tokens through the selected flow. Verify issuer, audience, lifetime, signature and effective permissions against the same tests as JWT-03. Reject ID tokens and development tokens.
+- [ ] Test failed login, lockout and role removal. Document when existing cookies and JWTs lose access and verify newly issued credentials reflect the change.
 
 **Completion** — Pending.
