@@ -95,19 +95,7 @@ builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IActorRepository, ActorRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-var accounts = builder.Services.AddIdentityCore<IdentityUser>()
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<AccountDbContext>();
-accounts.AddSignInManager();
-builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
-builder.Services.AddScoped<AccountRoles>();
-builder.Services.AddScoped<AccountProvisioner>();
-builder.Services.AddDbContext<AccountDbContext>((services, options) =>
-{
-    var configuration = services.GetRequiredService<IConfiguration>();
-    options.UseSqlServer(configuration.GetConnectionString("MovieApi"),
-        sql => sql.MigrationsHistoryTable("__AccountMigrationsHistory"));
-});
+builder.Services.AddMovieIdentity();
 // Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
 {
