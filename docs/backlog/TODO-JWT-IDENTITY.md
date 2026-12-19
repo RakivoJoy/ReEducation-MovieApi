@@ -28,6 +28,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
+| ID-04 | Verify teacher access and disable Entra | 10 | 8 | 6 | 480 | Blocked |
 
 ## Backlog items
 
@@ -108,5 +109,16 @@ After ID-02, document and approve the JWT issuer and client flow before adding d
 - [ ] Verify browser sign-in and antiforgery-protected sign-out with Identity cookies. Check server-side cast permissions and matching Blazor controls for all four visitors. Disable the development editor shortcut in this configuration.
 - [ ] Obtain real API access tokens through the selected flow. Verify issuer, audience, lifetime, signature and effective permissions against the same tests as JWT-03. Reject ID tokens and development tokens.
 - [ ] Test failed login, lockout and role removal. Document when existing cookies and JWTs lose access and verify newly issued credentials reflect the change.
+
+**Completion** — Pending.
+
+### ID-04 Verify teacher access and disable Entra
+
+After ID-03, repeat the manual exercise with real sign-ins. Keep the switch reversible.
+
+**Acceptance criteria**
+
+- [ ] Run the full solution suite. On an isolated deployment, verify both teacher accounts through browser and API, failed escalation, private Admin access and anonymous browsing without Entra credentials.
+- [ ] Document setup, reset, teacher walkthrough and rollback without secrets. With deployment approval, select Identity, verify old Entra sessions and tokens no longer grant access and record developer feedback.
 
 **Completion** — Pending.
