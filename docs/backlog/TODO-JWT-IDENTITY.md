@@ -23,6 +23,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Ready |
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Blocked |
+| JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Blocked |
 
 ## Backlog items
 
@@ -46,5 +47,16 @@ After JWT-01, use [dotnet user-jwts](https://learn.microsoft.com/en-us/aspnet/co
 - [ ] An explicit Development setting selects local validation. Verify local and Entra tokens cannot cross configurations. Missing trust settings fail closed. Keep existing Entra tests green.
 - [ ] Integration tests exercise real bearer validation on a protected route. Valid tokens authenticate. Missing, expired, wrong-audience, wrong-issuer and incorrectly signed tokens receive 401. Cookies alone cannot authorize API writes.
 - [ ] Document local token creation for each role with the matrix claims in a guide. Keep keys and token values out of Git and logs.
+
+**Completion** — Pending.
+
+### JWT-03 Enforce permissions on API writes
+
+After JWT-02, use named policies for the local JWT configuration. Preserve existing Entra behavior while the replacement is developed.
+
+**Acceptance criteria**
+
+- [ ] Cover review POST and DELETE, movie POST, PUT, PATCH and DELETE, actor POST and PUT and cast assignment. Test all applicable versioned and legacy routes. Update affected fixtures and API examples.
+- [ ] Table-driven tests verify the matrix, public reads and unchanged data after denial. A valid token with only a Moderator role and no required permission gets 403. Admin passes every Moderator check.
 
 **Completion** — Pending.
