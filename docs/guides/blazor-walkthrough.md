@@ -17,7 +17,7 @@ Open `https://localhost:7062/movies`. On a fresh local SQL Server database the D
 ## Follow an editor submission
 
 1. In `CreateMovie.razor`, look for `@attribute [Authorize(...)]`. The server validates the session and catalog.write permission before rendering the form or processing its POST.
-2. The named `EditForm` supplies an antiforgery token and the framework binds submitted values to the property marked with `SupplyParameterFromForm`. `MovieFields.razor` uses input components to bind fields and display validation messages. Try leaving the title blank after signing in as an editor.
+2. The named `EditForm` supplies an antiforgery token and the framework binds submitted values to the property marked with `SupplyParameterFromForm`. `MovieFields.razor` uses input components to bind fields and display validation messages. Try leaving the title blank after signing in as testmoderator.
 3. A valid submission calls the catalog service and redirects to the result page. Edit uses the same inputs and starts with stored values. Delete displays a confirmation on GET and changes the database only after an authorized POST.
 4. Swagger uses the same browser session. For writes, supply the request token from `/api/antiforgery` in the `X-CSRF-TOKEN` header.
 
@@ -34,4 +34,4 @@ git log --oneline --grep='^BLAZOR-10 '
 git show <commit-hash>
 ```
 
-Start with BLAZOR-01 for routing, BLAZOR-10 for form submission, or BLAZOR-20 for server interactivity. Run `dotnet test MovieApi.slnx` to verify the app against disposable SQL Server test databases. Use the [Entra configuration guide](blazor-entra.md) for the live sign-in, sign-out, role, and bearer-token checks.
+Start with BLAZOR-01 for routing, BLAZOR-10 for form submission, or BLAZOR-20 for server interactivity. Run `dotnet test MovieApi.slnx` to verify the app against disposable SQL Server test databases. Follow the [Identity walkthrough](demo-accounts.md) for role, session and request token checks.

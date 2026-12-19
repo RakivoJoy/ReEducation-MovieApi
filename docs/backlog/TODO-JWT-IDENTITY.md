@@ -77,7 +77,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Done |
 | AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Done |
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Done |
-| AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Blocked |
+| AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | In progress |
 | AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Blocked |
 
 ## Backlog items
