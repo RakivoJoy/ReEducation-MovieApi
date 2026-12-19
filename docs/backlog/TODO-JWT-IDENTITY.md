@@ -117,7 +117,29 @@ After ID-02, document and approve the JWT issuer and client flow before adding d
 
 ### ID-04 Run the manual Blazor EALC checkpoint before disabling Entra
 
-After ID-03, confirm all three seeded accounts can sign in through Blazor. Pause for the developer to try the isolated demo before changing deployed authentication. Keep the switch reversible.
+**In progress.** The learning goal is to distinguish a browser session from an API token and explain how permissions affect each. Pause for developer feedback here. Entra remains available under the original profiles.
+
+#### Manual verification steps
+
+1. **Prepare.** From the repository root, run `git show 2dbbb5c -- tests/MovieApi.IntegrationTests/IdentityLoginTests.cs`. Predict what happens when the same logged-in browser requests an edit page and calls an API without a bearer token. Record your predictions for the four visitors before checking the results below.
+2. **Start.** Run `dotnet run --project src/MovieApi --launch-profile identity-demo`. Use the local MovieApiAuthDemo database only. Accounts are already seeded on the owner's machine. For another installation, follow [private setup](../guides/demo-accounts.md). Open `%LOCALAPPDATA%\MovieApi\Provisioning` in Explorer. Teachers use the two logins in `teachers.json`. Only the owner opens `admin.json`. Never paste secrets into the ticket.
+3. **Anonymous.** In a private window, visit [Movies](https://localhost:7062/movies). Expect a public list with **Sign in** and no **Add a movie**. Navigate directly to `/movies/create` and expect the login page. In [Swagger UI](https://localhost:7062/swagger/index.html), choose Movie API v1. Use **Try it out** and **Execute** on GET `/api/movies` for 200. Try the PATCH below with any positive ID without authorizing. Expect 401.
+4. **Moderator.** Close all private windows, then open a fresh private session. Sign in as `testmoderator` in Movies. Choose **Add a movie** and create two unique disposable movies, for example `Checkpoint UI 01` and `Checkpoint API 01`, each with year 2020, Drama and 100 minutes. Record the two IDs from the detail URLs. Edit the first runtime to 101 and save. Expect the new runtime and **Edit cast**, with no delete link. Request `/movies/{id}/delete` directly for 403. In Swagger authorize as described below, PATCH the second movie to 102 (204), then DELETE it (403). GET the same movie and verify 102.
+5. **User.** Log out of both clients as described below. Start a fresh session as `testuser`. Verify the catalog and details have no add, edit or delete controls. Direct requests to `/movies/{id}/edit` and `/movies/{id}/delete` must return 403. Authorize in Swagger and try changing the second runtime to 103. Expect 403 and a GET showing 102.
+6. **Admin, owner only.** Log out of both clients and start a fresh session as `admin`. Verify both edit and delete controls. Authorize in Swagger and PATCH the second runtime to 104 (204). Confirm it via GET. DELETE that movie in Swagger (204) and verify GET returns 404. Delete the first movie through its Blazor confirmation form and verify it disappears.
+7. **Finish.** Sign out of both clients, close private windows and stop the server with Ctrl+C. If interrupted, delete only your recorded disposable movies as Admin. Record predicted and actual results, one explanation for 401 versus 403 and one change you would make. Report any mismatch before approving further work. Keep deployment and Entra changes paused.
+
+**Swagger procedure for each signed-in role**
+
+- Sign in through Blazor first. Use Swagger in the same private session. Select **Authorize**, check **movie-api**, then **Authorize** and **Close**. Allow localhost pop-ups. Leave the client secret blank.
+- Use PATCH `/api/movies/{id}` with the numeric ID, `application/json-patch+json` and the body below. Change the number for each test. Replace `{id}` with the ID of your second test movie. Check the resulting `duration` with GET `/api/movies/{id}`. Use DELETE on that same route only for the disposable API movie.
+
+```json
+[{"op":"replace","path":"/duration","value":102}]
+```
+
+- For each role, select **Authorize** then **Logout** in Swagger and **Sign out** in Movies. Revisit a protected page to verify the login challenge. Close all private windows between roles. An expired token gives 401 after five minutes. Reauthorize to continue.
+
 
 **Acceptance criteria**
 
@@ -128,7 +150,7 @@ After ID-03, confirm all three seeded accounts can sign in through Blazor. Pause
 - [ ] Run the full solution suite. On an isolated deployment, verify both teacher accounts through browser and API, failed escalation, private Admin access and anonymous browsing without Entra credentials.
 - [ ] Document setup, reset, teacher walkthrough and rollback without secrets. With deployment approval, select Identity, verify old Entra sessions and tokens no longer grant access and record developer feedback.
 
-**Completion** — Pending.
+**Completion** — Waiting for the developer's manual results and decision. The Development profile is local only. A deployment requires separate approval and a key management plan.
 
 ### ID-05 Retire unused Entra integration
 
