@@ -1,3 +1,5 @@
+using System;
+using Microsoft.Extensions.Configuration;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
@@ -10,14 +12,28 @@ namespace MovieApi.Security;
 /// <summary>
 /// Describes bearer authentication on local catalog writes without challenging public reads.
 /// </summary>
-internal sealed class CatalogOpenApi : IOpenApiDocumentTransformer
+internal sealed class CatalogOpenApi(IConfiguration configuration) : IOpenApiDocumentTransformer
 {
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context,
         CancellationToken cancellationToken)
     {
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        var identity = configuration["AuthMode"] == "Identity";
+        var scheme = identity ? "LocalLogin" : "Bearer";
+        document.Components.SecuritySchemes[scheme] = identity ? new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.OAuth2,
+            Flows = new OpenApiOAuthFlows
+            {
+                AuthorizationCode = new OpenApiOAuthFlow
+                {
+                    AuthorizationUrl = new Uri("/connect/authorize", UriKind.Relative),
+                    TokenUrl = new Uri("/connect/token", UriKind.Relative),
+                    Scopes = new Dictionary<string, string> { ["movie-api"] = "Use your catalog permissions" }
+                }
+            }
+        } : new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.Http,
             Scheme = "bearer",
@@ -43,7 +59,7 @@ internal sealed class CatalogOpenApi : IOpenApiDocumentTransformer
 
                 operation.Security = [new OpenApiSecurityRequirement
                 {
-                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                    [new OpenApiSecuritySchemeReference(scheme, document)] = identity ? ["movie-api"] : []
                 }];
             }
         }

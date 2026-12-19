@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -218,6 +219,7 @@ if (localIdentity)
 {
     accounts.AddSignInManager();
     builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
+    builder.Logging.AddFilter("OpenIddict", LogLevel.Warning);
     builder.Services.AddLocalIssuer();
 }
 builder.Services.AddScoped<AccountRoles>();
@@ -239,13 +241,13 @@ builder.Services.AddDbContext<MovieDbContext>(options =>
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi(options =>
 {
-    if (practice)
+    if (localPermissions)
         options.AddDocumentTransformer<CatalogOpenApi>();
 });
 builder.Services.AddOpenApi("v2", options =>
 {
     options.ShouldInclude = description => description.GroupName == "v2";
-    if (practice)
+    if (localPermissions)
         options.AddDocumentTransformer<CatalogOpenApi>();
 });
 
@@ -264,6 +266,8 @@ if (app.Configuration["Provision"] is { } command)
     var file = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MovieApi", "Provisioning", command + ".json");
     await database.Database.MigrateAsync();
+    if (localIdentity)
+        await LocalIssuer.RegisterSwaggerAsync(scope.ServiceProvider);
     await scope.ServiceProvider.GetRequiredService<AccountProvisioner>().SeedAsync(file, command == "admin");
     return;
 }
@@ -276,6 +280,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
+        if (localIdentity)
+        {
+            options.OAuthClientId("swagger");
+            options.OAuthUsePkce();
+            options.OAuthScopes("movie-api");
+        }
         options.SwaggerEndpoint("/openapi/v1.json", "Movie API v1");
         options.SwaggerEndpoint("/openapi/v2.json", "Movie API v2");
     });
@@ -299,6 +309,7 @@ if (localPermissions)
 if (localIdentity)
 {
     app.MapLocalSignIn();
+    app.MapLocalIssuer();
 }
 else if (developmentSignIn.Enabled)
 {
