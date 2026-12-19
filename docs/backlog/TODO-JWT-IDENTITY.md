@@ -29,6 +29,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Done |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Done |
 | ID-04 | Run the manual Blazor EALC checkpoint before disabling Entra | 10 | 8 | 6 | 480 | In progress |
+| JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Ready |
 | ID-05 | Retire unused Entra integration | 5 | 8 | 6 | 240 | Later |
 
 ## Backlog items
@@ -151,6 +152,19 @@ After ID-02, document and approve the JWT issuer and client flow before adding d
 - [ ] Document setup, reset, teacher walkthrough and rollback without secrets. With deployment approval, select Identity, verify old Entra sessions and tokens no longer grant access and record developer feedback.
 
 **Completion** — Waiting for the developer's manual results and decision. The Development profile is local only. A deployment requires separate approval and a key management plan.
+
+### JWT-05 Align OpenAPI response metadata with actual API results
+
+During the manual checkpoint, Swagger UI marked an anonymous review POST as undocumented 401 and listed 200 beside a description of 201 Created. Correct the generated contract across both API versions before closing this backlog. Preserve runtime behavior. This work is independent of Entra retirement.
+
+**Acceptance criteria**
+
+- [ ] Start with a failing integration test for `POST /api/movies/{movieId}/reviews`. The generated document must describe 201 with a review body and Location header, omit the incorrect 200 and include 400, 404 and 409.
+- [ ] Document 401 and 403 wherever the active authentication configuration enforces them. Verify anonymous review creation returns 401 in Identity mode and Swagger UI no longer labels it undocumented.
+- [ ] Audit every operation in `/openapi/v1.json` and `/openapi/v2.json`, including legacy routes. Match status codes, descriptions, headers, media types and schemas to observed behavior. Keep empty responses free of example bodies.
+- [ ] Extend OpenAPI integration tests across both documents, compare representative successful and rejected requests with Swagger UI and run the full solution suite.
+
+**Completion** — Pending.
 
 ### ID-05 Retire unused Entra integration
 
