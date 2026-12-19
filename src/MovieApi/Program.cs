@@ -101,9 +101,7 @@ foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "Br
     });
 }
 
-var scheme = localIdentity
-        ? OpenIddict.Validation.AspNetCore.OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
-        : JwtBearerDefaults.AuthenticationScheme;
+var scheme = practice ? JwtBearerDefaults.AuthenticationScheme : cookieScheme;
 authorization.AddPermissions(scheme);
 authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
     .AddAuthenticationSchemes(scheme)
@@ -228,6 +226,21 @@ app.MapGet("/api/antiforgery", (HttpContext context, IAntiforgery antiforgery) =
     .WithSummary("Get the X-CSRF-TOKEN value for this signed-in session.")
     .Produces<string>(200, "text/plain")
     .Produces(401);
+
+// Run after authorization so anonymous and forbidden callers retain their 401 and 403 responses.
+app.UseWhen(context => !practice && context.Request.Path.StartsWithSegments("/api"),
+    api => api.Use(async (context, next) =>
+    {
+        var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
+        if (!await antiforgery.IsRequestValidAsync(context))
+        {
+            await Results.Problem(statusCode: StatusCodes.Status400BadRequest,
+                detail: "Supply a valid X-CSRF-TOKEN for this session.").ExecuteAsync(context);
+            return;
+        }
+
+        await next(context);
+    }));
 
 var controllers = app.MapControllers();
 controllers.RequireCatalogPermissions();

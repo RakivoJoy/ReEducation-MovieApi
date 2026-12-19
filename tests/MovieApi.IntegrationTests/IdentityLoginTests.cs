@@ -124,17 +124,30 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         Assert.NotEmpty(await signedIn.Content.ReadAsStringAsync());
     }
 
-    [Fact]
-    public async Task AdminCookieAloneCannotAuthorizeApiWrites()
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("different-session")]
+    public async Task CookieWritesRequireMatchingAntiforgeryToken(string scenario)
     {
-        // Arrange. Admin can delete movies, so a rejection isolates the credential type.
+        // Arrange. Even a second login for the same account has a separate antiforgery cookie.
         await SignInAsync("Admin");
+        using var other = CreateClient(app, false);
+        using var login = await LoginAsync(other, await other.GetStringAsync("/account/login"), password);
+        var token = await client.GetStringAsync("/api/antiforgery");
+        if (scenario == "different-session")
+            client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", await other.GetStringAsync("/api/antiforgery"));
 
         // Act
-        using var response = await client.DeleteAsync("/api" + path);
+        using var denied = await client.DeleteAsync("/api" + path);
+        using var preserved = await client.GetAsync("/api" + path);
+        client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", token);
+        using var allowed = await client.DeleteAsync("/api" + path);
 
         // Assert
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, denied.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, preserved.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, allowed.StatusCode);
     }
 
     [Fact]
@@ -210,12 +223,12 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
     [InlineData("User")]
     [InlineData("Moderator")]
     [InlineData("Admin")]
-    public async Task AccessTokenEnforcesPermissionsAcrossCatalogRoutes(string role)
+    public async Task SessionEnforcesPermissionsAcrossCatalogRoutes(string role)
     {
         // Arrange
         await SignInAsync(role);
-        using var api = CreateClient(app, false);
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
+        var api = client;
+        api.DefaultRequestHeaders.Add("X-CSRF-TOKEN", await client.GetStringAsync("/api/antiforgery"));
         using var patch = new StringContent("[]", null, "application/json-patch+json");
         var writes = new Dictionary<string, HttpStatusCode>();
 
@@ -246,12 +259,12 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
     }
 
     [Fact]
-    public async Task RoleRemovalChangesBrowserAndFreshTokenPermissions()
+    public async Task RoleRemovalChangesBrowserAndApiPermissions()
     {
         // Arrange
         await SignInAsync("Moderator");
-        using var api = CreateClient(app, false);
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
+        var api = client;
+        api.DefaultRequestHeaders.Add("X-CSRF-TOKEN", await client.GetStringAsync("/api/antiforgery"));
         await using var scope = app.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
         var account = (await users.FindByIdAsync(user.Id))!;
@@ -259,15 +272,12 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         // Act
         var removal = await users.RemoveFromRoleAsync(account, "Moderator");
         using var browser = await client.GetAsync(path + "/edit");
-        using var original = await api.PostAsync("/api/movies/1/reviews", null);
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
-        using var fresh = await api.PostAsync("/api/movies/1/reviews", null);
+        using var review = await api.PostAsync("/api/movies/1/reviews", null);
 
-        // Assert. An issued JWT retains its claims until expiry. The browser rechecks every request.
+        // Assert. Both paths refresh the same session's permissions.
         Assert.True(removal.Succeeded);
         Assert.Equal(HttpStatusCode.Forbidden, browser.StatusCode);
-        Assert.Equal(HttpStatusCode.UnsupportedMediaType, original.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, fresh.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, review.StatusCode);
     }
 
     [Fact]
