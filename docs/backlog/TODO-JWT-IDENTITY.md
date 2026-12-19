@@ -72,7 +72,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-09 | Expose the signed-in user's permissions | 7 | 8 | 7 | 392 | Done |
 | ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Done |
 | ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | In progress |
-| AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | In progress |
+| AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Done |
 | AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Blocked |
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Blocked |
 | AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Blocked |
@@ -358,9 +358,9 @@ Start PR 3 from the tested Identity snapshot.
 
 **Acceptance criteria**
 
-- [ ] Use one set of permission constants for seeding and policy registration. Verify unchanged effective grants for every role.
+- [x] Use one set of permission constants for seeding and policy registration. Verify unchanged effective grants for every role.
 
-**Completion** — Pending.
+**Completion** — Seeding and policy checks share the same claim and constants. All 35 focused tests passed.
 
 ### AUTH-02 Declare policies on write actions
 

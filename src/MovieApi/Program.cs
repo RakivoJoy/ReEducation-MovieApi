@@ -64,15 +64,15 @@ foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "Br
     authorization.AddPolicy(policyName, policy =>
     {
         policy.AddAuthenticationSchemes(cookieScheme).RequireAuthenticatedUser();
-        policy.RequireClaim("permission", policyName == "BrowserDeleteMovie"
-            ? CatalogPermissions.DeleteMovie : CatalogPermissions.Write);
+        policy.RequireClaim(CatalogAuthorization.PermissionClaim, policyName == "BrowserDeleteMovie"
+            ? CatalogAuthorization.DeleteMovie : CatalogAuthorization.Write);
     });
 }
 
 authorization.AddPermissions(cookieScheme);
 authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
     .AddAuthenticationSchemes(cookieScheme)
-    .RequireAuthenticatedUser().RequireClaim("permission", CatalogPermissions.Write));
+    .RequireAuthenticatedUser().RequireClaim(CatalogAuthorization.PermissionClaim, CatalogAuthorization.Write));
 
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
     .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
@@ -178,7 +178,7 @@ app.MapGet("/api/me", (HttpContext context) =>
     var user = context.User;
     return new CurrentAccount(user.Identity!.Name!,
         user.FindAll(ClaimTypes.Role).Select(claim => claim.Value).Distinct().Order().ToArray(),
-        user.FindAll("permission").Select(claim => claim.Value).Distinct().Order().ToArray());
+        user.FindAll(CatalogAuthorization.PermissionClaim).Select(claim => claim.Value).Distinct().Order().ToArray());
 }).RequireAuthorization()
     .WithSummary("Read the signed-in account's roles and permissions.")
     .Produces(401);

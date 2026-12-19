@@ -13,17 +13,12 @@ namespace MovieApi.Security;
 /// </summary>
 internal static class CatalogPermissions
 {
-    internal const string Write = "catalog.write";
-    internal const string DeleteMovie = "movies.delete";
-    internal const string CreateReview = "reviews.create";
-    internal const string DeleteReview = "reviews.delete";
-
     internal static void AddPermissions(this AuthorizationBuilder authorization, string scheme)
     {
-        foreach (var permission in new[] { Write, DeleteMovie, CreateReview, DeleteReview })
+        foreach (var permission in new[] { CatalogAuthorization.Write, CatalogAuthorization.DeleteMovie, CatalogAuthorization.CreateReview, CatalogAuthorization.DeleteReview })
         {
             authorization.AddPolicy(permission, policy => policy.AddAuthenticationSchemes(scheme)
-                .RequireAuthenticatedUser().RequireClaim("permission", permission));
+                .RequireAuthenticatedUser().RequireClaim(CatalogAuthorization.PermissionClaim, permission));
         }
     }
 
@@ -39,10 +34,10 @@ internal static class CatalogPermissions
 
             var permission = (action.ControllerName, methods.Contains("DELETE")) switch
             {
-                ("Reviews", true) => DeleteReview,
-                ("Reviews", false) => CreateReview,
-                ("Movies", true) => DeleteMovie,
-                _ => Write
+                ("Reviews", true) => CatalogAuthorization.DeleteReview,
+                ("Reviews", false) => CatalogAuthorization.CreateReview,
+                ("Movies", true) => CatalogAuthorization.DeleteMovie,
+                _ => CatalogAuthorization.Write
             };
             endpoint.Metadata.Add(new AuthorizeAttribute(permission));
         });
