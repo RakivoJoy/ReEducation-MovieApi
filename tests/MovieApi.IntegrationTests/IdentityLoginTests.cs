@@ -290,8 +290,10 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         // Act
         using var logout = await client.PostAsync("/account/sign-out", form);
         using var edit = await client.GetAsync(path + "/edit");
+        using var api = await client.DeleteAsync("/api" + path);
 
         // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, api.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, edit.StatusCode);
     }

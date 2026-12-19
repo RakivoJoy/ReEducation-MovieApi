@@ -46,7 +46,7 @@ authentication.AddCookie(cookieScheme, options =>
     options.Events.OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync;
     options.Events.OnRedirectToLogin = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/movies/cast/actors"))
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         else
             context.Response.Redirect(context.RedirectUri);
@@ -55,7 +55,9 @@ authentication.AddCookie(cookieScheme, options =>
     options.Events.OnRedirectToAccessDenied = context =>
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        return context.Response.WriteAsync("Permission denied.");
+        return context.Request.Path.StartsWithSegments("/api")
+            ? Task.CompletedTask
+            : context.Response.WriteAsync("Permission denied.");
     };
 });
 
