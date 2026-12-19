@@ -1,10 +1,41 @@
 # Movie API authentication and authorization
 
-Learn to explain who authenticated a request and which permission allowed it. Start with JWT validation independently of account storage. Then add ASP.NET Core Identity for local logins. Use an isolated demo database for teacher access.
+**Approved.** The completed combined exercise is historical. The next sequence has three reviewable PRs and two new manual checkpoints. Keep the approved access matrix below throughout.
 
-Keep Entra working during development. Select one authentication configuration at startup. Disable Entra in the local JWT exercise only, then switch the deployed application after both replacement sign-in paths pass. Keep the existing configuration for rollback until the switch is verified. Removing Entra code is optional.
+## Delivery and delayed review
 
-## Proposed access matrix
+| PR | Branch | Work in execution order | Review |
+| --- | --- | --- | --- |
+| 1 | `feature/jwt-authentication` | JWT-06 → JWT-05 → JWT-07 → JWT-08 | Teacher JWT demonstration |
+| 2 | `feature/identity-authentication` | ID-05 → ID-08 → ID-07 → ID-06 → ID-09 → ID-10 → ID-11 | Identity cookies only |
+| 3 | `refactor/authentication-simplification` | AUTH-01 through AUTH-07 | Automated regression comparison |
+
+Numbers preserve existing references. Execute in table order. Keep the combined branch as a reference. Start PR 1 against main. If review is pending, stack each subsequent branch and PR on its predecessor so each diff shows only its own changes. Once a predecessor merges, verify the diff and retarget to main. Never merge locally into main or rewrite published history.
+
+After plan approval, finish the engineering work without waiting for either manual replay. At each checkpoint publish the tested commit, record its full SHA and PR link in the PR description and tracking log, then continue. Keep manual tickets **In progress** until the developer reports results and approves closure. Only an actual JWT PR with inspectable source unlocks removal. No deployment, external registration changes or automatic merges.
+
+### Replay either snapshot
+
+From the repository root in PowerShell, substitute the recorded full SHA and use a unique sibling worktree for each review. Run one host at a time. No branch switching is required.
+
+```powershell
+git fetch origin
+$sha = '<tested commit SHA>'
+$review = "../MovieApi-review-$($sha.Substring(0,8))"
+git worktree add --detach $review $sha
+Set-Location $review
+dotnet tool restore
+dotnet test -c Release
+```
+
+| Checkpoint | PR link and tested SHA | Automated evidence | Developer observations and decision |
+| --- | --- | --- | --- |
+| JWT-08 | Pending publication | Pending | Pending |
+| ID-11 | Pending publication | Pending | Pending |
+
+When finished, stop the host and return to the original repository. Keep the worktree for repeat checks. Use the profile and instructions in the selected commit. Preserve the recorded snapshot if later commits change the PR. Record feedback against the SHA actually reviewed.
+
+## Approved access matrix
 
 Each signed-in account has one role. Assign the listed cumulative permissions explicitly as repeated `permission` claims. Policies check permissions. Anonymous access is a request state with no role.
 
@@ -21,17 +52,46 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
+| EALC-03 | Require a dedicated documentation ticket in every backlog | 9 | 10 | 10 | 900 | In progress |
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Done |
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Done |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Done |
 | JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Done |
-| ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
-| ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
-| ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
-| ID-04 | Run the manual Blazor EALC checkpoint before disabling Entra | 10 | 8 | 6 | 480 | Blocked |
-| ID-05 | Retire unused Entra integration | 5 | 8 | 6 | 240 | Later |
+| ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Done |
+| ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Done |
+| ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Done |
+| ID-04 | Review the combined Blazor and JWT demo | 10 | 8 | 6 | 480 | Done |
+| JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Blocked |
+| JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Ready |
+| JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Blocked |
+| JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | Blocked |
+| ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Blocked |
+| ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | Blocked |
+| ID-07 | Use one Identity session for Blazor and the API | 10 | 9 | 6 | 540 | Blocked |
+| ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | Blocked |
+| ID-09 | Expose the signed-in user's permissions | 7 | 8 | 7 | 392 | Blocked |
+| ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Blocked |
+| ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | Blocked |
+| AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Blocked |
+| AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Blocked |
+| AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Blocked |
+| AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Blocked |
+| AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Blocked |
+| AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Blocked |
+| AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Blocked |
 
 ## Backlog items
+
+### EALC-03 Require a dedicated documentation ticket in every backlog
+
+Make documentation a planned deliverable with its own owner ticket before handoff.
+
+**Acceptance criteria**
+
+- [ ] Align AGENTS.md, the EALC walkthrough and ICE template on mandatory documentation tickets.
+- [ ] Identify the audience, changed behavior, pages, verification and evidence. Check each PR has documentation coverage and build DocFX.
+
+**Completion** — Pending.
 
 ### JWT-01 Approve the JWT access matrix
 
@@ -84,10 +144,10 @@ After JWT-04 verification, use the existing SQL Server and EF Core stack for ID-
 
 **Acceptance criteria**
 
-- [ ] Apply migrations to clean and populated test databases. Confirm existing catalog data survives and rollback is documented.
-- [ ] Seed roles and cumulative claims idempotently through Identity managers. Verify effective principals match the JWT matrix after two runs, including every Moderator permission on Admin.
+- [x] Apply migrations to clean and populated test databases. Confirm existing catalog data survives and rollback is documented.
+- [x] Seed roles and cumulative claims idempotently through Identity managers. Verify effective principals match the JWT matrix after two runs, including every Moderator permission on Admin.
 
-**Completion** — Pending.
+**Completion** — Clean and populated SQL Server migration checks and repeated role seeding passed. See [ADR 06](../ADR/ADR-06-Identity-Storage.md).
 
 ### ID-02 Provision teacher accounts and private Admin
 
@@ -95,13 +155,13 @@ After ID-01, seed all three Identity accounts in the isolated SQL Server databas
 
 **Acceptance criteria**
 
-- [ ] Create separate local files for ID-02 under the owner's private configuration directory outside the repository and web root. Use `teachers.json` for the two demo logins and `admin.json` for the owner alone. Restrict file access to the owner, generate distinct passwords and never overwrite existing credentials.
-- [ ] Run separate explicit seed commands using UserManager and fixed role assignments. Verify missing or invalid input stops the affected command. Confirm all three accounts can authenticate after restart without loading the files.
-- [ ] Never commit provisioning files. Verify Git, build and publish outputs, logs and test evidence exclude credentials. Document private setup, rotation and removal of the local files without including values.
-- [ ] Only an explicitly enabled isolated demo creates testuser and testmoderator. Read passwords from protected configuration. Verify hashed storage, successful logins and repeat setup without resets or duplicate assignments.
-- [ ] Provision a private database-backed Admin separately. Test that demo setup cannot create or modify Admin, bind to an existing privileged account or grant elevated roles through request fields. No shared Admin credentials or public role selection.
+- [x] Create separate local files for ID-02 under the owner's private configuration directory outside the repository and web root. Use `teachers.json` for the two demo logins and `admin.json` for the owner alone. Restrict file access to the owner, generate distinct passwords and never overwrite existing credentials.
+- [x] Run separate explicit seed commands using UserManager and fixed role assignments. Verify missing or invalid input stops the affected command. Confirm all three accounts can authenticate after restart without loading the files.
+- [x] Never commit provisioning files. Verify Git, build and publish outputs, logs and test evidence exclude credentials. Document private setup, rotation and removal of the local files without including values.
+- [x] Only an explicitly enabled isolated demo creates testuser and testmoderator. Read passwords from protected configuration. Verify hashed storage, successful logins and repeat setup without resets or duplicate assignments.
+- [x] Provision a private database-backed Admin separately. Test that demo setup cannot create or modify Admin, bind to an existing privileged account or grant elevated roles through request fields. No shared Admin credentials or public role selection.
 
-**Completion** — Pending.
+**Completion** — Verified owner-only files outside Git, build and publish outputs. Both seed commands succeeded twice in MovieApiAuthDemo. Four account tests passed including invalid credentials input and privilege conflicts. See [private setup](../guides/demo-accounts.md).
 
 ### ID-03 Connect Identity to browser and API sign-in
 
@@ -109,34 +169,254 @@ After ID-02, document and approve the JWT issuer and client flow before adding d
 
 **Acceptance criteria**
 
-- [ ] Verify browser sign-in and antiforgery-protected sign-out with Identity cookies. Check server-side cast permissions and matching Blazor controls for all four visitors. Disable the development editor shortcut in this configuration.
-- [ ] Obtain real API access tokens through the selected flow. Verify issuer, audience, lifetime, signature and effective permissions against the same tests as JWT-03. Reject ID tokens and development tokens.
-- [ ] Test failed login, lockout and role removal. Document when existing cookies and JWTs lose access and verify newly issued credentials reflect the change.
+- [x] Verify browser sign-in and antiforgery-protected sign-out with Identity cookies. Check server-side cast permissions and matching Blazor controls for all four visitors. Disable the development editor shortcut in this configuration.
+- [x] Obtain real API access tokens through the selected flow. Verify issuer, audience, lifetime, signature and effective permissions against the same tests as JWT-03. Reject ID tokens and development tokens.
+- [x] Test failed login, lockout and role removal. Document when existing cookies and JWTs lose access and verify newly issued credentials reflect the change.
 
-**Completion** — Pending.
+**Completion** — Verified the three seeded logins, PKCE and Swagger PATCH in Edge against disposable data. Two consecutive Release runs passed 310 tests with two existing skips. See [launch instructions and session lifetime](../guides/demo-accounts.md).
 
-### ID-04 Run the manual Blazor EALC checkpoint before disabling Entra
+### ID-04 Review the combined Blazor and JWT demo
 
-After ID-03, confirm all three seeded accounts can sign in through Blazor. Pause for the developer to try the isolated demo before changing deployed authentication. Keep the switch reversible.
+Historical review of the combined implementation at `82b21ae`. The developer confirmed completion. These steps describe that snapshot only.
+
+#### Manual verification steps
+
+1. **Prepare.** From the repository root, run `git show 2dbbb5c -- tests/MovieApi.IntegrationTests/IdentityLoginTests.cs`. Predict what happens when the same logged-in browser requests an edit page and calls an API without a bearer token. Record your predictions for the four visitors before checking the results below.
+2. **Start.** Run `dotnet run --project src/MovieApi --launch-profile identity-demo`. Use the local MovieApiAuthDemo database only. Accounts are already seeded on the owner's machine. For another installation, follow [private setup](../guides/demo-accounts.md). Open `%LOCALAPPDATA%\MovieApi\Provisioning` in Explorer. Teachers use the two logins in `teachers.json`. Only the owner opens `admin.json`. Never paste secrets into the ticket.
+3. **Anonymous.** In a private window, visit [Movies](https://localhost:7062/movies). Expect a public list with **Sign in** and no **Add a movie**. Navigate directly to `/movies/create` and expect the login page. In [Swagger UI](https://localhost:7062/swagger/index.html), choose Movie API v1. Use **Try it out** and **Execute** on GET `/api/movies` for 200. Try the PATCH below with any positive ID without authorizing. Expect 401.
+4. **Moderator.** Close all private windows, then open a fresh private session. Sign in as `testmoderator` in Movies. Choose **Add a movie** and create two unique disposable movies, for example `Checkpoint UI 01` and `Checkpoint API 01`, each with year 2020, Drama and 100 minutes. Record the two IDs from the detail URLs. Edit the first runtime to 101 and save. Expect the new runtime and **Edit cast**, with no delete link. Request `/movies/{id}/delete` directly for 403. In Swagger authorize as described below, PATCH the second movie to 102 (204), then DELETE it (403). GET the same movie and verify 102.
+5. **User.** Log out of both clients as described below. Start a fresh session as `testuser`. Verify the catalog and details have no add, edit or delete controls. Direct requests to `/movies/{id}/edit` and `/movies/{id}/delete` must return 403. Authorize in Swagger and try changing the second runtime to 103. Expect 403 and a GET showing 102.
+6. **Admin, owner only.** Log out of both clients and start a fresh session as `admin`. Verify both edit and delete controls. Authorize in Swagger and PATCH the second runtime to 104 (204). Confirm it via GET. DELETE that movie in Swagger (204) and verify GET returns 404. Delete the first movie through its Blazor confirmation form and verify it disappears.
+7. **Finish.** Sign out of both clients, close private windows and stop the server with Ctrl+C. If interrupted, delete only your recorded disposable movies as Admin. Record predicted and actual results, one explanation for 401 versus 403 and one change you would make. Report any mismatch before approving further work. Keep deployment and Entra changes paused.
+
+**Swagger procedure for each signed-in role**
+
+- Sign in through Blazor first. Use Swagger in the same private session. Select **Authorize**, check **movie-api**, then **Authorize** and **Close**. Allow localhost pop-ups. Leave the client secret blank.
+- Use PATCH `/api/movies/{id}` with the numeric ID, `application/json-patch+json` and the body below. Change the number for each test. Replace `{id}` with the ID of your second test movie. Check the resulting `duration` with GET `/api/movies/{id}`. Use DELETE on that same route only for the disposable API movie.
+
+```json
+[{"op":"replace","path":"/duration","value":102}]
+```
+
+- For each role, select **Authorize** then **Logout** in Swagger and **Sign out** in Movies. Revisit a protected page to verify the login challenge. Close all private windows between roles. An expired token gives 401 after five minutes. Reauthorize to continue.
+
 
 **Acceptance criteria**
 
-- [ ] Review one red-to-green test and its commit. Predict results for all four visitors. Browse anonymously, then sign in and out through Blazor as testuser, testmoderator and the private Admin in separate sessions. Only the owner tests Admin.
-- [ ] Verify User cannot edit movies, Moderator can edit but cannot delete, and Admin can do both on disposable movies. Check server enforcement as well as visible controls. Confirm sign-out removes access.
-- [ ] In Swagger UI, compare anonymous GET /api/movies with PATCH /api/movies/{id} using no token or an expired token (401), User (403), Moderator and Admin (success). Read back changes. Verify movie DELETE fails for Moderator (403) and succeeds for Admin.
-- [ ] Record predictions, observations, the difference between 401 and 403 and one feedback item without credentials or tokens. Revise the plan as needed and wait for explicit developer approval before switching away from Entra.
-- [ ] Run the full solution suite. On an isolated deployment, verify both teacher accounts through browser and API, failed escalation, private Admin access and anonymous browsing without Entra credentials.
-- [ ] Document setup, reset, teacher walkthrough and rollback without secrets. With deployment approval, select Identity, verify old Entra sessions and tokens no longer grant access and record developer feedback.
+- [x] Record developer completion of the local walkthrough and capture feedback for the next plan.
 
-**Completion** — Pending.
+**Initial prediction** — The developer expected an error, probably 401 and possibly 409. The review POST showed 401 without a JWT and exposed misleading Swagger documentation.
 
-### ID-05 Retire unused Entra integration
+**Completion** — Developer confirmed the local checkpoint. The requested follow-up is one Identity session after preserving JWT for teachers. Deployment and external registration changes are outside this review. No deployment approval or production verification is implied.
 
-Optional after ID-04 and explicit retirement approval. Keep this separate from the sign-in migration.
+### JWT-05 Align OpenAPI response metadata with actual API results
+
+After preparing the JWT review branch, fix the regression found during the combined demo. Swagger UI marked an anonymous review POST as undocumented 401 and listed 200 beside a description of 201 Created. Correct the generated contract across both API versions before closing this backlog. Preserve runtime behavior. This work is independent of Entra retirement.
 
 **Acceptance criteria**
 
-- [ ] Remove obsolete Entra wiring, configuration and dependencies. Keep direct JWT bearer support. Update guides and link the replacement ADR from earlier decisions.
-- [ ] Build and run the complete suite and repeat the access matrix without Entra. Handle external app registration changes separately with owner approval.
+- [ ] Start with a failing integration test for `POST /api/movies/{movieId}/reviews`. The generated document must describe 201 with a review body and Location header, omit the incorrect 200 and include 400, 404 and 409.
+- [ ] Document 401 and 403 wherever the active authentication configuration enforces them. Verify anonymous review creation returns 401 in Practice mode and Swagger UI no longer labels it undocumented.
+- [ ] Audit every operation in `/openapi/v1.json` and `/openapi/v2.json`, including legacy routes. Match status codes, descriptions, headers, media types and schemas to observed behavior. Keep empty responses free of example bodies.
+- [ ] Extend OpenAPI integration tests across both documents, compare representative successful and rejected requests with Swagger UI and run the full solution suite.
+
+**Completion** — Pending.
+
+### JWT-06 Prepare the JWT review branch
+
+After plan approval, prepare PR 1 from the reviewed main baseline. Use the JWT implementation through 39f0dbe and port only the relevant later test and guide improvements.
+
+**Acceptance criteria**
+
+- [ ] Compare the PR diff with its base. Include Practice JWT validation, permissions, Swagger and local JWT tests with Arrange–Act–Assert comments. Exclude Identity storage, accounts, OpenIddict and secrets.
+- [ ] Preserve feature/jwt-identity and its published history. Verify a clean build and JWT tests before the OpenAPI correction.
+
+**Completion** — Pending.
+
+### JWT-07 Document and publish the teacher JWT demonstration
+
+After JWT-05, make the JWT implementation independently runnable and inspectable before any retirement work.
+
+**Acceptance criteria**
+
+- [ ] Verify the practice guide from a clean checkout with an isolated catalog and locally generated credentials. Include a working movie creation example and no reusable secrets.
+- [ ] Run the Release suite. Open PR 1 and record the actual URL, base, full tested head SHA and immutable source link. Verify the teacher can inspect the code with existing repository access. Do not change visibility.
+- [ ] Keep the reviewed JWT commit reachable after subsequent changes. A local branch or draft description alone cannot unlock removal.
+
+**Completion** — Pending.
+
+### JWT-08 Checkpoint 1 — Review JWT authorization
+
+After JWT-07, compare authentication failures with missing permissions at the published JWT commit.
+
+**Acceptance criteria**
+
+- [ ] Record the tested SHA, PR link and automated evidence before continuing. Keep the human outcome pending until reported.
+- [ ] Record the developer's predictions, observed statuses and feedback separately from automated evidence.
+
+#### Manual checkpoint verification
+
+1. Predict the result of PATCH with no token, a User token and a Moderator token. Use the recorded PR 1 SHA in the replay commands above. From the new worktree run `dotnet test -c Release`.
+2. In PowerShell set `$env:ConnectionStrings__MovieApi = 'Server=lpc:localhost;Database=MovieApiJwtReview;Integrated Security=True;TrustServerCertificate=True'`. Follow the [practice guide](../guides/local-jwt.md) at that commit to generate tokens. Keep the token shell open and run the host in a second shell with the same connection setting, `$env:AuthMode = 'Practice'` and `dotnet run --project src/MovieApi --launch-profile https`.
+3. Open [Swagger v1](https://localhost:7062/swagger/index.html). Expect GET `/api/movies` to return 200. Choose **Authorize** with the Moderator token. POST `/api/movies` using `{"title":"JWT checkpoint 01","year":2020,"genres":["Drama"],"duration":100}`. Expect 201. Save the new movie ID from Location.
+4. Use **Logout** in Swagger between tokens. PATCH only that ID with `application/json-patch+json` and `[{"op":"replace","path":"/duration","value":102}]`. Expect 401 without a token or after expiry, 403 for User and 204 for Moderator. Confirm 102 with GET.
+5. DELETE that movie as Moderator (403), then Admin (204). Confirm GET returns 404. Clear Swagger authorization, stop the host with Ctrl+C and close both shells. Record results without tokens. The developer reviews this SHA later and approves closing this checkpoint. The next PR can proceed once PR 1 exists.
+
+**Completion** — Pending.
+
+### ID-05 Retire Entra and the development editor shortcut
+
+PR 2 only. After the JWT PR is open, bring forward the existing Identity store, role grants and separate provisioning commands. Keep the working combined implementation as a reference.
+
+**Acceptance criteria**
+
+- [ ] Verify a populated demo database retains all three logins and role assignments. Use an isolated test database for migrations.
+- [ ] Remove Entra sign-in, external token trust, the bypass login, obsolete settings and direct Microsoft.Identity.Web dependency. Test that legacy sessions cannot grant access. Leave external registrations untouched.
+
+**Completion** — Pending.
+
+### ID-08 Protect cookie-authenticated writes against CSRF
+
+After ID-05, prepare antiforgery enforcement before accepting cookies on API writes.
+
+**Acceptance criteria**
+
+- [ ] Provide a same-origin antiforgery token and document the request header. Verify missing or mismatched tokens cannot mutate data and valid submissions reach the intended handler.
+- [ ] Verify Swagger can supply the header after login without embedding credentials or weakening Blazor form protection. Keep public reads available.
+
+**Completion** — Pending.
+
+### ID-07 Use one Identity session for Blazor and the API
+
+After ID-08, switch protected API operations to the same Identity session as Blazor. Preserve the permission matrix.
+
+**Acceptance criteria**
+
+- [ ] Test cookie login once, then call Swagger without an OAuth dialog. Verify API 401 and 403 responses, browser login redirects and separate antiforgery errors.
+- [ ] Verify sign-out ends access in the same browser session. Test server enforcement for all four visitors on legacy and versioned routes.
+
+**Completion** — Pending.
+
+### ID-06 Remove JWT and OpenIddict from the application
+
+Only after ID-07 and a verified PR 1 URL. Retire Practice and OAuth code paths on the Identity branch.
+
+**Acceptance criteria**
+
+- [ ] Remove JWT handlers, token endpoints, OpenIddict registration, related direct packages and OAuth Swagger configuration. Test that bearer credentials alone grant no access.
+- [ ] Review a migration and rollback plan for obsolete issuer tables. Preserve account hashes, roles, claims and catalog data. Obtain approval before destructive database operations.
+- [ ] Replace obsolete runtime tests with cookie coverage. Retain the JWT tests and walkthrough at the published PR 1 SHA.
+
+**Completion** — Pending.
+
+### ID-09 Expose the signed-in user's permissions
+
+After ID-06, document the proposed GET /api/me contract for a future browser client.
+
+**Acceptance criteria**
+
+- [ ] Verify anonymous requests receive 401 and authenticated requests return only the username, roles and effective permissions. Exclude passwords, stamps, tokens and cookies.
+- [ ] Verify the server still rejects forbidden writes when a client ignores UI permissions. Do not introduce React or cross-origin settings.
+
+**Completion** — Pending.
+
+### ID-10 Document and publish the Identity-only change
+
+After ID-09, prepare PR 2 for comparison with the JWT implementation.
+
+**Acceptance criteria**
+
+- [ ] Update OpenAPI, setup, rollback and teacher instructions. Record the replacement decision in an ADR linked to ADR 06. Verify fresh setup and upgrade without the provisioning files at runtime.
+- [ ] Run the full Release suite and DocFX. Record the actual PR URL, base, tested head SHA and verification evidence. Confirm the diff against PR 1 remains reviewable.
+
+**Completion** — Pending.
+
+### ID-11 Checkpoint 2 — Review cookie authentication
+
+After ID-10, demonstrate one login and independent server-side authorization and antiforgery checks.
+
+**Acceptance criteria**
+
+- [ ] Record the PR 2 SHA, setup and test evidence. Rehearse the steps against the actual Swagger controls and update them before handoff.
+- [ ] Record the developer's observations and decision when they return. Keep the review pending meanwhile.
+
+#### Manual checkpoint verification
+
+1. Predict whether the same browser needs a second login for Swagger. Replay the PR 2 SHA. Follow [demo setup](../guides/demo-accounts.md) for a disposable database. Run `dotnet run --project src/MovieApi --launch-profile identity-demo`. Use the owner's private teacher and admin inputs outside Git.
+2. Open [Movies](https://localhost:7062/movies) and [Swagger](https://localhost:7062/swagger/index.html) in the same private session. Expect anonymous catalog reads to succeed and GET `/api/me` to return 401.
+3. Sign in as testuser through Blazor. Execute GET `/api/me` without authorizing again. Expect User and reviews.create. Check that direct navigation to `/movies/create` returns 403. Sign out and confirm GET `/api/me` returns 401.
+4. Sign in as testmoderator. Create a disposable movie through **Add a movie** with title Cookie checkpoint 01, year 2020, Drama and 100 minutes. Save its ID. In Swagger v1 use the antiforgery header from the setup guide. PATCH that ID with `[{"op":"replace","path":"/duration","value":102}]` (204). Repeat with an invalid header and value 103. Expect rejection and GET showing 102. Restore the header and verify DELETE returns 403.
+5. Sign out. Only the owner signs in as admin. Refresh the antiforgery token, DELETE the recorded movie (204) and confirm GET returns 404. Sign out, close the private session and stop the server. Record predictions, observed results and one improvement without credentials. The developer approves checkpoint closure later. PR 3 preparation can continue.
+
+**Completion** — Pending.
+
+### AUTH-01 Centralize permission names
+
+Start PR 3 from the tested Identity snapshot.
+
+**Acceptance criteria**
+
+- [ ] Use one set of permission constants for seeding and policy registration. Verify unchanged effective grants for every role.
+
+**Completion** — Pending.
+
+### AUTH-02 Declare policies on write actions
+
+After AUTH-01, replace controller-name and HTTP-method inference.
+
+**Acceptance criteria**
+
+- [ ] Declare each permission explicitly. Add a test that detects unprotected catalog writes across API versions and verify public reads.
+
+**Completion** — Pending.
+
+### AUTH-03 Simplify host registration
+
+After AUTH-02, group related Identity and policy registrations in the existing host.
+
+**Acceptance criteria**
+
+- [ ] Keep middleware order visible. Build and verify startup and authentication without new projects or dependencies.
+
+**Completion** — Pending.
+
+### AUTH-04 Align Blazor permission checks
+
+After AUTH-03, use shared policies for page access and controls.
+
+**Acceptance criteria**
+
+- [ ] Verify hidden links and direct requests agree for each role. Keep server-side checks on submitted forms.
+
+**Completion** — Pending.
+
+### AUTH-05 Simplify authentication test setup
+
+After AUTH-04, review fixtures for repeated setup.
+
+**Acceptance criteria**
+
+- [ ] Share setup only where it improves readability. Preserve isolated sessions, disposable databases, explicit AAA phases and the permission matrix.
+
+**Completion** — Pending.
+
+### AUTH-06 Document the final authentication architecture
+
+After AUTH-05, explain how browser sessions, CSRF and server policies interact.
+
+**Acceptance criteria**
+
+- [ ] Update guides and diagrams, link both historical review commits and verify DocFX output. Keep future React hosting decisions open.
+
+**Completion** — Pending.
+
+### AUTH-07 Publish the behavior-preserving refactor
+
+After AUTH-06, compare the result with the PR 2 baseline. No third manual checkpoint.
+
+**Acceptance criteria**
+
+- [ ] Compare public routes, OpenAPI and authorization outcomes. Run the Release suite and record results, PR 3 URL and tested SHA.
+- [ ] Keep all merges subject to normal review. Close the backlog only after both manual reviews and all required checks are recorded.
 
 **Completion** — Pending.
