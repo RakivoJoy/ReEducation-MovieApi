@@ -61,7 +61,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Done |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Done |
 | ID-04 | Review the combined Blazor and JWT demo | 10 | 8 | 6 | 480 | Done |
-| JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | In progress |
+| JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Done |
 | JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Done |
 | JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Blocked |
 | JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | Blocked |
@@ -215,12 +215,12 @@ After preparing the JWT review branch, fix the regression found during the combi
 
 **Acceptance criteria**
 
-- [ ] Start with a failing integration test for `POST /api/movies/{movieId}/reviews`. The generated document must describe 201 with a review body and Location header, omit the incorrect 200 and include 400, 404 and 409.
-- [ ] Document 401 and 403 wherever the active authentication configuration enforces them. Verify anonymous review creation returns 401 in Practice mode and Swagger UI no longer labels it undocumented.
-- [ ] Audit every operation in `/openapi/v1.json` and `/openapi/v2.json`, including legacy routes. Match status codes, descriptions, headers, media types and schemas to observed behavior. Keep empty responses free of example bodies.
-- [ ] Extend OpenAPI integration tests across both documents, compare representative successful and rejected requests with Swagger UI and run the full solution suite.
+- [x] Start with a failing integration test for `POST /api/movies/{movieId}/reviews`. The generated document must describe 201 with a review body and Location header, omit the incorrect 200 and include 400, 404 and 409.
+- [x] Document 401 and 403 wherever the active authentication configuration enforces them. Verify anonymous review creation returns 401 in Practice mode and Swagger UI no longer labels it undocumented.
+- [x] Audit every operation in `/openapi/v1.json` and `/openapi/v2.json`, including legacy routes. Match status codes, descriptions, headers, media types and schemas to observed behavior. Keep empty responses free of example bodies.
+- [x] Extend OpenAPI integration tests across both documents, compare representative successful and rejected requests with Swagger UI and run the full solution suite.
 
-**Completion** — Pending.
+**Completion** — Two OpenAPI versions verified. A live review POST returned 401 anonymously and 201 with Location when authorized. Release passed 304 tests with two existing skips.
 
 ### JWT-06 Prepare the JWT review branch
 

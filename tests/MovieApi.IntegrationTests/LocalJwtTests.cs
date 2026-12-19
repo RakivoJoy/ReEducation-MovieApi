@@ -211,6 +211,14 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
                         var content = operation.Value.GetProperty("requestBody").GetProperty("content");
                         Assert.Equal("application/json-patch+json", Assert.Single(content.EnumerateObject()).Name);
                     }
+                    var responses = operation.Value.GetProperty("responses");
+                    Assert.True(responses.TryGetProperty("401", out _));
+                    Assert.True(responses.TryGetProperty("403", out _));
+                    Assert.False(responses.TryGetProperty("200", out _));
+                    if (responses.TryGetProperty("204", out var empty))
+                        Assert.False(empty.TryGetProperty("content", out _));
+                    if (responses.TryGetProperty("201", out var created) && created.TryGetProperty("content", out _))
+                        Assert.True(created.GetProperty("headers").TryGetProperty("Location", out _));
                     writes++;
                 }
             }

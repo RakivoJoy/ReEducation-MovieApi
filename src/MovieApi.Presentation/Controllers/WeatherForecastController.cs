@@ -20,6 +20,8 @@ public class WeatherForecastController : ControllerBase
     ];
 
     [HttpGet(Name = "GetWeatherForecast")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public ActionResult<IEnumerable<WeatherForecast>> Get([FromQuery] PaginationQuery pagination)
     {
         var page = pagination.ToPageRequest();

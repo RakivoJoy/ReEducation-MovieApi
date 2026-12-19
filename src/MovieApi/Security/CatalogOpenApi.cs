@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.OpenApi;
@@ -34,12 +35,28 @@ internal sealed class CatalogOpenApi(IConfiguration configuration) : IOpenApiDoc
                 if (operation.Responses is not { } responses)
                     continue;
 
+                // MVC advertises text/plain for typed results, but this host only serializes DTOs as JSON.
+                foreach (var (status, response) in responses)
+                {
+                    if (response.Content is not { } formats)
+                        continue;
+
+                    formats.Remove("text/plain");
+                    if (status.StartsWith('4') && formats.TryGetValue("application/json", out var problem))
+                    {
+                        formats.Clear();
+                        formats["application/problem+json"] = problem;
+                    }
+                }
+                if (responses.ContainsKey("200") || responses.ContainsKey("201"))
+                    responses["406"] = new OpenApiResponse { Description = "Unsupported response format." };
+
                 if (responses.TryGetValue("201", out var creation) && creation is OpenApiResponse created && created.Content?.Count > 0)
                     created.Headers = new Dictionary<string, IOpenApiHeader> { ["Location"] = TextHeader("URL of the created resource") };
 
                 if (method == HttpMethod.Get)
                 {
-                    if (responses.TryGetValue("200", out var result) && result is OpenApiResponse page && responses.ContainsKey("400") && context.DocumentName == "v1")
+                    if (responses.TryGetValue("200", out var result) && result is OpenApiResponse page && operation.Parameters?.Any(parameter => string.Equals(parameter.Name, "pageSize", System.StringComparison.OrdinalIgnoreCase)) == true && context.DocumentName == "v1")
                         page.Headers = new Dictionary<string, IOpenApiHeader> { ["X-Pagination"] = TextHeader("JSON pagination metadata") };
                     continue;
                 }
