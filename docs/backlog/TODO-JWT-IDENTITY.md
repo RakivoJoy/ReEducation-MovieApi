@@ -25,7 +25,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Done |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Done |
 | JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Done |
-| ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
+| ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | In progress |
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
 | ID-04 | Run the manual Blazor EALC checkpoint before disabling Entra | 10 | 8 | 6 | 480 | Blocked |

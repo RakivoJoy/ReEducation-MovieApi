@@ -9,7 +9,7 @@ Install the .NET 10 SDK, SQL Server, and `sqlcmd`. On Windows, run these command
 ```powershell
 sqlcmd -S lpc:localhost -E -C -b -i scripts/sql/create-movieapi-databases.sql
 dotnet tool restore
-dotnet ef database update --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
+dotnet ef database update --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
 dotnet run --project src/MovieApi --launch-profile https
 ```
 

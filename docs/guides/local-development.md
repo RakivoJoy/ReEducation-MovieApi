@@ -7,7 +7,7 @@ The Windows Development configuration uses Windows Authentication, the local def
 ```powershell
 sqlcmd -S lpc:localhost -E -C -b -i scripts/sql/create-movieapi-databases.sql
 dotnet tool restore
-dotnet ef database update --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
+dotnet ef database update --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
 ```
 
 Set `ConnectionStrings__MovieApi` to use another database or server. Keep credentials in environment variables or another secret store.
@@ -15,7 +15,7 @@ Set `ConnectionStrings__MovieApi` to use another database or server. Keep creden
 If you apply migrations using `sqlcmd`, generate an idempotent script from the current EF Core migrations before running it against the target database.
 
 ```powershell
-dotnet ef migrations script --idempotent --project src/MovieApi.Data --startup-project src/MovieApi --output scripts/sql/movieapi-schema.sql -- --environment Development
+dotnet ef migrations script --idempotent --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi --output scripts/sql/movieapi-schema.sql -- --environment Development
 ```
 
 ## Run the application
