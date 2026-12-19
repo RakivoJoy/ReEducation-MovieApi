@@ -9,7 +9,6 @@
       "applicationUrl": "https://localhost:7062",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "AuthMode": "Identity",
         "ConnectionStrings__MovieApi": "Server=lpc:localhost;Database=MovieApiAuthDemo;Integrated Security=True;TrustServerCertificate=True",
         "SeedData__Enabled": "true"
       }

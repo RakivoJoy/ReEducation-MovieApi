@@ -1,6 +1,4 @@
 using System;
-using System.Linq;
-using System.Security.Claims;
 using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Builder;
@@ -9,13 +7,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using MovieApi.Client;
 using MovieApi.Components;
 using MovieApi.Data;
@@ -31,8 +26,6 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 
-var practice = builder.Configuration["AuthMode"] == "Practice" && builder.Environment.IsDevelopment();
-var localIdentity = !practice && builder.Environment.IsDevelopment();
 var cookieScheme = IdentityConstants.ApplicationScheme;
 var authentication = builder.Services.AddAuthentication(cookieScheme);
 authentication.AddCookie(cookieScheme, options =>
@@ -61,35 +54,6 @@ authentication.AddCookie(cookieScheme, options =>
     };
 });
 
-if (practice)
-{
-    var secret = builder.Configuration["Authentication:Schemes:Practice:SigningKeys:0:Value"]
-        ?? throw new InvalidOperationException("Create a Practice signing key with dotnet user-jwts first.");
-    authentication.AddJwtBearer(options =>
-    {
-        options.MapInboundClaims = false;
-        options.Events.OnTokenValidated = context =>
-        {
-            var identity = (ClaimsIdentity)context.Principal!.Identity!;
-            foreach (var scope in identity.FindAll("scope").ToArray())
-                identity.AddClaim(new Claim("permission", scope.Value));
-            return Task.CompletedTask;
-        };
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidIssuer = "dotnet-user-jwts",
-            ValidAudience = "movie-api",
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-            IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(secret)),
-            ClockSkew = TimeSpan.Zero
-        };
-    });
-}
-else if (!localIdentity)
-{
-    authentication.AddJwtBearer();
-}
-
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 
 var authorization = builder.Services.AddAuthorizationBuilder();
@@ -103,10 +67,9 @@ foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "Br
     });
 }
 
-var scheme = practice ? JwtBearerDefaults.AuthenticationScheme : cookieScheme;
-authorization.AddPermissions(scheme);
+authorization.AddPermissions(cookieScheme);
 authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
-    .AddAuthenticationSchemes(scheme)
+    .AddAuthenticationSchemes(cookieScheme)
     .RequireAuthenticatedUser().RequireClaim("permission", CatalogPermissions.Write));
 
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
@@ -138,11 +101,6 @@ var accounts = builder.Services.AddIdentityCore<IdentityUser>()
     .AddEntityFrameworkStores<AccountDbContext>();
 accounts.AddSignInManager();
 builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
-if (localIdentity)
-{
-    builder.Logging.AddFilter("OpenIddict", LogLevel.Warning);
-    builder.Services.AddLocalIssuer();
-}
 builder.Services.AddScoped<AccountRoles>();
 builder.Services.AddScoped<AccountProvisioner>();
 builder.Services.AddDbContext<AccountDbContext>((services, options) =>
@@ -150,7 +108,6 @@ builder.Services.AddDbContext<AccountDbContext>((services, options) =>
     var configuration = services.GetRequiredService<IConfiguration>();
     options.UseSqlServer(configuration.GetConnectionString("MovieApi"),
         sql => sql.MigrationsHistoryTable("__AccountMigrationsHistory"));
-    options.UseOpenIddict();
 });
 // Use the application's configured SQL Server database for each scoped context.
 builder.Services.AddDbContext<MovieDbContext>(options =>
@@ -185,8 +142,6 @@ if (app.Configuration["Provision"] is { } command)
     var file = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MovieApi", "Provisioning", command + ".json");
     await database.Database.MigrateAsync();
-    if (localIdentity)
-        await LocalIssuer.RegisterSwaggerAsync(scope.ServiceProvider);
     await scope.ServiceProvider.GetRequiredService<AccountProvisioner>().SeedAsync(file, command == "admin");
     return;
 }
@@ -224,7 +179,7 @@ app.MapGet("/api/antiforgery", (HttpContext context, IAntiforgery antiforgery) =
     .Produces(401);
 
 // Run after authorization so anonymous and forbidden callers retain their 401 and 403 responses.
-app.UseWhen(context => !practice && context.Request.Path.StartsWithSegments("/api"),
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
     api => api.Use(async (context, next) =>
     {
         var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
@@ -241,8 +196,6 @@ app.UseWhen(context => !practice && context.Request.Path.StartsWithSegments("/ap
 var controllers = app.MapControllers();
 controllers.RequireCatalogPermissions();
 app.MapLocalSignIn();
-if (localIdentity)
-    app.MapLocalIssuer();
 
 // Sign-out changes session state, so it requires a POST with a valid antiforgery token.
 app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antiforgery) =>

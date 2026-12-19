@@ -1,11 +1,4 @@
-using Microsoft.AspNetCore.WebUtilities;
 using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
-using OpenIddict.Server;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -45,7 +38,6 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:MovieApi", database.ConnectionString);
-            builder.UseSetting("AuthMode", "Identity");
             builder.UseSetting("DevelopmentAuth:Enabled", "true");
         });
         await using var scope = app.Services.CreateAsyncScope();
@@ -55,7 +47,6 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         var movie = await AddMovieWithRelationsAsync(app);
         await services.GetRequiredService<AccountDbContext>().Database.MigrateAsync();
         await services.GetRequiredService<AccountRoles>().SeedAsync();
-        await LocalIssuer.RegisterSwaggerAsync(services);
         var users = services.GetRequiredService<UserManager<IdentityUser>>();
         Assert.True((await users.CreateAsync(user, password)).Succeeded);
         client = CreateClient(app, false);
@@ -168,55 +159,21 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
     }
 
     [Fact]
-    public async Task SwaggerReceivesShortLivedApiTokenWithoutSecurityStamp()
+    public async Task BearerCredentialsCannotReplaceASession()
     {
-        // Arrange
-        await SignInAsync("User");
+        // Arrange. Requests with only the former authorization header remain anonymous.
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "retired");
 
         // Act
-        var token = await GetAccessTokenAsync(client);
-
-        // Assert. Identity's security stamp must stay on the server.
-        var jwt = new JsonWebToken(token);
-        Assert.Equal("at+jwt", jwt.Typ);
-        Assert.Contains("movie-api", jwt.Audiences);
-        Assert.Equal(TimeSpan.FromMinutes(5), jwt.ValidTo - jwt.IssuedAt);
-        Assert.DoesNotContain(jwt.Claims, claim => claim.Type.Contains("SecurityStamp", StringComparison.Ordinal));
-    }
-
-    [Theory]
-    [InlineData("issuer")]
-    [InlineData("audience")]
-    [InlineData("expired")]
-    [InlineData("identity")]
-    [InlineData("practice")]
-    public async Task ApiRejectsInvalidCredentials(string scenario)
-    {
-        // Arrange. Vary one token property at a time using this host's issuer and credentials.
-        await SignInAsync("Admin");
-        using var api = CreateClient(app, false);
-        var jwt = new JsonWebToken(await GetAccessTokenAsync(client));
-        var settings = app.Services.GetRequiredService<IOptionsMonitor<OpenIddictServerOptions>>().CurrentValue;
-        var now = DateTime.UtcNow;
-        var invalidToken = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
-        {
-            Issuer = scenario == "issuer" ? "https://other.invalid/" : jwt.Issuer,
-            Audience = scenario == "audience" ? "swagger" : "movie-api",
-            TokenType = scenario == "identity" ? "JWT" : "at+jwt",
-            NotBefore = now.AddHours(-1),
-            Expires = scenario == "expired" ? now.AddMinutes(-1) : now.AddMinutes(5),
-            SigningCredentials = scenario == "practice"
-                ? new SigningCredentials(new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32)), SecurityAlgorithms.HmacSha256)
-                : settings.SigningCredentials[0],
-            Claims = new Dictionary<string, object> { ["sub"] = user.Id }
-        });
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", invalidToken);
-
-        // Act
-        using var response = await api.DeleteAsync("/api/movies/99999");
+        using var response = await client.DeleteAsync("/api" + path);
+        using var discovery = await client.GetAsync("/.well-known/openid-configuration");
+        using var exchange = await client.PostAsync("/connect/token", null);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, discovery.StatusCode);
+        // The Blazor fallback can match the path but never accepts a token POST.
+        Assert.Contains(exchange.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
     }
 
     [Theory]
@@ -316,38 +273,6 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         // Assert
         Assert.All(attempts, status => Assert.Equal(HttpStatusCode.Redirect, status));
         Assert.Contains("failed", locked.Headers.Location?.OriginalString);
-    }
-
-    private static async Task<string> GetAccessTokenAsync(HttpClient client)
-    {
-        const string callback = "https://localhost:7062/swagger/oauth2-redirect.html";
-        // PKCE sends the challenge first and proves possession of the verifier during exchange.
-        var verifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
-        var challenge = WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
-        var url = QueryHelpers.AddQueryString("/connect/authorize", new Dictionary<string, string?>
-        {
-            ["client_id"] = "swagger", ["response_type"] = "code", ["redirect_uri"] = callback,
-            ["scope"] = "movie-api", ["code_challenge"] = challenge, ["code_challenge_method"] = "S256"
-        });
-        using var result = await client.GetAsync(url);
-        Assert.Equal(HttpStatusCode.Redirect, result.StatusCode);
-        var query = QueryHelpers.ParseQuery(result.Headers.Location!.Query);
-        Assert.True(query.ContainsKey("code"));
-        using var exchange = new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["client_id"] = "swagger", ["grant_type"] = "authorization_code", ["redirect_uri"] = callback,
-            ["code"] = query["code"].ToString(), ["code_verifier"] = verifier
-        });
-        using var response = await client.PostAsync("/connect/token", exchange);
-        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        if (!response.IsSuccessStatusCode)
-        {
-            var error = body.RootElement.GetProperty("error");
-            var description = body.RootElement.GetProperty("error_description");
-            Assert.Fail($"OAuth error {error} ({description}) {body.RootElement.GetProperty("error_uri")}");
-        }
-        Assert.False(body.RootElement.TryGetProperty("id_token", out _));
-        return body.RootElement.GetProperty("access_token").GetString()!;
     }
 
     private static async Task<HttpResponseMessage> LoginAsync(HttpClient client, string html, string password)

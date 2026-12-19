@@ -8,16 +8,12 @@
 }
 <form method="post" action="/account/sign-in">
     <AntiforgeryToken />
-    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
     <p><label>Username <input name="username" autocomplete="username" required /></label></p>
     <p><label>Password <input type="password" name="password" autocomplete="current-password" required /></label></p>
     <button type="submit">Sign in</button>
 </form>
 
 @code {
-    [SupplyParameterFromQuery]
-    private string? ReturnUrl { get; set; }
-
     [SupplyParameterFromQuery]
     private bool Failed { get; set; }
 }

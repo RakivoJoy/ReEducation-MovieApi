@@ -5,29 +5,18 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
-using Microsoft.Extensions.Configuration;
 
 namespace MovieApi.Security;
 
 /// <summary>
-/// Describes bearer authentication on local catalog writes without challenging public reads.
+/// Documents session requirements, antiforgery headers and catalog response formats.
 /// </summary>
-internal sealed class CatalogOpenApi(IConfiguration configuration) : IOpenApiDocumentTransformer
+internal sealed class CatalogOpenApi : IOpenApiDocumentTransformer
 {
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context,
         CancellationToken cancellationToken)
     {
-        var practice = configuration["AuthMode"] == "Practice";
-        document.Components ??= new OpenApiComponents();
-        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-        if (practice)
-            document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
-        {
-            Type = SecuritySchemeType.Http,
-            Scheme = "bearer",
-            BearerFormat = "JWT"
-        };
-        foreach (var (path, item) in document.Paths)
+        foreach (var item in document.Paths.Values)
         {
             if (item.Operations is null)
                 continue;
@@ -72,29 +61,18 @@ internal sealed class CatalogOpenApi(IConfiguration configuration) : IOpenApiDoc
                     content["application/json-patch+json"] = body;
                 }
 
-                if (!practice)
+                responses["401"] = new OpenApiResponse { Description = "Sign in through the catalog." };
+                responses["403"] = new OpenApiResponse { Description = "The account lacks the required permission." };
+                responses.TryAdd("400", new OpenApiResponse { Description = "Invalid antiforgery token." });
+                operation.Parameters ??= [];
+                operation.Parameters.Add(new OpenApiParameter
                 {
-                    responses["401"] = new OpenApiResponse { Description = "Sign in through the catalog." };
-                    responses["403"] = new OpenApiResponse { Description = "The account lacks the required permission." };
-                    responses.TryAdd("400", new OpenApiResponse { Description = "Invalid antiforgery token." });
-                    operation.Parameters ??= [];
-                    operation.Parameters.Add(new OpenApiParameter
-                    {
-                        Name = "X-CSRF-TOKEN",
-                        In = ParameterLocation.Header,
-                        Required = true,
-                        Description = "Sign in at /movies and paste the plain text from GET /api/antiforgery.",
-                        Schema = new OpenApiSchema { Type = JsonSchemaType.String }
-                    });
-                    continue;
-                }
-
-                responses["401"] = new OpenApiResponse { Description = "A valid bearer token is required." };
-                responses["403"] = new OpenApiResponse { Description = "The token lacks the required permission." };
-                operation.Security = [new OpenApiSecurityRequirement
-                {
-                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
-                }];
+                    Name = "X-CSRF-TOKEN",
+                    In = ParameterLocation.Header,
+                    Required = true,
+                    Description = "Sign in at /movies and paste the plain text from GET /api/antiforgery.",
+                    Schema = new OpenApiSchema { Type = JsonSchemaType.String }
+                });
             }
         }
         return Task.CompletedTask;
