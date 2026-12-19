@@ -76,7 +76,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Done |
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Done |
 | AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Done |
-| AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Blocked |
+| AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Done |
 | AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Blocked |
 | AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Blocked |
 
@@ -398,9 +398,9 @@ After AUTH-04, review fixtures for repeated setup.
 
 **Acceptance criteria**
 
-- [ ] Share setup only where it improves readability. Preserve isolated sessions, disposable databases, explicit AAA phases and the permission matrix.
+- [x] Share setup only where it improves readability. Preserve isolated sessions, disposable databases, explicit AAA phases and the permission matrix.
 
-**Completion** — Pending.
+**Completion** — Shared cookie handling for synthetic form and API clients. Real login fixtures retain independent sessions and databases. 92 focused tests passed.
 
 ### AUTH-06 Document the final authentication architecture
 
