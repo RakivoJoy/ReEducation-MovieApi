@@ -80,7 +80,7 @@ After JWT-03, use the existing ASP.NET Core OpenAPI generator and Swagger UI to 
 
 ### ID-01 Persist Identity accounts and role claims
 
-After JWT-04 approval, use the existing SQL Server and EF Core stack. Review the migration and record the storage decision in an ADR.
+After JWT-04 verification, use the existing SQL Server and EF Core stack for ID-01. Review the migration and record the storage decision in an ADR.
 
 **Acceptance criteria**
 
