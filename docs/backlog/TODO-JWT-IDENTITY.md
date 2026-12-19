@@ -77,7 +77,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Done |
 | AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Done |
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Done |
-| AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | In progress |
+| AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Done |
 | AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Blocked |
 
 ## Backlog items
@@ -408,9 +408,9 @@ After AUTH-05, explain how browser sessions, CSRF and server policies interact.
 
 **Acceptance criteria**
 
-- [ ] Update guides and diagrams, link both historical review commits and verify DocFX output. Keep future React hosting decisions open.
+- [x] Update guides and diagrams, link both historical review commits and verify DocFX output. Keep future React hosting decisions open.
 
-**Completion** — Pending.
+**Completion** — Linked both snapshots and documented the session and request token flow. DocFX built without warnings. Edge rendered the sequence diagram with 15 SVG text elements.
 
 ### AUTH-07 Publish the behavior-preserving refactor
 

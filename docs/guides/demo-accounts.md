@@ -44,3 +44,27 @@ See [ADR 07](../ADR/ADR-07-Identity-Sessions.md) for rollback. Use a separate da
 ## Rotation and removal
 
 Normal login reads SQL Server, so move the credentials into your password manager and remove local input files when setup is complete. For rotation use Identity's password reset process through a trusted administrator and revoke existing sessions. For disposable demos you can instead recreate the isolated demo database from scratch after confirming no data needs preserving and seed with fresh inputs. Editing a file alone cannot reset a password. Never reuse the demo credentials elsewhere.
+
+## How one login covers two interfaces
+
+Compare the [JWT exercise at 58d74d9](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b/docs/guides/local-jwt.md) with the [Identity checkpoint at 872e634](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/872e634cddc3a350095cd6f2ebb11b552bf2bbbe/docs/guides/demo-accounts.md). In this version Blazor forms and Swagger use the same origin. The browser sends the HttpOnly cookie automatically. A request token helps the server reject unwanted submissions from other sites.
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant Host as MovieApi
+    participant Action as MoviesController
+    Browser->>Host: Submit Blazor login form
+    Host-->>Browser: Set Identity cookie
+    Browser->>Host: GET /api/antiforgery with cookie
+    Host-->>Browser: Request token
+    Browser->>Host: PATCH movie with cookie and X-CSRF-TOKEN
+    Host->>Host: Authenticate and require catalog.write
+    Host->>Host: Validate antiforgery token
+    Host->>Action: Dispatch authorized request
+    Action-->>Browser: 204 after successful update
+```
+
+[IdentityExtensions](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/4d9e282/src/MovieApi/Extensions/IdentityExtensions.cs) configures the session. [Program](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/4d9e282/src/MovieApi/Program.cs) orders the checks. An absent session gives 401 on a protected API route. A missing permission gives 403. An authorized write with an invalid request token gives 400. Blazor forms use a hidden field for the request token and enforce the same permission policies on the server.
+
+For React, decide where the frontend will run before choosing cross-origin settings. A same-origin client can read `/api/me` and follow the same request token flow. Hiding a button never grants or enforces access.
