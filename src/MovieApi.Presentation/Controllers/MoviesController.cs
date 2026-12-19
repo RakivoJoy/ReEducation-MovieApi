@@ -238,7 +238,6 @@ public partial class MoviesController(IServiceManager services, ILogger<MoviesCo
     [HttpPatch("{id:int}")]
     [MapToApiVersion(1.0)]
     [Consumes(MoviePatchContract.MediaType)]
-    [Authorize(Policy = CatalogAuthorization.ApiEditorPolicy)]
     [ProducesResponseType(typeof(void), 204)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]

@@ -6,7 +6,6 @@ namespace MovieApi.Security;
 public static class CatalogAuthorization
 {
     public const string BrowserEditorPolicy = "BrowserCatalogEditor";
-    public const string ApiEditorPolicy = "ApiCatalogEditor";
     public const string PermissionClaim = "permission";
     public const string Write = "catalog.write";
     public const string DeleteMovie = "movies.delete";

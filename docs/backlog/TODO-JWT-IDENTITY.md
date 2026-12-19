@@ -73,7 +73,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Done |
 | ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | In progress |
 | AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Done |
-| AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Blocked |
+| AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | In progress |
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Blocked |
 | AUTH-04 | Align Blazor permission checks | 7 | 9 | 8 | 504 | Blocked |
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Blocked |

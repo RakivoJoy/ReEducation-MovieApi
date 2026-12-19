@@ -70,9 +70,6 @@ foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "Br
 }
 
 authorization.AddPermissions(cookieScheme);
-authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
-    .AddAuthenticationSchemes(cookieScheme)
-    .RequireAuthenticatedUser().RequireClaim(CatalogAuthorization.PermissionClaim, CatalogAuthorization.Write));
 
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
     .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
