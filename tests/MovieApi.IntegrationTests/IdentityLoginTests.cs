@@ -27,16 +27,22 @@ namespace MovieApi.IntegrationTests;
 /// <summary>
 /// Exercises the browser session against the real Identity store and server-side form policies.
 /// </summary>
-public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001",
+    Justification = "xUnit v2 awaits IAsyncLifetime.DisposeAsync after each case to release the host and database.")]
+public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>, IAsyncLifetime
 {
-    [Theory]
-    [InlineData("User", HttpStatusCode.Forbidden, HttpStatusCode.Forbidden)]
-    [InlineData("Moderator", HttpStatusCode.OK, HttpStatusCode.Forbidden)]
-    [InlineData("Admin", HttpStatusCode.OK, HttpStatusCode.OK)]
-    public async Task BrowserChecksPermissionsAndRejectsCookieForApi(string role, HttpStatusCode edit, HttpStatusCode delete)
+    // xUnit creates a new instance per case. Each login gets an independent cookie jar and database.
+    private SqlServerTestDatabase database = null!;
+    private readonly string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)) + "aZ7!";
+    private readonly IdentityUser user = new("example");
+    private WebApplicationFactory<Program> app = null!;
+    private HttpClient client = null!;
+    private string path = null!;
+
+    public async Task InitializeAsync()
     {
-        await using var database = new SqlServerTestDatabase();
-        using var app = factory.WithWebHostBuilder(builder =>
+        database = new SqlServerTestDatabase();
+        app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:MovieApi", database.ConnectionString);
             builder.UseSetting("AuthMode", "Identity");
@@ -51,40 +57,117 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         await services.GetRequiredService<AccountRoles>().SeedAsync();
         await LocalIssuer.RegisterSwaggerAsync(services);
         var users = services.GetRequiredService<UserManager<IdentityUser>>();
-        var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)) + "aZ7!";
-        var user = new IdentityUser("example");
         Assert.True((await users.CreateAsync(user, password)).Succeeded);
-        Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
-        using var client = CreateClient(app, false);
-        var path = $"/movies/{movie.Id}";
+        client = CreateClient(app, false);
+        path = $"/movies/{movie.Id}";
+    }
 
+    public async Task DisposeAsync()
+    {
+        client?.Dispose();
+        if (app is not null)
+            await app.DisposeAsync();
+        if (database is not null)
+            await database.DisposeAsync();
+    }
+
+    private async Task SignInAsync(string role)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var account = (await users.FindByIdAsync(user.Id))!;
+        Assert.True((await users.AddToRoleAsync(account, role)).Succeeded);
         var login = await client.GetStringAsync("/account/login");
-        Assert.DoesNotContain("Sign in as local editor", login);
-        using var rejected = await client.PostAsync("/account/sign-in", null);
-        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
         using var response = await LoginAsync(client, login, password);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        var page = await client.GetStringAsync(path);
+    }
 
+    [Theory]
+    [InlineData("User", HttpStatusCode.Forbidden, HttpStatusCode.Forbidden)]
+    [InlineData("Moderator", HttpStatusCode.OK, HttpStatusCode.Forbidden)]
+    [InlineData("Admin", HttpStatusCode.OK, HttpStatusCode.OK)]
+    public async Task BrowserControlsMatchServerPermissions(string role, HttpStatusCode edit, HttpStatusCode delete)
+    {
+        // Arrange
+        await SignInAsync(role);
+
+        // Act. Direct navigation exercises the server even when Blazor hides a link.
+        var page = await client.GetStringAsync(path);
+        using var movieEdit = await client.GetAsync(path + "/edit");
+        using var castEdit = await client.GetAsync(path + "/cast/edit");
+        using var movieDelete = await client.GetAsync(path + "/delete");
+
+        // Assert
         Assert.Contains("example", page);
         Assert.Equal(edit == HttpStatusCode.OK, page.Contains("Edit movie", StringComparison.Ordinal));
         Assert.Equal(delete == HttpStatusCode.OK, page.Contains("Delete movie", StringComparison.Ordinal));
-        Assert.Equal(edit, (await client.GetAsync(path + "/edit")).StatusCode);
-        Assert.Equal(edit, (await client.GetAsync(path + "/cast/edit")).StatusCode);
-        Assert.Equal(delete, (await client.GetAsync(path + "/delete")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.DeleteAsync("/api" + path)).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync("/account/sign-out", null)).StatusCode);
+        Assert.Equal(edit, movieEdit.StatusCode);
+        Assert.Equal(edit, castEdit.StatusCode);
+        Assert.Equal(delete, movieDelete.StatusCode);
+    }
 
-        using var api = CreateClient(app, false);
+    [Fact]
+    public async Task AdminCookieAloneCannotAuthorizeApiWrites()
+    {
+        // Arrange. Admin can delete movies, so a rejection isolates the credential type.
+        await SignInAsync("Admin");
+
+        // Act
+        using var response = await client.DeleteAsync("/api" + path);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task SessionChangesRequireAntiforgeryTokens()
+    {
+        // Arrange
+        var login = await client.GetStringAsync("/account/login");
+
+        // Act
+        using var signIn = await client.PostAsync("/account/sign-in", null);
+        await SignInAsync("User");
+        using var signOut = await client.PostAsync("/account/sign-out", null);
+
+        // Assert
+        Assert.DoesNotContain("Sign in as local editor", login);
+        Assert.Equal(HttpStatusCode.BadRequest, signIn.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, signOut.StatusCode);
+    }
+
+    [Fact]
+    public async Task SwaggerReceivesShortLivedApiTokenWithoutSecurityStamp()
+    {
+        // Arrange
+        await SignInAsync("User");
+
+        // Act
         var token = await GetAccessTokenAsync(client);
+
+        // Assert. Identity's security stamp must stay on the server.
         var jwt = new JsonWebToken(token);
         Assert.Equal("at+jwt", jwt.Typ);
         Assert.Contains("movie-api", jwt.Audiences);
         Assert.Equal(TimeSpan.FromMinutes(5), jwt.ValidTo - jwt.IssuedAt);
         Assert.DoesNotContain(jwt.Claims, claim => claim.Type.Contains("SecurityStamp", StringComparison.Ordinal));
-        var settings = services.GetRequiredService<IOptionsMonitor<OpenIddictServerOptions>>().CurrentValue;
+    }
+
+    [Theory]
+    [InlineData("issuer")]
+    [InlineData("audience")]
+    [InlineData("expired")]
+    [InlineData("identity")]
+    [InlineData("practice")]
+    public async Task ApiRejectsInvalidCredentials(string scenario)
+    {
+        // Arrange. Vary one token property at a time using this host's issuer and credentials.
+        await SignInAsync("Admin");
+        using var api = CreateClient(app, false);
+        var jwt = new JsonWebToken(await GetAccessTokenAsync(client));
+        var settings = app.Services.GetRequiredService<IOptionsMonitor<OpenIddictServerOptions>>().CurrentValue;
         var now = DateTime.UtcNow;
-        string InvalidToken(string scenario) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        var invalidToken = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = scenario == "issuer" ? "https://other.invalid/" : jwt.Issuer,
             Audience = scenario == "audience" ? "swagger" : "movie-api",
@@ -96,53 +179,119 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
                 : settings.SigningCredentials[0],
             Claims = new Dictionary<string, object> { ["sub"] = user.Id }
         });
-        foreach (var scenario in new[] { "issuer", "audience", "expired", "identity", "practice" })
-        {
-            api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", InvalidToken(scenario));
-            Assert.Equal(HttpStatusCode.Unauthorized, (await api.DeleteAsync("/api/movies/99999")).StatusCode);
-        }
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        var expectedEdit = role == "User" ? HttpStatusCode.Forbidden : HttpStatusCode.UnsupportedMediaType;
+        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", invalidToken);
+
+        // Act
+        using var response = await api.DeleteAsync("/api/movies/99999");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("User")]
+    [InlineData("Moderator")]
+    [InlineData("Admin")]
+    public async Task AccessTokenEnforcesPermissionsAcrossCatalogRoutes(string role)
+    {
+        // Arrange
+        await SignInAsync(role);
+        using var api = CreateClient(app, false);
+        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
+        using var patch = new StringContent("[]", null, "application/json-patch+json");
+        var writes = new Dictionary<string, HttpStatusCode>();
+
+        // Act. Invalid bodies and absent records exercise authorization without modifying the catalog.
         foreach (var endpoint in new[] { "/api/movies", "/api/v1/movies", "/api/v2/movies",
             "/api/actors", "/api/movies/1/actors/2" })
         {
-            using var invalid = await api.PostAsync(endpoint, null);
-            Assert.Equal(expectedEdit, invalid.StatusCode);
+            using var response = await api.PostAsync(endpoint, null);
+            writes.Add(endpoint, response.StatusCode);
         }
         foreach (var endpoint in new[] { "/api/movies/1", "/api/actors/1" })
-            Assert.Equal(expectedEdit, (await api.PutAsync(endpoint, null)).StatusCode);
-        using var patch = new StringContent("[]", null, "application/json-patch+json");
-        Assert.Equal(role == "User" ? HttpStatusCode.Forbidden : HttpStatusCode.BadRequest,
-            (await api.PatchAsync("/api/movies/1", patch)).StatusCode);
-        Assert.Equal(role == "Admin" ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden,
-            (await api.DeleteAsync("/api/movies/99999")).StatusCode);
-        Assert.Equal(HttpStatusCode.UnsupportedMediaType, (await api.PostAsync("/api/movies/1/reviews", null)).StatusCode);
-        Assert.Equal(role == "User" ? HttpStatusCode.Forbidden : HttpStatusCode.NotFound,
-            (await api.DeleteAsync("/api/reviews/99999")).StatusCode);
+        {
+            using var response = await api.PutAsync(endpoint, null);
+            writes.Add(endpoint, response.StatusCode);
+        }
+        using var edit = await api.PatchAsync("/api/movies/1", patch);
+        using var delete = await api.DeleteAsync("/api/movies/99999");
+        using var review = await api.PostAsync("/api/movies/1/reviews", null);
+        using var moderate = await api.DeleteAsync("/api/reviews/99999");
 
-        Assert.True((await users.RemoveFromRoleAsync(user, role)).Succeeded);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(path + "/edit")).StatusCode);
-        // An issued access token keeps its claims until expiry. A fresh code exchange reads current grants.
-        Assert.Equal(HttpStatusCode.UnsupportedMediaType, (await api.PostAsync("/api/movies/1/reviews", null)).StatusCode);
+        // Assert. Only authorized requests reach body validation (400/415) or record lookup (404).
+        var expectedEdit = role == "User" ? HttpStatusCode.Forbidden : HttpStatusCode.UnsupportedMediaType;
+        Assert.All(writes, write => Assert.Equal(expectedEdit, write.Value));
+        Assert.Equal(role == "User" ? HttpStatusCode.Forbidden : HttpStatusCode.BadRequest, edit.StatusCode);
+        Assert.Equal(role == "Admin" ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden, delete.StatusCode);
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, review.StatusCode);
+        Assert.Equal(role == "User" ? HttpStatusCode.Forbidden : HttpStatusCode.NotFound, moderate.StatusCode);
+    }
+
+    [Fact]
+    public async Task RoleRemovalChangesBrowserAndFreshTokenPermissions()
+    {
+        // Arrange
+        await SignInAsync("Moderator");
+        using var api = CreateClient(app, false);
         api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
-        Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsync("/api/movies/1/reviews", null)).StatusCode);
-        using var form = AntiforgeryForm(await client.GetStringAsync(path));
-        Assert.Equal(HttpStatusCode.Redirect, (await client.PostAsync("/account/sign-out", form)).StatusCode);
-        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync(path + "/edit")).StatusCode);
+        await using var scope = app.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var account = (await users.FindByIdAsync(user.Id))!;
 
-        var anonymous = await client.GetStringAsync("/account/login");
+        // Act
+        var removal = await users.RemoveFromRoleAsync(account, "Moderator");
+        using var browser = await client.GetAsync(path + "/edit");
+        using var original = await api.PostAsync("/api/movies/1/reviews", null);
+        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
+        using var fresh = await api.PostAsync("/api/movies/1/reviews", null);
+
+        // Assert. An issued JWT retains its claims until expiry. The browser rechecks every request.
+        Assert.True(removal.Succeeded);
+        Assert.Equal(HttpStatusCode.Forbidden, browser.StatusCode);
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, original.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, fresh.StatusCode);
+    }
+
+    [Fact]
+    public async Task SignOutRequiresFreshLoginForProtectedPages()
+    {
+        // Arrange
+        await SignInAsync("Moderator");
+        using var form = AntiforgeryForm(await client.GetStringAsync(path));
+
+        // Act
+        using var logout = await client.PostAsync("/account/sign-out", form);
+        using var edit = await client.GetAsync(path + "/edit");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, edit.StatusCode);
+    }
+
+    [Fact]
+    public async Task FiveFailedAttemptsLockOutTheCorrectPassword()
+    {
+        // Arrange
+        var login = await client.GetStringAsync("/account/login");
+        var attempts = new List<HttpStatusCode>();
+
+        // Act
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            using var failed = await LoginAsync(client, anonymous, "wrong");
-            Assert.Equal(HttpStatusCode.Redirect, failed.StatusCode);
+            using var failed = await LoginAsync(client, login, "wrong");
+            attempts.Add(failed.StatusCode);
         }
-        using var locked = await LoginAsync(client, anonymous, password);
+        using var locked = await LoginAsync(client, login, password);
+
+        // Assert
+        Assert.All(attempts, status => Assert.Equal(HttpStatusCode.Redirect, status));
         Assert.Contains("failed", locked.Headers.Location?.OriginalString);
     }
 
     private static async Task<string> GetAccessTokenAsync(HttpClient client)
     {
         const string callback = "https://localhost:7062/swagger/oauth2-redirect.html";
+        // PKCE sends the challenge first and proves possession of the verifier during exchange.
         var verifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         var challenge = WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
         var url = QueryHelpers.AddQueryString("/connect/authorize", new Dictionary<string, string?>
@@ -178,6 +327,7 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
             ["__RequestVerificationToken"] = ReadAntiforgeryToken(html),
             ["username"] = "example",
             ["password"] = password,
+            // A submitted role must never override the role assigned by Identity.
             ["role"] = "Admin"
         });
         return await client.PostAsync("/account/sign-in", form);

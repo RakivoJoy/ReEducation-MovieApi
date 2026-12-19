@@ -29,6 +29,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
     private string Token(string scenario, params string[] permissions)
     {
         var now = DateTime.UtcNow;
+        // Keep the Moderator role constant so only the supplied permissions can grant access.
         var signingKey = scenario == "signature" ? RandomNumberGenerator.GetBytes(32) : key;
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
@@ -51,6 +52,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
     [InlineData("valid")]
     public async Task PatchValidatesLocalToken(string scenario)
     {
+        // Arrange
         using var app = LocalApp();
         using var client = MovieApiTestHost.CreateClient(app);
         if (scenario != "missing")
@@ -59,19 +61,25 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
+        // Act
         using var response = await client.PatchAsync("/api/movies/1", new StringContent("[]", null, "application/json-patch+json"));
 
+        // Assert
+        // A valid token with no write grant authenticates (403). Invalid credentials fail earlier (401).
         Assert.Equal(scenario == "valid" ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
     public async Task EntraRejectsLocalToken()
     {
+        // Arrange
         using var client = MovieApiTestHost.CreateClient(factory);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token("valid"));
 
+        // Act
         using var response = await client.PatchAsync("/api/movies/1", null);
 
+        // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
@@ -89,6 +97,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
     [InlineData("DELETE", "/api/movies/1", "movies.delete")]
     public async Task WritesRequireTheSpecificPermission(string method, string path, string required)
     {
+        // Arrange
         await using var database = new SqlServerTestDatabase();
         using var app = LocalApp().WithWebHostBuilder(builder =>
             builder.UseSetting("ConnectionStrings:MovieApi", database.ConnectionString));
@@ -100,13 +109,17 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
 
         foreach (var permissions in grants)
         {
+            // Arrange each permission set against the same disposable catalog.
             using var request = new HttpRequestMessage(new HttpMethod(method), path);
             if (method == "PATCH")
                 request.Content = new StringContent("[]", null, "application/json-patch+json");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token("valid", permissions));
 
+            // Act
             using var response = await client.SendAsync(request);
 
+            // Assert. Empty bodies and missing records let us detect when authorization passed
+            // without having to create valid data for every controller action.
             if (Array.IndexOf(permissions, required) < 0)
                 Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             else
@@ -118,6 +131,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
     [Fact]
     public async Task DeniedDeletePreservesAPubliclyReadableMovie()
     {
+        // Arrange
         await using var database = new SqlServerTestDatabase();
         using var app = LocalApp().WithWebHostBuilder(builder =>
             builder.UseSetting("ConnectionStrings:MovieApi", database.ConnectionString));
@@ -127,12 +141,14 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
         using var client = MovieApiTestHost.CreateClient(app);
         var path = $"/api/movies/{movie.Id}";
 
+        // Act
         using var anonymous = await client.DeleteAsync(path);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token("valid", "catalog.write"));
         using var denied = await client.DeleteAsync(path);
         client.DefaultRequestHeaders.Authorization = null;
         using var read = await client.GetAsync(path);
 
+        // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
@@ -143,11 +159,14 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
     [InlineData("v2")]
     public async Task SwaggerRequiresBearerOnlyForWrites(string version)
     {
+        // Arrange
         using var app = LocalApp();
         using var client = MovieApiTestHost.CreateClient(app);
 
+        // Act
         using var document = System.Text.Json.JsonDocument.Parse(await client.GetStringAsync($"/openapi/{version}.json"));
 
+        // Assert
         var root = document.RootElement;
         var scheme = root.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
         Assert.Equal("bearer", scheme.GetProperty("scheme").GetString());
@@ -167,6 +186,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
                     Assert.True(operation.Value.GetProperty("security")[0].TryGetProperty("Bearer", out _));
                     if (operation.Name == "patch")
                     {
+                        // Swagger must use JSON Patch or the server rejects the request with 415.
                         var content = operation.Value.GetProperty("requestBody").GetProperty("content");
                         Assert.Equal("application/json-patch+json", Assert.Single(content.EnumerateObject()).Name);
                     }
@@ -174,6 +194,7 @@ public class LocalJwtTests(WebApplicationFactory<Program> factory) : IClassFixtu
                 }
             }
         }
+        // Prevent an empty or incomplete document from passing the loop above.
         Assert.True(writes > 0 && reads > 0);
     }
 }
