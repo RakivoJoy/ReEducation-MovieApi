@@ -35,22 +35,25 @@ builder.Services.AddRazorComponents()
 
 var authMode = builder.Configuration["AuthMode"] ?? "Entra";
 var practice = authMode == "Practice" && builder.Environment.IsDevelopment();
-if (!practice && authMode != "Entra")
+var localIdentity = authMode == "Identity" && builder.Environment.IsDevelopment();
+var localPermissions = practice || localIdentity;
+if (!localPermissions && authMode != "Entra")
 {
     throw new InvalidOperationException("Unsupported authentication mode for this environment.");
 }
 
-var developmentSignIn = new DevelopmentEditorSignIn(builder.Environment.IsDevelopment()
+var developmentSignIn = new DevelopmentEditorSignIn(!localPermissions && builder.Environment.IsDevelopment()
     && builder.Configuration.GetValue<bool>("DevelopmentAuth:Enabled"));
 builder.Services.AddSingleton(developmentSignIn);
 
 var entraWeb = builder.Configuration.GetSection("EntraWeb");
-var webSignInConfigured = !developmentSignIn.Enabled
+var webSignInConfigured = !localPermissions && !developmentSignIn.Enabled
     && Guid.TryParse(entraWeb["TenantId"], out var webTenantId)
     && webTenantId != Guid.Empty
     && Guid.TryParse(entraWeb["ClientId"], out var webClientId)
     && webClientId != Guid.Empty;
-var authentication = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme);
+var cookieScheme = localIdentity ? IdentityConstants.ApplicationScheme : CookieAuthenticationDefaults.AuthenticationScheme;
+var authentication = builder.Services.AddAuthentication(cookieScheme);
 if (webSignInConfigured)
 {
     // OIDC validates the identity at sign-in. A protected cookie carries the session on later requests.
@@ -71,17 +74,19 @@ if (webSignInConfigured)
 else
 {
     // The browser uses the cookie handler for public browsing and optional development sign-in.
-    authentication.AddCookie();
+    authentication.AddCookie(cookieScheme);
 }
 
-builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+builder.Services.Configure<CookieAuthenticationOptions>(cookieScheme, options =>
 {
-    options.Cookie.Name = "__Host-MovieApi";
+    options.Cookie.Name = localIdentity ? "__Host-MovieApiIdentity" : "__Host-MovieApi";
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.Path = "/";
-    options.LoginPath = "/account/sign-in";
+    options.LoginPath = localIdentity ? "/account/login" : "/account/sign-in";
+    if (localIdentity)
+        options.Events.OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync;
     var validatePrincipal = options.Events.OnValidatePrincipal;
     options.Events.OnValidatePrincipal = async context =>
     {
@@ -99,7 +104,7 @@ builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefa
     {
         // A signed-in viewer can authenticate successfully and still lack editor access.
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        return context.Response.WriteAsync("Editor access is required.");
+        return context.Response.WriteAsync(localIdentity ? "Permission denied." : "Editor access is required.");
     };
 });
 
@@ -128,7 +133,7 @@ if (practice)
         };
     });
 }
-else
+else if (!localIdentity)
 {
     authentication.AddJwtBearer(options =>
     {
@@ -146,17 +151,28 @@ else
     });
 }
 
-// The browser policy requires a valid session cookie with the catalog editor role.
-var authorization = builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(CatalogAuthorization.BrowserEditorPolicy, policy => policy
-        .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
-        .RequireAuthenticatedUser()
-        .RequireRole(CatalogAuthorization.EditorRole));
-if (practice)
+var authorization = builder.Services.AddAuthorizationBuilder();
+foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "BrowserDeleteMovie" })
 {
-    authorization.AddPermissions(JwtBearerDefaults.AuthenticationScheme);
+    authorization.AddPolicy(policyName, policy =>
+    {
+        policy.AddAuthenticationSchemes(cookieScheme).RequireAuthenticatedUser();
+        if (localIdentity)
+            policy.RequireClaim("permission", policyName == "BrowserDeleteMovie"
+                ? CatalogPermissions.DeleteMovie : CatalogPermissions.Write);
+        else
+            policy.RequireRole(CatalogAuthorization.EditorRole);
+    });
+}
+
+if (localPermissions)
+{
+    var scheme = localIdentity
+        ? OpenIddict.Validation.AspNetCore.OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
+        : JwtBearerDefaults.AuthenticationScheme;
+    authorization.AddPermissions(scheme);
     authorization.AddPolicy(CatalogAuthorization.ApiEditorPolicy, policy => policy
-        .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+        .AddAuthenticationSchemes(scheme)
         .RequireAuthenticatedUser().RequireClaim("permission", CatalogPermissions.Write));
 }
 else
@@ -195,9 +211,15 @@ builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IActorRepository, ActorRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddIdentityCore<IdentityUser>()
+var accounts = builder.Services.AddIdentityCore<IdentityUser>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<AccountDbContext>();
+if (localIdentity)
+{
+    accounts.AddSignInManager();
+    builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
+    builder.Services.AddLocalIssuer();
+}
 builder.Services.AddScoped<AccountRoles>();
 builder.Services.AddScoped<AccountProvisioner>();
 builder.Services.AddDbContext<AccountDbContext>((services, options) =>
@@ -271,10 +293,14 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 var controllers = app.MapControllers();
-if (practice)
+if (localPermissions)
     controllers.RequireCatalogPermissions();
 // The return URL is fixed by the app so a sign-in request cannot redirect to an external site.
-if (developmentSignIn.Enabled)
+if (localIdentity)
+{
+    app.MapLocalSignIn();
+}
+else if (developmentSignIn.Enabled)
 {
     // A cookie challenge sends an anonymous browser to the catalog, where it can submit the local sign-in form.
     app.MapGet("/account/sign-in", () => Results.Redirect("/movies")).ExcludeFromDescription();
@@ -305,7 +331,7 @@ app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antifo
     // Clear the local cookie first, then end the remote session when Entra is configured.
     string[] schemes = webSignInConfigured
         ? [CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme]
-        : [CookieAuthenticationDefaults.AuthenticationScheme];
+        : [cookieScheme];
     return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, schemes);
 }).RequireAuthorization().ExcludeFromDescription();
 // Discover the component routes in this assembly and render App as their shared HTML document.

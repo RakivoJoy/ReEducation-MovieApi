@@ -28,6 +28,7 @@
     <PackageReference Include="Microsoft.Identity.Web" Version="4.18.0" />
     <PackageReference Include="OpenIddict.Server.AspNetCore" Version="7.10.1" />
     <PackageReference Include="OpenIddict.Validation.AspNetCore" Version="7.10.1" />
+    <PackageReference Include="OpenIddict.Validation.ServerIntegration" Version="7.10.1" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" Version="7.10.1" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>

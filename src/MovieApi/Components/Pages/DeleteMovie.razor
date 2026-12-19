@@ -1,5 +1,5 @@
 @page "/movies/{Id:int}/delete"
-@attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@attribute [Authorize(Policy = "BrowserDeleteMovie")]
 @using MovieApi.DTOs
 @using MovieApi.Service.Contracts
 @inject IMovieService Movies

@@ -1,3 +1,4 @@
+@inject IAuthorizationService Authorization
 @* The route matches integer IDs and supplies the value to the Id parameter. *@
 @page "/movies/{Id:int}"
 @using MovieApi.DTOs
@@ -18,11 +19,14 @@ else
     <h1>@movie.Title</h1>
     <p>@movie.Year · @string.Join(", ", movie.Genres) · @movie.Duration minutes</p>
     <p>Content rating: @(movie.ContentRating ?? "Unrated")</p>
-    @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
+    @if (canEdit)
     {
         <p>
             <a href="@($"/movies/{movie.Id}/edit")">Edit movie</a>
-            <a href="@($"/movies/{movie.Id}/delete")">Delete movie</a>
+            @if (canDelete)
+            {
+                <a href="@($"/movies/{movie.Id}/delete")">Delete movie</a>
+            }
         </p>
     }
 
@@ -34,7 +38,7 @@ else
     }
 
     <h2>Cast</h2>
-    @if (RequestContext.User.IsInRole(CatalogAuthorization.EditorRole))
+    @if (canEdit)
     {
         <p><a href="@($"/movies/{movie.Id}/cast/edit")">Edit cast</a></p>
     }
@@ -69,6 +73,15 @@ else
 }
 
 @code {
+    private bool canEdit;
+    private bool canDelete;
+
+    protected override async Task OnInitializedAsync()
+    {
+        canEdit = (await Authorization.AuthorizeAsync(RequestContext.User, CatalogAuthorization.BrowserEditorPolicy)).Succeeded;
+        canDelete = (await Authorization.AuthorizeAsync(RequestContext.User, "BrowserDeleteMovie")).Succeeded;
+    }
+
     private MovieDetailDto? movie;
 
     // Components receive route values through parameters.

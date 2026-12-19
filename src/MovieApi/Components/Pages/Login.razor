@@ -1,0 +1,31 @@
+@page "/account/login"
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+<PageTitle>Sign in</PageTitle>
+@if (Configuration["AuthMode"] == "Identity")
+{
+    <h1>Sign in</h1>
+    @if (Failed)
+    {
+        <p role="alert">Sign-in failed. Check your credentials or try again later.</p>
+    }
+    <form method="post" action="/account/sign-in">
+        <AntiforgeryToken />
+        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+        <p><label>Username <input name="username" autocomplete="username" required /></label></p>
+        <p><label>Password <input type="password" name="password" autocomplete="current-password" required /></label></p>
+        <button type="submit">Sign in</button>
+    </form>
+}
+else
+{
+    <a href="/account/sign-in">Continue to sign in</a>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Failed { get; set; }
+}
