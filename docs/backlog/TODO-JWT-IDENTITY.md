@@ -91,10 +91,13 @@ After JWT-04 verification, use the existing SQL Server and EF Core stack for ID-
 
 ### ID-02 Provision teacher accounts and private Admin
 
-After ID-01, separate repeatable demo setup from private administration.
+After ID-01, seed all three Identity accounts in the isolated SQL Server database before Blazor verification. Keep teacher and administrator provisioning independent.
 
 **Acceptance criteria**
 
+- [ ] Create separate local files for ID-02 under the owner's private configuration directory outside the repository and web root. Use `teachers.json` for the two demo logins and `admin.json` for the owner alone. Restrict file access to the owner, generate distinct passwords and never overwrite existing credentials.
+- [ ] Run separate explicit seed commands using UserManager and fixed role assignments. Verify missing or invalid input stops the affected command. Confirm all three accounts can authenticate after restart without loading the files.
+- [ ] Never commit provisioning files. Verify Git, build and publish outputs, logs and test evidence exclude credentials. Document private setup, rotation and removal of the local files without including values.
 - [ ] Only an explicitly enabled isolated demo creates testuser and testmoderator. Read passwords from protected configuration. Verify hashed storage, successful logins and repeat setup without resets or duplicate assignments.
 - [ ] Provision a private database-backed Admin separately. Test that demo setup cannot create or modify Admin, bind to an existing privileged account or grant elevated roles through request fields. No shared Admin credentials or public role selection.
 
