@@ -26,7 +26,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        canEdit = (await Authorization.AuthorizeAsync(RequestContext.User, CatalogAuthorization.BrowserEditorPolicy)).Succeeded;
+        canEdit = (await Authorization.AuthorizeAsync(RequestContext.User, CatalogAuthorization.Write)).Succeeded;
     }
 
     // The renderer passes the current HTTP request down to child components.

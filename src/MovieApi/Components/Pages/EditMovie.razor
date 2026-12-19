@@ -1,5 +1,5 @@
 @page "/movies/{Id:int}/edit"
-@attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@attribute [Authorize(Policy = CatalogAuthorization.Write)]
 @using MovieApi.DTOs
 @using MovieApi.Service.Contracts
 @inject IMovieService Movies
