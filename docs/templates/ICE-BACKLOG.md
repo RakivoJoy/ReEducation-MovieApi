@@ -28,5 +28,15 @@ Use **Ready** for work that can start, **In progress** for active work, **Blocke
 
 - [ ] [Describe an observable result and how to verify it.]
 
+#### Manual checkpoint verification
+
+For a manual checkpoint, include the instructions in the ticket before handing it to the developer. Omit this section for other tickets.
+
+1. [State the learning goal and ask the developer to predict the result.]
+2. [List prerequisites, safe test data, accounts, exact setup commands and starting URL. Keep credentials private.]
+3. [Give numbered actions, concrete inputs and expected observable results for successful and denied or invalid cases.]
+4. [Explain how to clean up or reset the test data and repeat the exercise.]
+5. [Specify what evidence and feedback to record, what work is paused and whose approval resumes it.]
+
 **Completion**  
 [Record the verification and link to the implementation when available.]
