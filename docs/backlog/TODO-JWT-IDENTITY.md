@@ -63,7 +63,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-04 | Review the combined Blazor and JWT demo | 10 | 8 | 6 | 480 | Done |
 | JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Done |
 | JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Done |
-| JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Blocked |
+| JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | In progress |
 | JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | Blocked |
 | ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Blocked |
 | ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | Blocked |
@@ -147,7 +147,7 @@ After JWT-04 verification, use the existing SQL Server and EF Core stack for ID-
 - [x] Apply migrations to clean and populated test databases. Confirm existing catalog data survives and rollback is documented.
 - [x] Seed roles and cumulative claims idempotently through Identity managers. Verify effective principals match the JWT matrix after two runs, including every Moderator permission on Admin.
 
-**Completion** — Clean and populated SQL Server migration checks and repeated role seeding passed. See [ADR 06](../ADR/ADR-06-Identity-Storage.md).
+**Completion** — Clean and populated SQL Server migration checks and repeated role seeding passed. See ADR 06 (combined snapshot).
 
 ### ID-02 Provision teacher accounts and private Admin
 
@@ -161,7 +161,7 @@ After ID-01, seed all three Identity accounts in the isolated SQL Server databas
 - [x] Only an explicitly enabled isolated demo creates testuser and testmoderator. Read passwords from protected configuration. Verify hashed storage, successful logins and repeat setup without resets or duplicate assignments.
 - [x] Provision a private database-backed Admin separately. Test that demo setup cannot create or modify Admin, bind to an existing privileged account or grant elevated roles through request fields. No shared Admin credentials or public role selection.
 
-**Completion** — Verified owner-only files outside Git, build and publish outputs. Both seed commands succeeded twice in MovieApiAuthDemo. Four account tests passed including invalid credentials input and privilege conflicts. See [private setup](../guides/demo-accounts.md).
+**Completion** — Verified owner-only files outside Git, build and publish outputs. Both seed commands succeeded twice in MovieApiAuthDemo. Four account tests passed including invalid credentials input and privilege conflicts. See private setup (available in the Identity snapshot).
 
 ### ID-03 Connect Identity to browser and API sign-in
 
@@ -173,7 +173,7 @@ After ID-02, document and approve the JWT issuer and client flow before adding d
 - [x] Obtain real API access tokens through the selected flow. Verify issuer, audience, lifetime, signature and effective permissions against the same tests as JWT-03. Reject ID tokens and development tokens.
 - [x] Test failed login, lockout and role removal. Document when existing cookies and JWTs lose access and verify newly issued credentials reflect the change.
 
-**Completion** — Verified the three seeded logins, PKCE and Swagger PATCH in Edge against disposable data. Two consecutive Release runs passed 310 tests with two existing skips. See [launch instructions and session lifetime](../guides/demo-accounts.md).
+**Completion** — Verified the three seeded logins, PKCE and Swagger PATCH in Edge against disposable data. Two consecutive Release runs passed 310 tests with two existing skips. See launch instructions and session lifetime (available in the Identity snapshot).
 
 ### ID-04 Review the combined Blazor and JWT demo
 
@@ -182,7 +182,7 @@ Historical review of the combined implementation at `82b21ae`. The developer con
 #### Manual verification steps
 
 1. **Prepare.** From the repository root, run `git show 2dbbb5c -- tests/MovieApi.IntegrationTests/IdentityLoginTests.cs`. Predict what happens when the same logged-in browser requests an edit page and calls an API without a bearer token. Record your predictions for the four visitors before checking the results below.
-2. **Start.** Run `dotnet run --project src/MovieApi --launch-profile identity-demo`. Use the local MovieApiAuthDemo database only. Accounts are already seeded on the owner's machine. For another installation, follow [private setup](../guides/demo-accounts.md). Open `%LOCALAPPDATA%\MovieApi\Provisioning` in Explorer. Teachers use the two logins in `teachers.json`. Only the owner opens `admin.json`. Never paste secrets into the ticket.
+2. **Start.** Run `dotnet run --project src/MovieApi --launch-profile identity-demo`. Use the local MovieApiAuthDemo database only. Accounts are already seeded on the owner's machine. For another installation, follow private setup (available in the Identity snapshot). Open `%LOCALAPPDATA%\MovieApi\Provisioning` in Explorer. Teachers use the two logins in `teachers.json`. Only the owner opens `admin.json`. Never paste secrets into the ticket.
 3. **Anonymous.** In a private window, visit [Movies](https://localhost:7062/movies). Expect a public list with **Sign in** and no **Add a movie**. Navigate directly to `/movies/create` and expect the login page. In [Swagger UI](https://localhost:7062/swagger/index.html), choose Movie API v1. Use **Try it out** and **Execute** on GET `/api/movies` for 200. Try the PATCH below with any positive ID without authorizing. Expect 401.
 4. **Moderator.** Close all private windows, then open a fresh private session. Sign in as `testmoderator` in Movies. Choose **Add a movie** and create two unique disposable movies, for example `Checkpoint UI 01` and `Checkpoint API 01`, each with year 2020, Drama and 100 minutes. Record the two IDs from the detail URLs. Edit the first runtime to 101 and save. Expect the new runtime and **Edit cast**, with no delete link. Request `/movies/{id}/delete` directly for 403. In Swagger authorize as described below, PATCH the second movie to 102 (204), then DELETE it (403). GET the same movie and verify 102.
 5. **User.** Log out of both clients as described below. Start a fresh session as `testuser`. Verify the catalog and details have no add, edit or delete controls. Direct requests to `/movies/{id}/edit` and `/movies/{id}/delete` must return 403. Authorize in Swagger and try changing the second runtime to 103. Expect 403 and a GET showing 102.
@@ -342,7 +342,7 @@ After ID-10, demonstrate one login and independent server-side authorization and
 
 #### Manual checkpoint verification
 
-1. Predict whether the same browser needs a second login for Swagger. Replay the PR 2 SHA. Follow [demo setup](../guides/demo-accounts.md) for a disposable database. Run `dotnet run --project src/MovieApi --launch-profile identity-demo`. Use the owner's private teacher and admin inputs outside Git.
+1. Predict whether the same browser needs a second login for Swagger. Replay the PR 2 SHA. Follow demo setup (available in the Identity snapshot) for a disposable database. Run `dotnet run --project src/MovieApi --launch-profile identity-demo`. Use the owner's private teacher and admin inputs outside Git.
 2. Open [Movies](https://localhost:7062/movies) and [Swagger](https://localhost:7062/swagger/index.html) in the same private session. Expect anonymous catalog reads to succeed and GET `/api/me` to return 401.
 3. Sign in as testuser through Blazor. Execute GET `/api/me` without authorizing again. Expect User and reviews.create. Check that direct navigation to `/movies/create` returns 403. Sign out and confirm GET `/api/me` returns 401.
 4. Sign in as testmoderator. Create a disposable movie through **Add a movie** with title Cookie checkpoint 01, year 2020, Drama and 100 minutes. Save its ID. In Swagger v1 use the antiforgery header from the setup guide. PATCH that ID with `[{"op":"replace","path":"/duration","value":102}]` (204). Repeat with an invalid header and value 103. Expect rejection and GET showing 102. Restore the header and verify DELETE returns 403.
