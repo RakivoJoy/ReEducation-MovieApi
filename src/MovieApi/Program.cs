@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Security.Claims;
-using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -11,7 +10,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Client;
 using MovieApi.Components;
@@ -27,49 +25,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
-
-var cookieScheme = IdentityConstants.ApplicationScheme;
-var authentication = builder.Services.AddAuthentication(cookieScheme);
-authentication.AddCookie(cookieScheme, options =>
-{
-    options.Cookie.Name = "__Host-MovieApiIdentity";
-    options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-    options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.Path = "/";
-    options.LoginPath = "/account/login";
-    options.Events.OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync;
-    options.Events.OnRedirectToLogin = context =>
-    {
-        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/movies/cast/actors"))
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        else
-            context.Response.Redirect(context.RedirectUri);
-        return Task.CompletedTask;
-    };
-    options.Events.OnRedirectToAccessDenied = context =>
-    {
-        context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        return context.Request.Path.StartsWithSegments("/api")
-            ? Task.CompletedTask
-            : context.Response.WriteAsync("Permission denied.");
-    };
-});
-
-builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
-
-var authorization = builder.Services.AddAuthorizationBuilder();
-foreach (var policyName in new[] { CatalogAuthorization.BrowserEditorPolicy, "BrowserDeleteMovie" })
-{
-    authorization.AddPolicy(policyName, policy =>
-    {
-        policy.AddAuthenticationSchemes(cookieScheme).RequireAuthenticatedUser();
-        policy.RequireClaim(CatalogAuthorization.PermissionClaim, policyName == "BrowserDeleteMovie"
-            ? CatalogAuthorization.DeleteMovie : CatalogAuthorization.Write);
-    });
-}
-
-authorization.AddPermissions(cookieScheme);
 
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
     .AddApplicationPart(typeof(MovieApi.Controllers.MoviesController).Assembly);
@@ -202,7 +157,7 @@ app.MapPost("/account/sign-out", async (HttpContext context, IAntiforgery antifo
         return Results.BadRequest();
     }
 
-    return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, [cookieScheme]);
+    return Results.SignOut(new AuthenticationProperties { RedirectUri = "/movies" }, [IdentityConstants.ApplicationScheme]);
 }).RequireAuthorization().ExcludeFromDescription();
 // Discover the component routes in this assembly and render App as their shared HTML document.
 app.MapStaticAssets();
