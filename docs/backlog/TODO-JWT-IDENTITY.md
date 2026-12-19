@@ -30,7 +30,7 @@ dotnet test -c Release
 
 | Checkpoint | PR link and tested SHA | Automated evidence | Developer observations and decision |
 | --- | --- | --- | --- |
-| JWT-08 | Pending publication | Pending | Pending |
+| JWT-08 | [PR 46](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/46) · [58d74d989fdd3cbb8e69ade85094c4169fe1a68b](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b) | 304 passed, 2 skipped | Pending |
 | ID-11 | Pending publication | Pending | Pending |
 
 When finished, stop the host and return to the original repository. Keep the worktree for repeat checks. Use the profile and instructions in the selected commit. Preserve the recorded snapshot if later commits change the PR. Record feedback against the SHA actually reviewed.
@@ -64,7 +64,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Done |
 | JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Done |
 | JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Done |
-| JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | Blocked |
+| JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | In progress |
 | ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Blocked |
 | ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | Blocked |
 | ID-07 | Use one Identity session for Blazor and the API | 10 | 9 | 6 | 540 | Blocked |
@@ -251,7 +251,7 @@ After JWT-07, compare authentication failures with missing permissions at the pu
 
 **Acceptance criteria**
 
-- [ ] Record the tested SHA, PR link and automated evidence before continuing. Keep the human outcome pending until reported.
+- [x] Record the tested SHA, PR link and automated evidence before continuing. Keep the human outcome pending until reported.
 - [ ] Record the developer's predictions, observed statuses and feedback separately from automated evidence.
 
 #### Manual checkpoint verification
