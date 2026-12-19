@@ -28,7 +28,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
-| ID-04 | Verify teacher access and disable Entra | 10 | 8 | 6 | 480 | Blocked |
+| ID-04 | Run the manual Blazor EALC checkpoint before disabling Entra | 10 | 8 | 6 | 480 | Blocked |
 | ID-05 | Retire unused Entra integration | 5 | 8 | 6 | 240 | Later |
 
 ## Backlog items
@@ -115,12 +115,16 @@ After ID-02, document and approve the JWT issuer and client flow before adding d
 
 **Completion** — Pending.
 
-### ID-04 Verify teacher access and disable Entra
+### ID-04 Run the manual Blazor EALC checkpoint before disabling Entra
 
-After ID-03, repeat the manual exercise with real sign-ins. Keep the switch reversible.
+After ID-03, confirm all three seeded accounts can sign in through Blazor. Pause for the developer to try the isolated demo before changing deployed authentication. Keep the switch reversible.
 
 **Acceptance criteria**
 
+- [ ] Review one red-to-green test and its commit. Predict results for all four visitors. Browse anonymously, then sign in and out through Blazor as testuser, testmoderator and the private Admin in separate sessions. Only the owner tests Admin.
+- [ ] Verify User cannot edit movies, Moderator can edit but cannot delete, and Admin can do both on disposable movies. Check server enforcement as well as visible controls. Confirm sign-out removes access.
+- [ ] In Swagger UI, compare anonymous GET /api/movies with PATCH /api/movies/{id} using no token or an expired token (401), User (403), Moderator and Admin (success). Read back changes. Verify movie DELETE fails for Moderator (403) and succeeds for Admin.
+- [ ] Record predictions, observations, the difference between 401 and 403 and one feedback item without credentials or tokens. Revise the plan as needed and wait for explicit developer approval before switching away from Entra.
 - [ ] Run the full solution suite. On an isolated deployment, verify both teacher accounts through browser and API, failed escalation, private Admin access and anonymous browsing without Entra credentials.
 - [ ] Document setup, reset, teacher walkthrough and rollback without secrets. With deployment approval, select Identity, verify old Entra sessions and tokens no longer grant access and record developer feedback.
 
