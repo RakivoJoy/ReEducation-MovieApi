@@ -24,6 +24,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Ready |
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Blocked |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Blocked |
+| JWT-04 | Run the manual EALC checkpoint | 10 | 9 | 9 | 810 | Blocked |
 
 ## Backlog items
 
@@ -58,5 +59,17 @@ After JWT-02, use named policies for the local JWT configuration. Preserve exist
 
 - [ ] Cover review POST and DELETE, movie POST, PUT, PATCH and DELETE, actor POST and PUT and cast assignment. Test all applicable versioned and legacy routes. Update affected fixtures and API examples.
 - [ ] Table-driven tests verify the matrix, public reads and unchanged data after denial. A valid token with only a Moderator role and no required permission gets 403. Admin passes every Moderator check.
+
+**Completion** — Pending.
+
+### JWT-04 Run the manual EALC checkpoint
+
+After JWT-03, stop before Identity. The developer reviews one red-to-green test and the corresponding commit, then runs the following exercise against disposable data.
+
+**Acceptance criteria**
+
+- [ ] Predict results before sending requests. GET /api/movies anonymously. Repeat a valid PATCH /api/movies/{id} with no token, an expired token and each of the three valid tokens.
+- [ ] Compare observations with a successful read, two 401 responses, User 403 and successful Moderator and Admin edits. Verify each edit by reading the movie. DELETE a disposable movie as Moderator (403), then Admin (success).
+- [ ] Record predictions, observed statuses, explanation of 401 versus 403 and one feedback item without recording tokens. Revise the plan if needed. Wait for explicit developer approval before starting Identity.
 
 **Completion** — Pending.
