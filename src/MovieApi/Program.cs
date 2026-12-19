@@ -199,6 +199,7 @@ builder.Services.AddIdentityCore<IdentityUser>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<AccountDbContext>();
 builder.Services.AddScoped<AccountRoles>();
+builder.Services.AddScoped<AccountProvisioner>();
 builder.Services.AddDbContext<AccountDbContext>((services, options) =>
 {
     var configuration = services.GetRequiredService<IConfiguration>();
@@ -226,6 +227,23 @@ builder.Services.AddOpenApi("v2", options =>
 });
 
 var app = builder.Build();
+
+if (app.Configuration["Provision"] is { } command)
+{
+    if (!app.Environment.IsDevelopment() || command is not ("teachers" or "admin"))
+        throw new InvalidOperationException("Select teachers or admin in Development.");
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var database = scope.ServiceProvider.GetRequiredService<AccountDbContext>();
+    if (database.Database.GetDbConnection().Database != "MovieApiAuthDemo")
+        throw new InvalidOperationException("Provisioning requires the isolated MovieApiAuthDemo database.");
+
+    var file = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MovieApi", "Provisioning", command + ".json");
+    await database.Database.MigrateAsync();
+    await scope.ServiceProvider.GetRequiredService<AccountProvisioner>().SeedAsync(file, command == "admin");
+    return;
+}
 
 app.UseHttpsRedirection();
 
