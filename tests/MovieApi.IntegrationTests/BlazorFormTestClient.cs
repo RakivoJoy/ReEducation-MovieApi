@@ -44,6 +44,8 @@ internal static partial class BlazorFormTestClient
             {
                 claims.Add(new Claim("permission", "catalog.write"));
                 claims.Add(new Claim("permission", "movies.delete"));
+                claims.Add(new Claim("permission", "reviews.create"));
+                claims.Add(new Claim("permission", "reviews.delete"));
             }
 
             var identity = new ClaimsIdentity(claims, scheme, "name", "roles");

@@ -25,7 +25,7 @@ public class MovieWriteApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         await using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = new { title = "Arrival", year = 2016, genres = new[] { "Drama" }, duration = 116 };
 
         // Act
@@ -58,7 +58,7 @@ public class MovieWriteApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         await using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var input = new { title = "Arrival", year = 2016, genres = new[] { "Drama" }, duration = 116, contentRating = rating };
 
@@ -77,7 +77,7 @@ public class MovieWriteApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var request = new MovieCreateDto { Title = "Arrival", Year = 2016, Genres = ["Science fiction"], Duration = 116 };
 
         // Act
@@ -104,7 +104,7 @@ public class MovieWriteApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var uri = method == "POST" ? MoviesRoute : $"{MoviesRoute}/{movie.Id}";
         using var request = new HttpRequestMessage(new HttpMethod(method), uri)
@@ -131,7 +131,7 @@ public class MovieWriteApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var uri = $"{MoviesRoute}/{movie.Id}";
         var request = new MovieUpdateDto { Title = "Updated title", Year = 2017, Genres = ["Drama"], Duration = 120 };
@@ -159,7 +159,7 @@ public class MovieWriteApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var uri = $"{MoviesRoute}/{movie.Id}";
 
@@ -190,7 +190,7 @@ public class MovieWriteApiTests(WebApplicationFactory<Program> factory)
         using var app = await CreateAppAsync(factory, testDatabase, deleteMovie);
         database.Movies.Add(movie);
         await database.SaveChangesAsync();
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movieRoute = $"{MoviesRoute}/{movie.Id}";
 
         // Act

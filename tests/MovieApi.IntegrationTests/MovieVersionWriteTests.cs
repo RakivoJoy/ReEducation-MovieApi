@@ -24,7 +24,7 @@ public class MovieVersionWriteTests(WebApplicationFactory<Program> factory)
         // Arrange. Classroom movie creation accepts anonymous requests.
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         const string title = "Arrival";
         object payload = route == "/api/v2/movies"
             ? new { title, genres = new[] { "Drama" }, release = new { year = 2016, duration = 116 } }
@@ -54,8 +54,7 @@ public class MovieVersionWriteTests(WebApplicationFactory<Program> factory)
     [InlineData("""{"title":"Arrival","genres":["Drama"],"release":{"year":2016,"duration":0}}""")]
     public async Task V2RejectsMissingOrInvalidReleaseInformation(string payload)
     {
-        using var app = factory.WithWebHostBuilder(CatalogTestTokens.ConfigurePractice);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(factory);
         using var content = new StringContent(payload, Encoding.UTF8, "application/json");
 
         using var response = await client.PostAsync("/api/v2/movies", content);
@@ -70,7 +69,7 @@ public class MovieVersionWriteTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var genres = new[] { "Drama" };
         using var first = await client.PostAsJsonAsync("/api/v1/movies",
             new { title = "Arrival", genres, year = 2016, duration = 116 });

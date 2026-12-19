@@ -26,7 +26,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
 
         // Act
@@ -54,7 +54,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         using var set = await SendPatchAsync(editor, movie.Id, """
             [{ "op": "replace", "path": "/contentRating", "value": "PG" }]
@@ -77,23 +77,15 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
-    [InlineData(null, null, false, HttpStatusCode.Unauthorized)]
-    [InlineData("Catalog.Write", "Catalog.Viewer", false, HttpStatusCode.Forbidden)]
-    [InlineData("Catalog.Read", "Catalog.Editor", false, HttpStatusCode.Forbidden)]
-    [InlineData("Catalog.Write", "Catalog.Editor", true, HttpStatusCode.Unauthorized)]
-    public async Task PatchRequiresTheBearerAudienceWriteScopeAndEditorRole(
-        string? scope, string? role, bool wrongAudience, HttpStatusCode expected)
+    [InlineData(null, HttpStatusCode.Unauthorized)]
+    [InlineData(false, HttpStatusCode.Forbidden)]
+    public async Task PatchRequiresAnAuthorizedSession(bool? editor, HttpStatusCode expected)
     {
-        // Arrange
+        // Arrange. Authentication and permissions are checked before antiforgery validation.
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = BlazorFormTestClient.CreateBrowserClient(app, editor);
         var movie = await AddMovieWithRelationsAsync(app);
-        if (scope is not null)
-        {
-            client.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", CatalogTestTokens.Create(scope, role, wrongAudience));
-        }
 
         // Act
         using var response = await SendPatchAsync(client, movie.Id, """
@@ -117,7 +109,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         await using var database = testDatabase.CreateContext();
         var movie = new Movie { Title = "No details", Year = 2025, Duration = 97, Genres = { await FindGenreAsync(database) } };
         database.Movies.Add(movie);
@@ -145,7 +137,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
 
         // Act
         using var response = await SendPatchAsync(editor, int.MaxValue, """
@@ -166,7 +158,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         var movie = await AddMovieWithRelationsAsync(app);
-        using var winner = CreateEditorApiClient(app);
+        using var winner = await CreateAdminApiClientAsync(app);
         var route = $"{MoviesRoute}/{movie.Id}";
         // Stage both changes before the winner saves. The details-only winner must advance
         // the movie version too, so both losing changes roll back together.
@@ -182,7 +174,7 @@ public class MoviePatchApiTests(WebApplicationFactory<Program> factory)
                 }, token);
             response.EnsureSuccessStatusCode();
         }));
-        using var loser = CreateEditorApiClient(racingApp);
+        using var loser = await CreateAdminApiClientAsync(racingApp);
 
         // Act
         using var conflict = await SendPatchAsync(loser, movie.Id, """

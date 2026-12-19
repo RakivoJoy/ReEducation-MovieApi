@@ -27,7 +27,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var reviewsRoute = $"{MoviesRoute}/{movie.Id}/reviews";
         var request = new { ReviewerName = "Robin", Comment = "Engaging", Rating = 4 };
@@ -57,7 +57,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         await using var database = testDatabase.CreateContext();
         var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         database.Movies.Add(movie);
@@ -80,7 +80,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
     {
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var request = new ReviewCreateDto { ReviewerName = "Boundary review", Comment = "Review", Rating = rating };
 
@@ -97,7 +97,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
         // The age-boundary theory also checks the ordinary cap. This case verifies the HTTP Location and Problem Details.
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movieId = await SeedNineReviewsAsync(app, testDatabase);
         var route = $"{MoviesRoute}/{movieId}/reviews";
         var request = new ReviewCreateDto { ReviewerName = "Next reviewer", Comment = "Review", Rating = 4 };
@@ -127,7 +127,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
             services.AddSingleton<TimeProvider>(new FixedReviewClock())));
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(timedFactory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         await using var database = testDatabase.CreateContext();
         var storedMovie = await database.Movies.FindAsync(movie.Id);
@@ -182,8 +182,8 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
                 secondAtSave.TrySetResult();
             }
         }));
-        using var firstClient = CreateEditorApiClient(racingApp);
-        using var secondClient = CreateEditorApiClient(racingApp);
+        using var firstClient = await CreateAdminApiClientAsync(racingApp);
+        using var secondClient = await CreateAdminApiClientAsync(racingApp);
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         var route = $"{MoviesRoute}/{movieId}/reviews";
         var first = firstClient.PostAsJsonAsync(route,
@@ -219,7 +219,7 @@ public class ReviewsApiTests(WebApplicationFactory<Program> factory)
             services.AddSingleton<TimeProvider>(new FixedReviewClock())));
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(timedFactory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         // Seed the state an existing movie can reach when it ages into the lower cap.
         var movieId = await SeedNineReviewsAsync(app, testDatabase, releaseYear: 2005);
         var request = new ReviewCreateDto { ReviewerName = "Extra reviewer", Comment = "Review", Rating = 4 };

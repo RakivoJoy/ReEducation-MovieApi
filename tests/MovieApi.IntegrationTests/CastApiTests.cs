@@ -45,7 +45,7 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
                 await releaseFirst.Task.WaitAsync(token);
             }
         }));
-        using var client = CreateEditorApiClient(racingApp);
+        using var client = await CreateAdminApiClientAsync(racingApp);
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         var route = $"{MoviesRoute}/{movie.Id}/actors";
 
@@ -80,7 +80,7 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         await using var database = testDatabase.CreateContext();
         var movie = await AddMovieWithCastAsync(database, "Drama", castSize);
         var request = new MovieUpdateDto
@@ -118,7 +118,7 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var actor = Assert.Single(movie.Actors);
         if (!existingLink)
@@ -165,7 +165,7 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         using var client = CreateClient(app);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var actor = Assert.Single(movie.Actors);
         var detailsRoute = $"{MoviesRoute}/{movie.Id}{routeSuffix}";
@@ -204,7 +204,7 @@ public class CastApiTests(WebApplicationFactory<Program> factory)
         var movie = new Movie { Title = "Arrival", Year = 2016, Genres = { await FindGenreAsync(database, "Science fiction") }, Duration = 116 };
         database.AddRange(movie, actor);
         await database.SaveChangesAsync();
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
 
         // Act
         using var response = await client.PostAsJsonAsync($"{MoviesRoute}/{movie.Id}/actors/{actor.Id}", new { Role = "Louise" });
