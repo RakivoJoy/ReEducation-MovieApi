@@ -63,7 +63,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-04 | Review the combined Blazor and JWT demo | 10 | 8 | 6 | 480 | Done |
 | JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Done |
 | JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Done |
-| JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | In progress |
+| JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Done |
 | JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | Blocked |
 | ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Blocked |
 | ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | Blocked |
@@ -239,11 +239,11 @@ After JWT-05, make the JWT implementation independently runnable and inspectable
 
 **Acceptance criteria**
 
-- [ ] Verify the practice guide from a clean checkout with an isolated catalog and locally generated credentials. Include a working movie creation example and no reusable secrets.
-- [ ] Run the Release suite. Open PR 1 and record the actual URL, base, full tested head SHA and immutable source link. Verify the teacher can inspect the code with existing repository access. Do not change visibility.
-- [ ] Keep the reviewed JWT commit reachable after subsequent changes. A local branch or draft description alone cannot unlock removal.
+- [x] Verify the practice guide from a clean checkout with an isolated catalog and locally generated credentials. Include a working movie creation example and no reusable secrets.
+- [x] Run the Release suite. Open PR 1 and record the actual URL, base, full tested head SHA and immutable source link. Verify the teacher can inspect the code with existing repository access. Do not change visibility.
+- [x] Keep the reviewed JWT commit reachable after subsequent changes. A local branch or draft description alone cannot unlock removal.
 
-**Completion** — Pending.
+**Completion** — [PR 46](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/46) targets main. Verified public repository and tested source at 58d74d989fdd3cbb8e69ade85094c4169fe1a68b. Clean checkout passed 304 tests with two skips.
 
 ### JWT-08 Checkpoint 1 — Review JWT authorization
 
