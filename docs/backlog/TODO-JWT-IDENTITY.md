@@ -26,6 +26,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Blocked |
 | JWT-04 | Run the manual EALC checkpoint | 10 | 9 | 9 | 810 | Blocked |
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
+| ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
 
 ## Backlog items
 
@@ -83,5 +84,16 @@ After JWT-04 approval, use the existing SQL Server and EF Core stack. Review the
 
 - [ ] Apply migrations to clean and populated test databases. Confirm existing catalog data survives and rollback is documented.
 - [ ] Seed roles and cumulative claims idempotently through Identity managers. Verify effective principals match the JWT matrix after two runs, including every Moderator permission on Admin.
+
+**Completion** — Pending.
+
+### ID-02 Provision teacher accounts and private Admin
+
+After ID-01, separate repeatable demo setup from private administration.
+
+**Acceptance criteria**
+
+- [ ] Only an explicitly enabled isolated demo creates testuser and testmoderator. Read passwords from protected configuration. Verify hashed storage, successful logins and repeat setup without resets or duplicate assignments.
+- [ ] Provision a private database-backed Admin separately. Test that demo setup cannot create or modify Admin, bind to an existing privileged account or grant elevated roles through request fields. No shared Admin credentials or public role selection.
 
 **Completion** — Pending.
