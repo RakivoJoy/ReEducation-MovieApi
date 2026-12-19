@@ -52,7 +52,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| EALC-03 | Require a dedicated documentation ticket in every backlog | 9 | 10 | 10 | 900 | In progress |
+| EALC-03 | Require a dedicated documentation ticket in every backlog | 9 | 10 | 10 | 900 | Done |
 | JWT-01 | Approve the JWT access matrix | 10 | 10 | 9 | 900 | Done |
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Done |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Done |
@@ -88,10 +88,10 @@ Make documentation a planned deliverable with its own owner ticket before handof
 
 **Acceptance criteria**
 
-- [ ] Align AGENTS.md, the EALC walkthrough and ICE template on mandatory documentation tickets.
-- [ ] Identify the audience, changed behavior, pages, verification and evidence. Check each PR has documentation coverage and build DocFX.
+- [x] Align AGENTS.md, the EALC walkthrough and ICE template on mandatory documentation tickets.
+- [x] Identify the audience, changed behavior, pages, verification and evidence. Check each PR has documentation coverage and build DocFX.
 
-**Completion** — Pending.
+**Completion** — Added the rule to AGENTS.md, the ICE template and EALC. JWT-07, ID-10 and AUTH-06 cover the three reviews. Release built cleanly and DocFX completed with one warning.
 
 ### JWT-01 Approve the JWT access matrix
 

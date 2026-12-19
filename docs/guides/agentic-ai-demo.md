@@ -91,6 +91,24 @@ flowchart TD
 
 The GitHub links preserve the files available at the first checkpoint. To see how feedback changed the plan, compare that snapshot with LOG-07 in `docs/backlog/archive/TODO-LOGGING.md`.
 
+## Planning documentation in step 3
+
+Every ICE backlog includes a dedicated documentation ticket. Identify the reader, the behavior they need to understand, the pages to update and the implementation prerequisites. Score the ticket and schedule it before handoff. Cover each PR even if the developer will review it later.
+
+For example, a teacher reviewing JWT authorization needs token setup, one allowed request and one denied request. Test the instructions at the review commit, check links and navigation, and record the DocFX result. Keep credentials out of the evidence.
+
+## Preparing a manual checkpoint
+
+Every manual checkpoint ticket must include steps the developer can follow without the chat history. Use the manual verification section of `docs/templates/ICE-BACKLOG.md` before handing over the ticket.
+
+1. State the learning goal and ask for a prediction.
+2. Give the exact setup commands, entry points and disposable data. Identify each test account without recording credentials.
+3. Pair each numbered action with the expected result. Include a successful case and a denied or invalid case. For example, try editing a disposable movie with and without the required permission, then read the movie again to check what persisted.
+4. Explain how to clean up, reset and repeat the exercise.
+5. Ask the developer to compare predictions with observations and record one change or decision. Say which work must wait for approval.
+
+Keep the checkpoint **In progress** until the developer reports the result and approves continuing. Automated verification can prepare the demo. The developer still makes the decision.
+
 ## How I review the complete change
 
 In my [pull request walkthrough](agentic-ai-pull-request.md), I compare two PRs from this branch, check whether CI ran the tests and explain what I want a peer to review before merging.

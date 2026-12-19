@@ -169,6 +169,8 @@ Do not rewrite unrelated code or perform broad refactoring without justification
 
 When creating a backlog, use the [ICE backlog template](docs/templates/ICE-BACKLOG.md) for scoring, status, and acceptance criteria. Follow the format of an existing backlog when updating it.
 
+- Include at least one dedicated, ICE-scored documentation ticket in every backlog, even when the work has no manual checkpoint. Name the audience, changed behavior, target pages, dependencies and verification evidence. Schedule documentation before handoff and cover every independently delivered PR.
+- For every manual [EALC checkpoint](docs/guides/agentic-ai-demo.md), include numbered verification steps in the ticket itself. Give the learning goal, prediction prompt, safe setup, exact commands or UI actions, concrete inputs, expected success and failure results, cleanup, and feedback to record. Never include secrets. Identify the approval boundary and keep the checkpoint **In progress** until the developer verifies it and approves continuing.
 - Keep active backlog files directly in [docs/backlog/](docs/backlog/). For a specific task, start with the relevant ticket and its prerequisites.
 - When a backlog closes, move the whole file to [docs/backlog/archive/](docs/backlog/archive/) and update links to and from it. Consult archived backlogs when you need historical context, a past decision, or verification evidence.
 
