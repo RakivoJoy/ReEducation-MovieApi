@@ -79,8 +79,21 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | AUTH-05 | Simplify authentication test setup | 6 | 9 | 8 | 432 | Done |
 | AUTH-06 | Document the final authentication architecture | 7 | 9 | 8 | 504 | Done |
 | AUTH-07 | Publish the behavior-preserving refactor | 8 | 9 | 8 | 576 | Done |
+| AUTH-08 | Diagram both implementations for pre-merge review | 8 | 9 | 9 | 648 | In progress |
 
 ## Backlog items
+
+### AUTH-08 Diagram both implementations for pre-merge review
+
+After JWT-07, ID-10 and AUTH-06, help teachers and reviewers trace how a write gets authorized. Keep the two tested snapshots unchanged.
+
+**Acceptance criteria**
+
+- [ ] Link the JWT and Identity implementation and request diagrams in the two guides. Build DocFX and preview the rendered diagrams.
+- [ ] Explain which PRs to compare before merging. Leave JWT-08 and ID-11 open for developer decisions.
+
+**Completion** — Pending.
+
 
 ### EALC-03 Require a dedicated documentation ticket in every backlog
 
