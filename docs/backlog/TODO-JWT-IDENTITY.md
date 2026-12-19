@@ -251,6 +251,29 @@ After JWT-07, compare authentication failures with missing permissions at the pu
 
 This is the second manual review overall, following the approved ID-04, and the first of the two planned replays.
 
+#### JWT practice questions · 25–34
+
+Answer before checking the guide. Give a reason and identify one line of code or HTTP observation that would confirm each answer. These are optional study prompts.
+
+25. Which part of the Swagger request proves that **Authorize** actually attached a credential? How would you report it safely?
+26. A token is correctly signed but issued for another API. Should MovieApi accept it? Which setting decides?
+27. What happens when the issuer differs from `dotnet-user-jwts` but the audience matches?
+28. What changes if the machine clock runs ahead and the token is close to expiry? Find the clock tolerance.
+29. How does a `scope` claim become a permission that a policy can evaluate?
+30. A valid token has `catalog.write` but no Moderator role. Can it update an existing movie?
+31. How could a User create a review while being denied permission to edit the same movie?
+32. Why might a PATCH to a nonexistent ID give different results for a User and a Moderator?
+33. Swagger displays a documented success example below a failed request. Which panel tells you what actually happened?
+34. How would you demonstrate that a successful PATCH persisted when its response has no body?
+
+#### Replay preparation for 58d74d9
+
+1. Keep this checklist open in the original checkout. Stop any previous host. Run the shared **Replay either snapshot** commands above with `$sha = '58d74d989fdd3cbb8e69ade85094c4169fe1a68b'`. If the worktree already exists, enter it and check `git rev-parse HEAD` instead of adding it again. Run the suite only once. The historical baseline is 304 passed and two skipped.
+2. In that worktree open [the pinned token guide](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/58d74d9/docs/guides/local-jwt.md). Run its first PowerShell block in terminal A. Open terminal B in the same folder and use the host block from that guide. Confirm port 7062 and Practice mode. Use only MovieApiJwtReview.
+3. For each account use `Set-Clipboard -Value $moderator` in A, substituting `$user` or `$admin` as needed. Paste the raw token in Swagger **Authorize**, confirm, close and run `Set-Clipboard -Value ''`. Use a private browser and avoid clipboard history or sync. Check for the Bearer header without copying its value. Use **Logout** before changing accounts.
+4. For the expired Admin case, keep the first Admin token for 15 minutes after issuance. Try the same valid PATCH with that expired token, expect 401 and confirm the duration is unchanged. Generate fresh tokens for remaining writes. Record the **Server response** in the table, one surprise and your approve or hold decision. Keep tokens, curl output and secrets out of the notes.
+
+
 | Request | Developer prediction | Manual observation |
 | --- | --- | --- |
 | GET existing movie anonymously | 200 | Pending |
