@@ -31,7 +31,7 @@ dotnet test -c Release
 | Checkpoint | PR link and tested SHA | Automated evidence | Developer observations and decision |
 | --- | --- | --- | --- |
 | JWT-08 | [PR 46](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/46) · [58d74d989fdd3cbb8e69ade85094c4169fe1a68b](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b) | 304 passed, 2 skipped | Pending |
-| ID-11 | Pending publication | Pending | Pending |
+| ID-11 | [PR 47](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/47) · [872e634cddc3a350095cd6f2ebb11b552bf2bbbe](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/872e634cddc3a350095cd6f2ebb11b552bf2bbbe) | 302 passed, Edge rehearsal | Pending |
 
 When finished, stop the host and return to the original repository. Keep the worktree for repeat checks. Use the profile and instructions in the selected commit. Preserve the recorded snapshot if later commits change the PR. Record feedback against the SHA actually reviewed.
 
@@ -71,7 +71,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | Done |
 | ID-09 | Expose the signed-in user's permissions | 7 | 8 | 7 | 392 | Done |
 | ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Done |
-| ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | Blocked |
+| ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | In progress |
 | AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Blocked |
 | AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Blocked |
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Blocked |
@@ -337,10 +337,12 @@ After ID-10, demonstrate one login and independent server-side authorization and
 
 **Acceptance criteria**
 
-- [ ] Record the PR 2 SHA, setup and test evidence. Rehearse the steps against the actual Swagger controls and update them before handoff.
+- [x] Record the PR 2 SHA, setup and test evidence. Rehearse the steps against the actual Swagger controls and update them before handoff.
 - [ ] Record the developer's observations and decision when they return. Keep the review pending meanwhile.
 
 #### Manual checkpoint verification
+
+Edge rehearsal on port 7184 confirmed Swagger PATCH 403 for User and 204 for Moderator and Admin. Only Admin could open the delete page. GET after cleanup returned 404.
 
 1. Predict whether the same browser needs a second login for Swagger. Replay the PR 2 SHA. Follow demo setup (available in the Identity snapshot) for a disposable database. Run `dotnet run --project src/MovieApi --launch-profile identity-demo`. Use the owner's private teacher and admin inputs outside Git.
 2. Open [Movies](https://localhost:7062/movies) and [Swagger](https://localhost:7062/swagger/index.html) in the same private session. Expect anonymous catalog reads to succeed and GET `/api/me` to return 401.
