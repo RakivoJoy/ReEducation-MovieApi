@@ -25,6 +25,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-02 | Validate development JWTs independently of Entra | 10 | 9 | 7 | 630 | Blocked |
 | JWT-03 | Enforce permissions on API writes | 10 | 8 | 6 | 480 | Blocked |
 | JWT-04 | Run the manual EALC checkpoint | 10 | 9 | 9 | 810 | Blocked |
+| ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Blocked |
 
 ## Backlog items
 
@@ -71,5 +72,16 @@ After JWT-03, stop before Identity. The developer reviews one red-to-green test 
 - [ ] Predict results before sending requests. GET /api/movies anonymously. Repeat a valid PATCH /api/movies/{id} with no token, an expired token and each of the three valid tokens.
 - [ ] Compare observations with a successful read, two 401 responses, User 403 and successful Moderator and Admin edits. Verify each edit by reading the movie. DELETE a disposable movie as Moderator (403), then Admin (success).
 - [ ] Record predictions, observed statuses, explanation of 401 versus 403 and one feedback item without recording tokens. Revise the plan if needed. Wait for explicit developer approval before starting Identity.
+
+**Completion** — Pending.
+
+### ID-01 Persist Identity accounts and role claims
+
+After JWT-04 approval, use the existing SQL Server and EF Core stack. Review the migration and record the storage decision in an ADR.
+
+**Acceptance criteria**
+
+- [ ] Apply migrations to clean and populated test databases. Confirm existing catalog data survives and rollback is documented.
+- [ ] Seed roles and cumulative claims idempotently through Identity managers. Verify effective principals match the JWT matrix after two runs, including every Moderator permission on Admin.
 
 **Completion** — Pending.
