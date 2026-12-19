@@ -27,7 +27,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-04 | Verify JWT access through Swagger UI | 8 | 9 | 7 | 504 | Done |
 | ID-01 | Persist Identity accounts and role claims | 10 | 8 | 6 | 480 | Done |
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Done |
-| ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | In progress |
+| ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Done |
 | ID-04 | Run the manual Blazor EALC checkpoint before disabling Entra | 10 | 8 | 6 | 480 | Blocked |
 | ID-05 | Retire unused Entra integration | 5 | 8 | 6 | 240 | Later |
 
@@ -109,11 +109,11 @@ After ID-02, document and approve the JWT issuer and client flow before adding d
 
 **Acceptance criteria**
 
-- [ ] Verify browser sign-in and antiforgery-protected sign-out with Identity cookies. Check server-side cast permissions and matching Blazor controls for all four visitors. Disable the development editor shortcut in this configuration.
-- [ ] Obtain real API access tokens through the selected flow. Verify issuer, audience, lifetime, signature and effective permissions against the same tests as JWT-03. Reject ID tokens and development tokens.
-- [ ] Test failed login, lockout and role removal. Document when existing cookies and JWTs lose access and verify newly issued credentials reflect the change.
+- [x] Verify browser sign-in and antiforgery-protected sign-out with Identity cookies. Check server-side cast permissions and matching Blazor controls for all four visitors. Disable the development editor shortcut in this configuration.
+- [x] Obtain real API access tokens through the selected flow. Verify issuer, audience, lifetime, signature and effective permissions against the same tests as JWT-03. Reject ID tokens and development tokens.
+- [x] Test failed login, lockout and role removal. Document when existing cookies and JWTs lose access and verify newly issued credentials reflect the change.
 
-**Completion** — Pending.
+**Completion** — Verified the three seeded logins, PKCE and Swagger PATCH in Edge against disposable data. Two consecutive Release runs passed 310 tests with two existing skips. See [launch instructions and session lifetime](../guides/demo-accounts.md).
 
 ### ID-04 Run the manual Blazor EALC checkpoint before disabling Entra
 

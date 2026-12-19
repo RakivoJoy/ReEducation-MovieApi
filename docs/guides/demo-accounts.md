@@ -12,12 +12,23 @@ Open `%LOCALAPPDATA%\MovieApi\Provisioning` in Explorer. Only the owner should h
 ## Provision
 
 ```powershell
-$env:ConnectionStrings__MovieApi = 'Server=lpc:localhost;Database=MovieApiAuthDemo;Integrated Security=True;TrustServerCertificate=True'
-dotnet run --project src/MovieApi --launch-profile https -- --Provision teachers
-dotnet run --project src/MovieApi --launch-profile https -- --Provision admin
+dotnet run --project src/MovieApi --launch-profile identity-demo -- --Provision teachers
+dotnet run --project src/MovieApi --launch-profile identity-demo -- --Provision admin
 ```
 
 Each command applies account migrations and exits. Success returns exit code 0. Repeat runs check existing passwords and grants. Missing files, mismatches and invalid roles must stop setup. Resolve mismatches privately. Keep passwords out of command arguments, screenshots, logs and Git.
+
+## Run the checkpoint
+
+```powershell
+dotnet run --project src/MovieApi --launch-profile identity-demo
+```
+
+Open [the catalog](https://localhost:7062/movies) and [Swagger UI](https://localhost:7062/swagger/index.html) in the same browser session. Allow pop-ups for localhost. Sign in through the catalog first. In Swagger choose **Authorize**, select **movie-api** and authorize the preconfigured public client. Leave any client secret blank. The callback requires the exact HTTPS host and port above.
+
+Browser access is checked against Identity on every request. Role removal takes effect on the next request. Swagger access tokens retain their original permissions for up to five minutes. Sign out of Swagger and authorize again for fresh claims. Browser sign-out alone does not revoke a JWT. Restarting the process discards the ephemeral token keys. Sign out of both clients and close private windows after each role.
+
+This profile is Development-only. Stopping it leaves Entra available under the original profiles. Do not deploy the local issuer or expose this database to the internet.
 
 ## Rotation and removal
 
