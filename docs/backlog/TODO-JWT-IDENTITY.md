@@ -29,6 +29,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-02 | Provision teacher accounts and private Admin | 9 | 9 | 7 | 567 | Blocked |
 | ID-03 | Connect Identity to browser and API sign-in | 10 | 7 | 4 | 280 | Blocked |
 | ID-04 | Verify teacher access and disable Entra | 10 | 8 | 6 | 480 | Blocked |
+| ID-05 | Retire unused Entra integration | 5 | 8 | 6 | 240 | Later |
 
 ## Backlog items
 
@@ -120,5 +121,16 @@ After ID-03, repeat the manual exercise with real sign-ins. Keep the switch reve
 
 - [ ] Run the full solution suite. On an isolated deployment, verify both teacher accounts through browser and API, failed escalation, private Admin access and anonymous browsing without Entra credentials.
 - [ ] Document setup, reset, teacher walkthrough and rollback without secrets. With deployment approval, select Identity, verify old Entra sessions and tokens no longer grant access and record developer feedback.
+
+**Completion** — Pending.
+
+### ID-05 Retire unused Entra integration
+
+Optional after ID-04 and explicit retirement approval. Keep this separate from the sign-in migration.
+
+**Acceptance criteria**
+
+- [ ] Remove obsolete Entra wiring, configuration and dependencies. Keep direct JWT bearer support. Update guides and link the replacement ADR from earlier decisions.
+- [ ] Build and run the complete suite and repeat the access matrix without Entra. Handle external app registration changes separately with owner approval.
 
 **Completion** — Pending.
