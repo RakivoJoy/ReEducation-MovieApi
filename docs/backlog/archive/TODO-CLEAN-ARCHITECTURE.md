@@ -1,6 +1,6 @@
 # MovieAPI Clean Architecture refactor backlog
 
-The source is [Övning 5: MovieAPI – Clean Architecture](../../course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
+The source is [Övning 5: MovieAPI – Clean Architecture](../../course/course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
 
 ## Phase and PR checkpoints
 
