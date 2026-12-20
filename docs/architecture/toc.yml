@@ -2,6 +2,8 @@
   href: overview.md
 - name: Scoped dependencies
   href: application-uml.md
+- name: Identity and permissions
+  href: identity.md
 - name: Catalog tables
   href: database-erd.md
 - name: The last cast slot
