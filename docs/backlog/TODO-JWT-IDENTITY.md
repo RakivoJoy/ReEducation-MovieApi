@@ -30,7 +30,7 @@ dotnet test -c Release
 
 | Checkpoint | PR link and tested SHA | Automated evidence | Developer observations and decision |
 | --- | --- | --- | --- |
-| JWT-08 | [PR 46](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/46) · [58d74d989fdd3cbb8e69ade85094c4169fe1a68b](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b) | 304 passed, 2 skipped | Pending |
+| JWT-08 | [PR 46](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/46) · [58d74d989fdd3cbb8e69ade85094c4169fe1a68b](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b) | 304 passed, 2 skipped | Approved. Checks 1–7 passed, 8–13 waived. |
 | ID-11 | [PR 47](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/47) · [872e634cddc3a350095cd6f2ebb11b552bf2bbbe](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/872e634cddc3a350095cd6f2ebb11b552bf2bbbe) | 302 passed, Edge rehearsal | Pending |
 
 When finished, stop the host and return to the original repository. Keep the worktree for repeat checks. Use the profile and instructions in the selected commit. Preserve the recorded snapshot if later commits change the PR. Record feedback against the SHA actually reviewed.
@@ -64,7 +64,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | JWT-05 | Align OpenAPI response metadata with actual API results | 8 | 9 | 6 | 432 | Done |
 | JWT-06 | Prepare the JWT review branch | 10 | 10 | 8 | 800 | Done |
 | JWT-07 | Document and publish the teacher JWT demonstration | 10 | 9 | 8 | 720 | Done |
-| JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | In progress |
+| JWT-08 | Checkpoint 1 — Review JWT authorization | 9 | 9 | 8 | 648 | Done |
 | ID-05 | Retire Entra and the development editor shortcut | 9 | 9 | 6 | 486 | Done |
 | ID-08 | Protect cookie-authenticated writes against CSRF | 10 | 9 | 5 | 450 | Done |
 | ID-07 | Use one Identity session for Blazor and the API | 10 | 9 | 6 | 540 | Done |
@@ -296,14 +296,14 @@ Answer before checking the guide. Give a reason and identify one line of code or
 
 | Request | Developer prediction | Manual observation |
 | --- | --- | --- |
-| GET existing movie anonymously | 200 | Pending |
-| PATCH without a token | 403 | Pending |
-| PATCH with an expired Admin token | 200 | Pending |
-| PATCH as User | 403 | Pending |
-| PATCH as Moderator | 200 | Pending |
-| DELETE as Moderator | 403 | Pending |
-| DELETE as Admin | 200 | Pending |
-| GET after deletion | 404 | Pending |
+| GET existing movie anonymously | 200 | 200 |
+| PATCH without a token | 403 | 401 |
+| PATCH with an expired Admin token | 200 | Waived (expected 401) |
+| PATCH as User | 403 | 403 |
+| PATCH as Moderator | 200 | 204 |
+| DELETE as Moderator | 403 | Waived (expected 403) |
+| DELETE as Admin | 200 | Waived (expected 204) |
+| GET after deletion | 404 | Waived (expected 404) |
 
 #### Bonus predictions before replay
 
@@ -316,7 +316,7 @@ Review point for question 11 — Practice mode stores a signing key in user secr
 **Acceptance criteria**
 
 - [x] Record the tested SHA, PR link and automated evidence before continuing. Keep the human outcome pending until reported.
-- [ ] Record the developer's predictions, observed statuses and feedback separately from automated evidence.
+- [x] Record the developer's predictions, observed statuses and feedback separately from automated evidence.
 
 #### Manual checkpoint verification
 
@@ -326,7 +326,12 @@ Review point for question 11 — Practice mode stores a signing key in user secr
 4. Use **Logout** in Swagger between tokens. PATCH only that ID with `application/json-patch+json` and `[{"op":"replace","path":"/duration","value":102}]`. Expect 401 without a token or after expiry, 403 for User and 204 for Moderator. Confirm 102 with GET.
 5. DELETE that movie as Moderator (403), then Admin (204). Confirm GET returns 404. Clear Swagger authorization, stop the host with Ctrl+C and close both shells. Record results without tokens. The developer reviews this SHA later and approves closing this checkpoint. The next PR can proceed once PR 1 exists.
 
-**Completion** — Pending.
+**Completion** — Developer approved JWT-08 on 2026-12-20 with a partial manual replay.
+
+- **Automated evidence.** The developer reran the pinned Release suite with 304 passed, 2 skipped and 0 failed.
+- **Manual checks 1–7.** The developer reported all seven passed. Anonymous listing returned 200, Moderator creation returned 201, and anonymous GET showed duration 100. Rejected edits left it at 100. GET after the Moderator edit confirmed 102.
+- **Waiver for checks 8–13.** The developer accepted the automated evidence and completed checks without waiting for expiry. Expired Admin PATCH, anonymous and User review creation, Moderator and Admin deletion, and GET after deletion were not manually verified. Cleanup of the practice movie is unconfirmed.
+- **Learning feedback.** The developer noticed that copying a token again looked identical. Copying does not renew its expiry. We reviewed 401 versus 403 and why successful edits and deletions return 204 here. Keep the Identity review separate to reduce confusion between authentication mechanisms.
 
 ### ID-05 Retire Entra and the development editor shortcut
 
