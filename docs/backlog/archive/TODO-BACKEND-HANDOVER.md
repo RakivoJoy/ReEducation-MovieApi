@@ -15,7 +15,7 @@ Score impact, confidence and ease from 1 to 10. ICE = impact × confidence × ea
 | DOC-03 | Make setup and write examples reproducible | 10 | 9 | 7 | 630 | Done |
 | DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | Done |
 | DOC-05 | Show how Identity controls the same write | 9 | 9 | 7 | 567 | Done |
-| DOC-06 | Verify the published reading paths before handoff | 10 | 9 | 6 | 540 | In progress |
+| DOC-06 | Verify the published reading paths before handoff | 10 | 9 | 6 | 540 | Done |
 
 ## Backlog items
 
@@ -85,9 +85,17 @@ After DOC-01 through DOC-05. Cover every independently delivered PR before hando
 
 **Acceptance criteria**
 
-- [ ] Follow the DocFX and Mermaid guides. Build the Release host and DocFX. Check changed links, fragments, cross-references, GitHub rendering and generated navigation. Record warnings and unresolved issues.
-- [ ] Inspect rendered diagrams at desktop and narrow widths. Check contrast, clipping, arrow direction, readable labels and dark mode where available. Record exactly which views were inspected.
-- [ ] Walk the hiring manager, teacher and developer routes from the landing pages. Remove repeated summaries and unsupported claims. Run the full Release tests and record the commit, commands and results. Distinguish local evidence from hosted CI.
-- [ ] Archive this backlog after verification and update links. Leave publication and merging to the owner.
+- [x] Follow the DocFX and Mermaid guides. Build the Release host and DocFX. Check changed links, fragments, cross-references, GitHub rendering and generated navigation. Record warnings and unresolved issues.
+- [x] Inspect rendered diagrams at desktop and narrow widths. Check contrast, clipping, arrow direction, readable labels and dark mode where available. Record exactly which views were inspected.
+- [x] Walk the hiring manager, teacher and developer routes from the landing pages. Remove repeated summaries and unsupported claims. Run the full Release tests and record the commit, commands and results. Distinguish local evidence from hosted CI.
+- [x] Archive this backlog after verification and update links. Leave publication and merging to the owner.
 
-**Completion evidence** — Add verified results under each ticket as it closes.
+**Local verification at `7371aef`**
+
+- `dotnet build MovieApi.slnx -c Release -p:GenerateDocumentationFile=true -p:NoWarn=1591` and `dotnet docfx docs/docfx.json` completed with zero warnings and errors.
+- `dotnet test MovieApi.slnx -c Release --no-build` passed 31 unit and 272 integration tests with zero skips. No application or migration changes.
+- Checked 1,225 local HTML hrefs against generated files and fragment IDs, including the MoviesController reference. No missing targets. Checked relative Markdown paths, archived source snapshots and the moved course index. The screenshot path in the DocFX guide is a fenced example.
+- Reviewed the README links to the repository and concurrency test, both landing pages to the teacher guide and cast race, and Home to Identity, architecture and the controller reference. Compared links with the existing GitHub README and public DocFX home. The new GitHub rendering, Coursework link on main, hosted CI and Pages deployment await publication. No live account exercise was repeated.
+- Visually inspected local Chrome screenshots of all seven architecture figures at 1280 and 520–540 CSS pixels. Checked the project map and catalog ERD in desktop dark and narrow light, UML in light, and the cast sequence and three Identity figures in desktop light and narrow dark. Replaced overlapping ER diagrams and checked arrow direction, contrast and clipping. Reviewed Home and the teacher sidebar at 1220 px and Home at 540 px in dark mode. These were headless desktop browser views, not physical devices.
+
+**Follow-up** Regenerate the tracked catalog SQL separately. Current script generation is documented in the [local guide](../../guides/local-development.md).
