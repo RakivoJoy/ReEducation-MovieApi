@@ -15,7 +15,7 @@ Score impact, confidence and ease from 1 to 10. ICE = impact × confidence × ea
 | DOC-03 | Make setup and write examples reproducible | 10 | 9 | 7 | 630 | Done |
 | DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | Done |
 | DOC-05 | Show how Identity controls the same write | 9 | 9 | 7 | 567 | Done |
-| DOC-06 | Verify the published reading paths before handoff | 10 | 9 | 6 | 540 | Blocked |
+| DOC-06 | Verify the published reading paths before handoff | 10 | 9 | 6 | 540 | In progress |
 
 ## Backlog items
 

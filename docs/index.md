@@ -8,6 +8,6 @@ Browse the same movie catalog through Blazor and a versioned REST API. Both run 
 
 ## Follow a request
 
-[Two editors compete for the last cast slot](architecture/cast-assignment-sequence.md). Follow the POST from the controller to SQL Server and see why the second request returns 409.
+[Two editors compete for the last cast slot](architecture/cast-assignment-sequence.md). Check [who can submit the POST](architecture/identity.md), follow it to SQL Server and see why the second request returns 409.
 
-Use the [architecture overview](architecture/overview.md) to locate the projects, the [C# reference](api/toc.yml) to inspect their public types and the [test guide](guides/test-rationale.md) to see which failures the integration tests exercise.
+Use the [architecture overview](architecture/overview.md) to locate the projects, the [C# reference](xref:MovieApi.Controllers.MoviesController) to inspect MoviesController and the [test guide](guides/test-rationale.md) to see which failures the integration tests exercise.
