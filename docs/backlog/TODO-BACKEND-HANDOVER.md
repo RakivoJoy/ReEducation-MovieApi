@@ -10,7 +10,7 @@ Score impact, confidence and ease from 1 to 10. ICE = impact × confidence × ea
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| DOC-01 | Give first-time readers a clear starting point | 10 | 10 | 9 | 900 | In progress |
+| DOC-01 | Give first-time readers a clear starting point | 10 | 10 | 9 | 900 | Done |
 | DOC-02 | Separate current guides from course history | 8 | 9 | 8 | 576 | Blocked |
 | DOC-03 | Make setup and write examples reproducible | 10 | 9 | 7 | 630 | Ready |
 | DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | Blocked |
@@ -25,9 +25,11 @@ No dependencies. Read the current host, controller, tests and ADRs before descri
 
 **Acceptance criteria**
 
-- [ ] Keep the root README short. Open with the product, one engineering decision and links to its implementation and test. Preserve essential setup.
-- [ ] Give docs/index.md direct paths to the teacher demo, local setup, architecture and API reference. Make docs/README.md a contributor index covering ADRs 01–07. Remove placeholder prose.
-- [ ] Check that readers can reach the demo and a worked request from either landing page in at most two clicks. Record the paths.
+- [x] Keep the root README short. Open with the product, one engineering decision and links to its implementation and test. Preserve essential setup.
+- [x] Give docs/index.md direct paths to the teacher demo, local setup, architecture and API reference. Make docs/README.md a contributor index covering ADRs 01–07. Remove placeholder prose.
+- [x] Check that readers can reach the demo and a worked request from either landing page in at most two clicks. Record the paths.
+
+**Verified** README and generated Home each link directly to Teacher quick check and the cast sequence (one click). Release and DocFX built without warnings.
 
 ### DOC-02 Separate current guides from course history
 
