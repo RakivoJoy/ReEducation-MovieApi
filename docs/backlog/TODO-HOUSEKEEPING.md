@@ -8,7 +8,7 @@ ICE = impact × confidence × ease, each scored from 1 to 10. Review higher scor
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| HK-00 | Preview the project for hiring managers | 10 | 10 | 9 | 900 | In progress |
+| HK-00 | Preview the project for hiring managers | 10 | 10 | 9 | 900 | Done |
 | HK-01 | Audit repository health and dependencies | 8 | 9 | 9 | 648 | Later |
 | HK-02 | Synchronize the catalog SQL script | 9 | 10 | 8 | 720 | Later |
 | HK-03 | Complete the DocFX service reference | 9 | 9 | 8 | 648 | Later |
@@ -24,9 +24,11 @@ No dependencies. A visitor should understand the application and one engineering
 
 **Acceptance criteria**
 
-- [ ] Show the product, stack and a compact visual of an actual request before setup.
-- [ ] Preview the linked architecture, role demo, design decisions and tests with concrete outcomes. Keep source and verification links close to the claims.
-- [ ] Preserve essential setup, check links and rendering, and verify any test results against a full Release run.
+- [x] Show the product, stack and a compact visual of an actual request before setup.
+- [x] Preview the linked architecture, role demo, design decisions and tests with concrete outcomes. Keep source and verification links close to the claims.
+- [x] Preserve essential setup, check links and rendering, and verify any test results against a full Release run.
+
+**Completion** Verified 14 local README links including the evidence anchor. Inspected local DocFX previews in Chrome at 1200 px light and 530 px dark. Shortened the diagram labels for narrow screens. GitHub rendering awaits publication. The Release run (`dotnet test MovieApi.slnx -c Release`) passed 31 unit and 272 integration tests with zero skips on the unchanged application at d174cd7.
 
 ### HK-01 Audit repository health and dependencies
 
