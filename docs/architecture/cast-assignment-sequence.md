@@ -1,13 +1,15 @@
 # Who gets the last cast slot?
 
-A documentary has nine cast members. Two authorized editors each add a different actor using `POST /api/movies/{movieId}/actors/{actorId}` with a body such as `{"role":"Narrator"}`.
+A documentary has nine cast members. Two [authorized editors](identity.md) each add a different actor using `POST /api/movies/{movieId}/actors/{actorId}` with a body such as `{"role":"Narrator"}`.
 
 ## Where does the limit come from?
 
 <xref:MovieApi.Controllers.MoviesController> calls `services.Movies.AssignRoleAsync`. MovieCatalog passes a rule to `work.CastAssignments` so the repository can evaluate the current genres under lock.
 
 ```csharp
-genres => IsDocumentary(genres) ? DocumentaryCastLimit : null
+genres => IsDocumentary(genres)
+    ? DocumentaryCastLimit
+    : null
 ```
 
 ## Why does the second request get 409?
