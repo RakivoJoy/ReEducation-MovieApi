@@ -42,7 +42,6 @@ internal static class MovieApiTestHost
         var app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:MovieApi", testDatabase.ConnectionString);
-            builder.ConfigureTestServices(CatalogTestTokens.ConfigureBearer);
             if (interceptor is not null)
             {
                 builder.ConfigureTestServices(services =>
@@ -70,10 +69,14 @@ internal static class MovieApiTestHost
             AllowAutoRedirect = allowAutoRedirect
         });
 
-    internal static HttpClient CreateEditorApiClient(WebApplicationFactory<Program> app)
+    internal static async Task<HttpClient> CreateAdminApiClientAsync(WebApplicationFactory<Program> app)
     {
-        var client = CreateClient(app);
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CatalogTestTokens.Create());
+        // Use the same signed cookie and request token as Swagger. Login tests exercise real passwords.
+        var client = BlazorFormTestClient.CreateBrowserClient(app, isEditor: true);
+        using var response = await client.GetAsync("/api/antiforgery");
+        response.EnsureSuccessStatusCode();
+        BlazorFormTestClient.KeepResponseCookies(client, response);
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", await response.Content.ReadAsStringAsync());
         return client;
     }
 

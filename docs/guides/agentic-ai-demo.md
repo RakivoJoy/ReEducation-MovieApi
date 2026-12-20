@@ -91,6 +91,12 @@ flowchart TD
 
 The GitHub links preserve the files available at the first checkpoint. To see how feedback changed the plan, compare that snapshot with LOG-07 in `docs/backlog/archive/TODO-LOGGING.md`.
 
+## Planning documentation in step 3
+
+Every ICE backlog includes a dedicated documentation ticket. Identify the reader, the behavior they need to understand, the pages to update and the implementation prerequisites. Score the ticket and schedule it before handoff. Cover each PR even if the developer will review it later.
+
+For example, a teacher reviewing JWT authorization needs token setup, one allowed request and one denied request. Test the instructions at the review commit, check links and navigation, and record the DocFX result. Keep credentials out of the evidence.
+
 ## Preparing a manual checkpoint
 
 Every manual checkpoint ticket must include steps the developer can follow without the chat history. Use the manual verification section of `docs/templates/ICE-BACKLOG.md` before handing over the ticket.

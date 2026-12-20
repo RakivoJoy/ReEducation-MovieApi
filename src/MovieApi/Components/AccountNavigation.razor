@@ -1,6 +1,5 @@
 @inject IAuthorizationService Authorization
 @* Static navigation uses the authenticated principal for the current HTTP request. *@
-@inject DevelopmentEditorSignIn DevelopmentSignIn
 <nav aria-label="Main navigation">
     <a href="/movies">Movies</a>
     @if (RequestContext.User.Identity?.IsAuthenticated == true)
@@ -16,13 +15,6 @@
             <button type="submit">Sign out</button>
         </form>
     }
-    else if (DevelopmentSignIn.Enabled)
-    {
-        <form method="post" action="/account/sign-in">
-            <AntiforgeryToken />
-            <button type="submit">Sign in as local editor</button>
-        </form>
-    }
     else
     {
         <a href="/account/sign-in">Sign in</a>
@@ -34,7 +26,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        canEdit = (await Authorization.AuthorizeAsync(RequestContext.User, CatalogAuthorization.BrowserEditorPolicy)).Succeeded;
+        canEdit = (await Authorization.AuthorizeAsync(RequestContext.User, CatalogAuthorization.Write)).Succeeded;
     }
 
     // The renderer passes the current HTTP request down to child components.

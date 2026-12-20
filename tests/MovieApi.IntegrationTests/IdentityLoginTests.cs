@@ -1,11 +1,7 @@
-using Microsoft.AspNetCore.WebUtilities;
-using System.Net.Http.Headers;
-using System.Text;
+using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
-using OpenIddict.Server;
+using System.Linq;
+using System.Net.Http.Headers;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -45,7 +41,6 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:MovieApi", database.ConnectionString);
-            builder.UseSetting("AuthMode", "Identity");
             builder.UseSetting("DevelopmentAuth:Enabled", "true");
         });
         await using var scope = app.Services.CreateAsyncScope();
@@ -55,7 +50,6 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         var movie = await AddMovieWithRelationsAsync(app);
         await services.GetRequiredService<AccountDbContext>().Database.MigrateAsync();
         await services.GetRequiredService<AccountRoles>().SeedAsync();
-        await LocalIssuer.RegisterSwaggerAsync(services);
         var users = services.GetRequiredService<UserManager<IdentityUser>>();
         Assert.True((await users.CreateAsync(user, password)).Succeeded);
         client = CreateClient(app, false);
@@ -106,17 +100,77 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         Assert.Equal(delete, movieDelete.StatusCode);
     }
 
-    [Fact]
-    public async Task AdminCookieAloneCannotAuthorizeApiWrites()
+    [Theory]
+    [InlineData("User", 1)]
+    [InlineData("Moderator", 3)]
+    [InlineData("Admin", 4)]
+    public async Task CurrentAccountExposesOnlyItsPublicSessionFields(string role, int count)
     {
-        // Arrange. Admin can delete movies, so a rejection isolates the credential type.
-        await SignInAsync("Admin");
+        // Arrange. Use a separate visitor so the signed-in cookie cannot leak into this check.
+        using var visitor = CreateClient(app, false);
+        await SignInAsync(role);
+        string[] permissions = ["reviews.create", "reviews.delete", "catalog.write", "movies.delete"];
 
         // Act
-        using var response = await client.DeleteAsync("/api" + path);
+        using var anonymous = await visitor.GetAsync("/api/me");
+        using var response = await client.GetAsync("/api/me");
+
+        // Assert. An exact property list catches accidental serialization of Identity internals.
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        using var body = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var me = body!.RootElement;
+        string[] fields = ["permissions", "roles", "userName"];
+        Assert.Equal(fields, me.EnumerateObject().Select(field => field.Name).Order());
+        Assert.Equal("example", me.GetProperty("userName").GetString());
+        Assert.Equal(role, Assert.Single(me.GetProperty("roles").EnumerateArray()).GetString());
+        Assert.Equal(permissions.Take(count).Order(),
+            me.GetProperty("permissions").EnumerateArray().Select(value => value.GetString()).Order());
+    }
+
+    [Fact]
+    public async Task OnlyAuthenticatedClientsCanRequestAnAntiforgeryToken()
+    {
+        // Arrange
+        using var visitor = CreateClient(app, false);
+        await SignInAsync("User");
+
+        // Act
+        using var anonymous = await visitor.GetAsync("/api/antiforgery");
+        using var signedIn = await client.GetAsync("/api/antiforgery");
+
+        // Assert. A request token is tied to this session and must never be cached.
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
+        Assert.True(signedIn.Headers.CacheControl?.NoStore);
+        Assert.NotEmpty(await signedIn.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("different-session")]
+    public async Task CookieWritesRequireMatchingAntiforgeryToken(string scenario)
+    {
+        // Arrange. Even a second login for the same account has a separate antiforgery cookie.
+        await SignInAsync("Admin");
+        using var other = CreateClient(app, false);
+        using var login = await LoginAsync(other, await other.GetStringAsync("/account/login"), password);
+        var token = await client.GetStringAsync("/api/antiforgery");
+        if (scenario == "different-session")
+            client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", await other.GetStringAsync("/api/antiforgery"));
+
+        // Act
+        using var denied = await client.DeleteAsync("/api" + path);
+        using var preserved = await client.GetAsync("/api" + path);
+        client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", token);
+        using var allowed = await client.DeleteAsync("/api" + path);
 
         // Assert
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, denied.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, preserved.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, allowed.StatusCode);
     }
 
     [Fact]
@@ -137,67 +191,33 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
     }
 
     [Fact]
-    public async Task SwaggerReceivesShortLivedApiTokenWithoutSecurityStamp()
+    public async Task BearerCredentialsCannotReplaceASession()
     {
-        // Arrange
-        await SignInAsync("User");
+        // Arrange. Requests with only the former authorization header remain anonymous.
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "retired");
 
         // Act
-        var token = await GetAccessTokenAsync(client);
-
-        // Assert. Identity's security stamp must stay on the server.
-        var jwt = new JsonWebToken(token);
-        Assert.Equal("at+jwt", jwt.Typ);
-        Assert.Contains("movie-api", jwt.Audiences);
-        Assert.Equal(TimeSpan.FromMinutes(5), jwt.ValidTo - jwt.IssuedAt);
-        Assert.DoesNotContain(jwt.Claims, claim => claim.Type.Contains("SecurityStamp", StringComparison.Ordinal));
-    }
-
-    [Theory]
-    [InlineData("issuer")]
-    [InlineData("audience")]
-    [InlineData("expired")]
-    [InlineData("identity")]
-    [InlineData("practice")]
-    public async Task ApiRejectsInvalidCredentials(string scenario)
-    {
-        // Arrange. Vary one token property at a time using this host's issuer and credentials.
-        await SignInAsync("Admin");
-        using var api = CreateClient(app, false);
-        var jwt = new JsonWebToken(await GetAccessTokenAsync(client));
-        var settings = app.Services.GetRequiredService<IOptionsMonitor<OpenIddictServerOptions>>().CurrentValue;
-        var now = DateTime.UtcNow;
-        var invalidToken = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
-        {
-            Issuer = scenario == "issuer" ? "https://other.invalid/" : jwt.Issuer,
-            Audience = scenario == "audience" ? "swagger" : "movie-api",
-            TokenType = scenario == "identity" ? "JWT" : "at+jwt",
-            NotBefore = now.AddHours(-1),
-            Expires = scenario == "expired" ? now.AddMinutes(-1) : now.AddMinutes(5),
-            SigningCredentials = scenario == "practice"
-                ? new SigningCredentials(new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32)), SecurityAlgorithms.HmacSha256)
-                : settings.SigningCredentials[0],
-            Claims = new Dictionary<string, object> { ["sub"] = user.Id }
-        });
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", invalidToken);
-
-        // Act
-        using var response = await api.DeleteAsync("/api/movies/99999");
+        using var response = await client.DeleteAsync("/api" + path);
+        using var discovery = await client.GetAsync("/.well-known/openid-configuration");
+        using var exchange = await client.PostAsync("/connect/token", null);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, discovery.StatusCode);
+        // The Blazor fallback can match the path but never accepts a token POST.
+        Assert.Contains(exchange.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
     }
 
     [Theory]
     [InlineData("User")]
     [InlineData("Moderator")]
     [InlineData("Admin")]
-    public async Task AccessTokenEnforcesPermissionsAcrossCatalogRoutes(string role)
+    public async Task SessionEnforcesPermissionsAcrossCatalogRoutes(string role)
     {
         // Arrange
         await SignInAsync(role);
-        using var api = CreateClient(app, false);
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
+        var api = client;
+        api.DefaultRequestHeaders.Add("X-CSRF-TOKEN", await client.GetStringAsync("/api/antiforgery"));
         using var patch = new StringContent("[]", null, "application/json-patch+json");
         var writes = new Dictionary<string, HttpStatusCode>();
 
@@ -228,12 +248,12 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
     }
 
     [Fact]
-    public async Task RoleRemovalChangesBrowserAndFreshTokenPermissions()
+    public async Task RoleRemovalChangesBrowserAndApiPermissions()
     {
         // Arrange
         await SignInAsync("Moderator");
-        using var api = CreateClient(app, false);
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
+        var api = client;
+        api.DefaultRequestHeaders.Add("X-CSRF-TOKEN", await client.GetStringAsync("/api/antiforgery"));
         await using var scope = app.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
         var account = (await users.FindByIdAsync(user.Id))!;
@@ -241,15 +261,12 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         // Act
         var removal = await users.RemoveFromRoleAsync(account, "Moderator");
         using var browser = await client.GetAsync(path + "/edit");
-        using var original = await api.PostAsync("/api/movies/1/reviews", null);
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await GetAccessTokenAsync(client));
-        using var fresh = await api.PostAsync("/api/movies/1/reviews", null);
+        using var review = await api.PostAsync("/api/movies/1/reviews", null);
 
-        // Assert. An issued JWT retains its claims until expiry. The browser rechecks every request.
+        // Assert. Both paths refresh the same session's permissions.
         Assert.True(removal.Succeeded);
         Assert.Equal(HttpStatusCode.Forbidden, browser.StatusCode);
-        Assert.Equal(HttpStatusCode.UnsupportedMediaType, original.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, fresh.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, review.StatusCode);
     }
 
     [Fact]
@@ -262,8 +279,10 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         // Act
         using var logout = await client.PostAsync("/account/sign-out", form);
         using var edit = await client.GetAsync(path + "/edit");
+        using var api = await client.DeleteAsync("/api" + path);
 
         // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, api.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, edit.StatusCode);
     }
@@ -286,38 +305,6 @@ public class IdentityLoginTests(WebApplicationFactory<Program> factory) : IClass
         // Assert
         Assert.All(attempts, status => Assert.Equal(HttpStatusCode.Redirect, status));
         Assert.Contains("failed", locked.Headers.Location?.OriginalString);
-    }
-
-    private static async Task<string> GetAccessTokenAsync(HttpClient client)
-    {
-        const string callback = "https://localhost:7062/swagger/oauth2-redirect.html";
-        // PKCE sends the challenge first and proves possession of the verifier during exchange.
-        var verifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
-        var challenge = WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
-        var url = QueryHelpers.AddQueryString("/connect/authorize", new Dictionary<string, string?>
-        {
-            ["client_id"] = "swagger", ["response_type"] = "code", ["redirect_uri"] = callback,
-            ["scope"] = "movie-api", ["code_challenge"] = challenge, ["code_challenge_method"] = "S256"
-        });
-        using var result = await client.GetAsync(url);
-        Assert.Equal(HttpStatusCode.Redirect, result.StatusCode);
-        var query = QueryHelpers.ParseQuery(result.Headers.Location!.Query);
-        Assert.True(query.ContainsKey("code"));
-        using var exchange = new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["client_id"] = "swagger", ["grant_type"] = "authorization_code", ["redirect_uri"] = callback,
-            ["code"] = query["code"].ToString(), ["code_verifier"] = verifier
-        });
-        using var response = await client.PostAsync("/connect/token", exchange);
-        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        if (!response.IsSuccessStatusCode)
-        {
-            var error = body.RootElement.GetProperty("error");
-            var description = body.RootElement.GetProperty("error_description");
-            Assert.Fail($"OAuth error {error} ({description}) {body.RootElement.GetProperty("error_uri")}");
-        }
-        Assert.False(body.RootElement.TryGetProperty("id_token", out _));
-        return body.RootElement.GetProperty("access_token").GetString()!;
     }
 
     private static async Task<HttpResponseMessage> LoginAsync(HttpClient client, string html, string password)

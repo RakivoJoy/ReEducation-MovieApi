@@ -24,12 +24,65 @@ Each command applies account migrations and exits. Success returns exit code 0. 
 dotnet run --project src/MovieApi --launch-profile identity-demo
 ```
 
-Open [the catalog](https://localhost:7062/movies) and [Swagger UI](https://localhost:7062/swagger/index.html) in the same browser session. Allow pop-ups for localhost. Sign in through the catalog first. In Swagger choose **Authorize**, select **movie-api** and authorize the preconfigured public client. Leave any client secret blank. The callback requires the exact HTTPS host and port above.
+1. Open [the catalog](https://localhost:7062/movies) and [Swagger UI](https://localhost:7062/swagger/index.html) in the same private browser session. Log in through the catalog. Check [your session](https://localhost:7062/api/me) for your username, roles and permissions.
+2. Open [the antiforgery endpoint](https://localhost:7062/api/antiforgery) in another tab of that session. Copy just the plain text into **X-CSRF-TOKEN** on a Swagger write operation after choosing **Try it out**. The browser sends the session cookie automatically. Keep the token private and clear the clipboard after pasting.
+3. As testmoderator, create a movie in Blazor with title Cookie checkpoint 01, year 2020, Drama and 100 minutes. In Swagger v1 PATCH its ID with `[{"op":"replace","path":"/duration","value":102}]`. Expect 204 and read back 102. An invalid request token gives 400. Moderator DELETE gives 403. Only the owner should sign in as Admin to remove this disposable record.
+4. Sign out in Movies. GET /api/me now returns 401. Start a fresh private session and fetch a new request token for each account. If a form fails, reload the page before resubmitting.
 
-Browser access is checked against Identity on every request. Role removal takes effect on the next request. Swagger access tokens retain their original permissions for up to five minutes. Sign out of Swagger and authorize again for fresh claims. Browser sign-out alone does not revoke a JWT. Restarting the process discards the ephemeral token keys. Sign out of both clients and close private windows after each role.
+## Upgrading an existing demo
 
-This profile is Development-only. Stopping it leaves Entra available under the original profiles. Do not deploy the local issuer or expose this database to the internet.
+Stop previous hosts first. Back up the database. If the accounts already exist you can apply only the schema change without opening the private files.
+
+```powershell
+$env:ConnectionStrings__MovieApi = 'Server=lpc:localhost;Database=MovieApiAuthDemo;Integrated Security=True;TrustServerCertificate=True'
+dotnet ef database update --context AccountDbContext --project src/MovieApi -- --environment Development
+Remove-Item Env:ConnectionStrings__MovieApi
+```
+
+See [ADR 07](../ADR/ADR-07-Identity-Sessions.md) for rollback. Use a separate database for historical snapshots.
 
 ## Rotation and removal
 
 Normal login reads SQL Server, so move the credentials into your password manager and remove local input files when setup is complete. For rotation use Identity's password reset process through a trusted administrator and revoke existing sessions. For disposable demos you can instead recreate the isolated demo database from scratch after confirming no data needs preserving and seed with fresh inputs. Editing a file alone cannot reset a password. Never reuse the demo credentials elsewhere.
+
+## How one login covers two interfaces
+
+In [AccountRoles](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/4d9e282/src/MovieApi/Security/AccountRoles.cs), the provisioning process assigns permissions to roles. Identity builds the signed-in user's claims from the account store. In PR 48, [CatalogAuthorization](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/4d9e282/src/MovieApi.Presentation/Security/CatalogAuthorization.cs) names the policies used by both interfaces.
+
+```mermaid
+flowchart TD
+    AccountRoles -->|role grants| DB[(AccountDbContext)]
+    DB -->|users and claims| Identity[ASP.NET Core Identity]
+    Identity -->|sign in| Cookie[Browser session cookie]
+    Cookie --> Forms[Blazor form POST]
+    Cookie --> API[Swagger API write]
+    Forms -->|page policy| Auth[Server authorization]
+    API -->|action policy| Auth
+    Auth -->|allowed| CSRF{Valid request token?}
+    CSRF -->|Yes| Services[Catalog services]
+    CSRF -->|No| Reject[Reject write]
+```
+
+For a movie edit, Blazor supplies the request token through a hidden form field. Swagger uses a header. The sequence below follows a successful Swagger edit. For a bearer-only comparison see [the Practice diagrams](local-jwt.md).
+
+Compare the [JWT exercise at 58d74d9](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b/docs/guides/local-jwt.md) with the [Identity checkpoint at 872e634](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/872e634cddc3a350095cd6f2ebb11b552bf2bbbe/docs/guides/demo-accounts.md). In this version Blazor forms and Swagger use the same origin. The browser sends the HttpOnly cookie automatically. A request token helps the server reject unwanted submissions from other sites.
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant Host as MovieApi
+    participant Action as MoviesController
+    Browser->>Host: Submit Blazor login form
+    Host-->>Browser: Set Identity cookie
+    Browser->>Host: GET /api/antiforgery with cookie
+    Host-->>Browser: Request token
+    Browser->>Host: PATCH movie with cookie and X-CSRF-TOKEN
+    Host->>Host: Authenticate and require catalog.write
+    Host->>Host: Validate antiforgery token
+    Host->>Action: Dispatch authorized request
+    Action-->>Browser: 204 after successful update
+```
+
+[IdentityExtensions](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/4d9e282/src/MovieApi/Extensions/IdentityExtensions.cs) configures the session. [Program](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/4d9e282/src/MovieApi/Program.cs) orders the checks. An absent session gives 401 on a protected API route. A missing permission gives 403. An authorized write with an invalid request token gives 400. Blazor forms use a hidden field for the request token and enforce the same permission policies on the server.
+
+For React, decide where the frontend will run before choosing cross-origin settings. A same-origin client can read `/api/me` and follow the same request token flow. Hiding a button never grants or enforces access.

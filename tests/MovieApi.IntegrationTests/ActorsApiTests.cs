@@ -43,7 +43,7 @@ public class ActorsApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         const string actorsRoute = "/api/actors";
 
         // Act
@@ -66,7 +66,7 @@ public class ActorsApiTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateEditorApiClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var update = new ActorUpdateDto { Name = "Tom Hanks", BirthYear = 1956 };
 
         // Act

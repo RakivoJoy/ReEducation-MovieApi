@@ -14,6 +14,60 @@ public class OpenApiTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
+    public async Task ReviewCreationDocumentsActualSuccessAndErrorResponses()
+    {
+        // Arrange
+        using var client = CreateClient(factory);
+
+        // Act
+        using var document = System.Text.Json.JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+        var responses = document.RootElement.GetProperty("paths").GetProperty("/api/movies/{movieId}/reviews")
+            .GetProperty("post").GetProperty("responses");
+
+        // Assert. Swagger previously showed a misleading 200 and an undocumented 401.
+        Assert.False(responses.TryGetProperty("200", out _));
+        var created = responses.GetProperty("201");
+        Assert.True(created.GetProperty("headers").TryGetProperty("Location", out _));
+        Assert.True(created.GetProperty("content").TryGetProperty("application/json", out _));
+        foreach (var status in new[] { "400", "401", "403", "404", "409" })
+            Assert.True(responses.TryGetProperty(status, out _), status);
+    }
+
+    [Theory]
+    [InlineData("v1")]
+    [InlineData("v2")]
+    public async Task SwaggerWritesRequireTheSessionAntiforgeryHeader(string version)
+    {
+        // Arrange
+        using var client = CreateClient(factory);
+
+        // Act
+        using var document = await client.GetFromJsonAsync<JsonDocument>($"/openapi/{version}.json");
+
+        // Assert. Swagger sends the browser cookie automatically. Each mutation also needs a request token.
+        var writes = 0;
+        foreach (var route in document!.RootElement.GetProperty("paths").EnumerateObject())
+        {
+            foreach (var operation in route.Value.EnumerateObject())
+            {
+                if (operation.Name is not ("post" or "put" or "patch" or "delete"))
+                    continue;
+
+                Assert.Contains(operation.Value.GetProperty("parameters").EnumerateArray(),
+                    parameter => parameter.GetProperty("name").GetString() == "X-CSRF-TOKEN");
+                var responses = operation.Value.GetProperty("responses");
+                foreach (var code in new[] { "400", "401", "403" })
+                    Assert.True(responses.TryGetProperty(code, out _), code);
+                Assert.False(responses.TryGetProperty("200", out _));
+                if (responses.TryGetProperty("204", out var empty))
+                    Assert.False(empty.TryGetProperty("content", out _));
+                writes++;
+            }
+        }
+        Assert.True(writes > 0);
+    }
+
+    [Fact]
     public async Task RootRedirectsToSwaggerUiInDevelopment()
     {
         // Arrange: The test host defaults to Development. The client exposes redirects.

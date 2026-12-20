@@ -69,7 +69,8 @@ public class ListPaginationTests(WebApplicationFactory<Program> factory) : IClas
         using var client = MovieApiTestHost.CreateClient(app);
         var movie = await MovieApiTestHost.AddMovieWithRelationsAsync(app);
         var review = Assert.Single(movie.Reviews);
-        using var deleteResponse = await client.DeleteAsync($"/api/reviews/{review.Id}");
+        using var editor = await MovieApiTestHost.CreateAdminApiClientAsync(app);
+        using var deleteResponse = await editor.DeleteAsync($"/api/reviews/{review.Id}");
         deleteResponse.EnsureSuccessStatusCode();
 
         using var emptyResponse = await client.GetAsync($"/api/movies/{movie.Id}/reviews");

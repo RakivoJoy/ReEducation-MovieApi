@@ -1,15 +1,13 @@
-using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.WebUtilities;
 
 namespace MovieApi.Security;
 
 /// <summary>
-/// Signs in through the Identity application cookie and resumes only a local authorization request.
+/// Signs in through the Identity application cookie with a fixed return path.
 /// </summary>
 internal static class LocalSignIn
 {
@@ -23,15 +21,14 @@ internal static class LocalSignIn
                 return Results.BadRequest();
 
             var form = await context.Request.ReadFormAsync(context.RequestAborted);
-            var target = form["returnUrl"].ToString();
-            if (!target.StartsWith("/connect/authorize?", StringComparison.Ordinal))
-                target = "/movies";
+            if (string.IsNullOrWhiteSpace(form["username"]) || string.IsNullOrEmpty(form["password"]))
+                return Results.BadRequest();
 
             var result = await signIn.PasswordSignInAsync(form["username"].ToString(),
                 form["password"].ToString(), isPersistent: false, lockoutOnFailure: true);
             return result.Succeeded
-                ? Results.LocalRedirect(target)
-                : Results.Redirect(QueryHelpers.AddQueryString("/account/login?failed=true", "returnUrl", target));
+                ? Results.Redirect("/movies")
+                : Results.Redirect("/account/login?failed=true");
         }).ExcludeFromDescription();
     }
 }

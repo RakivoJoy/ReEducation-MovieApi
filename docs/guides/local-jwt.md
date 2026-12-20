@@ -1,21 +1,49 @@
-# Practice JWT authorization
+# Historical JWT exercise
 
-Use an isolated Development catalog. From the repository root in PowerShell, generate short-lived tokens using the SDK. It stores a signing key in user secrets. Keep the token values private.
+The current application uses [Identity cookies](demo-accounts.md). [PR 46](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/46) preserves the separate JWT implementation. Use the [tested teacher guide](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b/docs/guides/local-jwt.md) from that snapshot.
 
 ```powershell
-$file = New-TemporaryFile
-[IO.File]::WriteAllText($file.FullName, '{}')
-$common = @('--project','src/MovieApi','--scheme','Practice','--appsettings-file',$file.FullName,'--audience','movie-api','--valid-for','15m','-o','token')
-$user = dotnet user-jwts create @common --role User --scope reviews.create
-$editor = @('--scope','reviews.create','--scope','reviews.delete','--scope','catalog.write')
-$moderator = dotnet user-jwts create @common --role Moderator @editor
-$admin = dotnet user-jwts create @common --role Admin @editor --scope movies.delete
-$env:AuthMode = 'Practice'
-dotnet run --project src/MovieApi --launch-profile https
+git fetch origin
+git worktree add --detach ../MovieApi-jwt 58d74d989fdd3cbb8e69ade85094c4169fe1a68b
+Set-Location ../MovieApi-jwt
+dotnet tool restore
+dotnet test -c Release
 ```
 
-The [SDK tool](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/jwt-authn) accepts multiple scopes. Practice mode translates each scope into a permission. The role alone grants no API writes.
+Run only one host at a time and keep the practice catalog separate from the Identity demo.
 
-Use a separate terminal for requests or copy one token to Swagger UI before starting the server. Test a valid PATCH on a disposable movie with each token. Expect 403 for User and success for Moderator and Admin. Clear authorization to check 401. Only Admin can delete the movie. Close the shell to clear the environment override.
+## How Practice mode authorizes a write
 
-For example, send `DELETE /api/movies/1` against a disposable record. A Moderator token allows edits but returns 403 for deletion. Confirm `GET /api/movies/1` still succeeds. Send the delete again with Admin and verify a subsequent GET returns 404. These checks apply in Practice and Identity modes. The legacy Entra configuration keeps the previous classroom write behavior.
+Trace [Program](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/58d74d9/src/MovieApi/Program.cs) and [CatalogPermissions](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/58d74d9/src/MovieApi/Security/CatalogPermissions.cs) at the teacher snapshot. The SDK issues the token locally. Swagger sends it on requests after authorization. MovieApi reads the signing key from configuration. The role label alone cannot satisfy the permission check.
+
+```mermaid
+flowchart TD
+    SDK[dotnet user-jwts] -->|issues token| UI[Swagger UI]
+    SDK -->|stores signing key| Secrets[User secrets]
+    Secrets -->|configuration| Handler[JWT bearer handler]
+    UI -->|Authorization header| Handler
+    Handler -->|validated scopes| Claims[Permission claims]
+    CatalogPermissions -->|assigns endpoint policy| Policy[Authorization]
+    Claims --> Policy
+    Policy -->|allowed| MoviesController
+```
+
+```mermaid
+sequenceDiagram
+    participant UI as Swagger UI
+    participant API as MovieApi
+    participant Action as MoviesController
+    UI->>API: PATCH movie duration
+    alt Missing, invalid or expired bearer token
+        API-->>UI: 401
+    else Valid token without catalog.write
+        API-->>UI: 403
+    else Valid token with catalog.write
+        API->>Action: Apply valid patch to existing movie
+        Action-->>UI: 204 after save
+        UI->>API: GET the same movie
+        API-->>UI: 200 with updated duration
+    end
+```
+
+Compare [the shared Identity session](demo-accounts.md) with this flow. In the historical exercise the API validates each presented token without loading an Identity user.

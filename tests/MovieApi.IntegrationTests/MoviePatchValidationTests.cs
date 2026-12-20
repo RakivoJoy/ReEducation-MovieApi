@@ -25,7 +25,7 @@ public class MoviePatchValidationTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
 
         // Act
@@ -56,7 +56,7 @@ public class MoviePatchValidationTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
 
         // Act
@@ -88,7 +88,7 @@ public class MoviePatchValidationTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
 
         // Act
@@ -122,7 +122,7 @@ public class MoviePatchValidationTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
         var route = $"{MoviesRoute}/{movie.Id}";
         var request = new MovieUpdateDto
@@ -151,7 +151,7 @@ public class MoviePatchValidationTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         await using var database = testDatabase.CreateContext();
         var movie = new Movie
         {
@@ -187,7 +187,7 @@ public class MoviePatchValidationTests(WebApplicationFactory<Program> factory)
         // Arrange
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var editor = CreateEditorApiClient(app);
+        using var editor = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app);
 
         // Act

@@ -24,7 +24,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
     {
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
 
         using var response = await client.PostAsJsonAsync(MoviesRoute, CreateInput(["Drama", " documentary ", "DRAMA"]));
 
@@ -47,7 +47,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
     {
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var genres = invalidGenre is null ? [] : new[] { "Drama", invalidGenre };
 
         using var response = await client.PostAsJsonAsync(MoviesRoute, CreateInput(genres));
@@ -67,7 +67,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
     {
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         var movie = await AddMovieWithRelationsAsync(app, budget: 1_000_000m);
         var route = $"{MoviesRoute}/{movie.Id}";
 
@@ -89,7 +89,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
     {
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
-        using var client = CreateClient(app);
+        using var client = await CreateAdminApiClientAsync(app);
         using var created = await client.PostAsJsonAsync(MoviesRoute, CreateInput(["Documentary", "Drama"]));
         created.EnsureSuccessStatusCode();
         var movie = await created.Content.ReadFromJsonAsync<MovieDto>();
@@ -121,7 +121,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
         await using var testDatabase = new SqlServerTestDatabase();
         using var app = await CreateAppAsync(factory, testDatabase);
         var movie = await AddMovieWithRelationsAsync(app);
-        using var winner = CreateClient(app);
+        using var winner = await CreateAdminApiClientAsync(app);
         var route = $"{MoviesRoute}/{movie.Id}";
         // Both editors see the original genre set. Commit the winner before the losing save can write its links.
         using var losingApp = await CreateAppAsync(factory, testDatabase, new BeforeSave(async cancellationToken =>
@@ -129,7 +129,7 @@ public class MovieGenresApiTests(WebApplicationFactory<Program> factory) : IClas
             using var response = await winner.PutAsJsonAsync(route, UpdateInput(["Fantasy", "Science fiction"]), cancellationToken);
             response.EnsureSuccessStatusCode();
         }));
-        using var loser = CreateClient(losingApp);
+        using var loser = await CreateAdminApiClientAsync(losingApp);
 
         // Exercise both a shared new link and a shared original link to catch mixed genre sets.
         var loserGenres = overlapping ? new[] { "Drama", "Fantasy" } : new[] { "Drama", "Science fiction" };

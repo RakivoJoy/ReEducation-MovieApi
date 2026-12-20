@@ -6,16 +6,13 @@
     "configurations": [
         
         {
-            "name": "Debug MovieApi (HTTPS, local editor)",
+            "name": "Debug MovieApi (HTTPS, Identity demo)",
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "Build MovieApi",
             "program": "${workspaceFolder}/src/MovieApi/bin/Debug/net10.0/MovieApi.dll",
             "cwd": "${workspaceFolder}/src/MovieApi",
-            "launchSettingsProfile": "https",
-            "env": {
-                "DevelopmentAuth__Enabled": "true"
-            },
+            "launchSettingsProfile": "identity-demo",
             "console": "internalConsole",
             "serverReadyAction": {
                 "action": "openExternally",

@@ -14,11 +14,23 @@ Calculate **ICE = Impact × Confidence × Ease**. Review higher-scoring open ite
 
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
+| [DOC-ID] | Document [change] for [audience] | [1–10] | [1–10] | [1–10] | [Product] | Blocked |
 | [ID] | [Short title] | [1–10] | [1–10] | [1–10] | [Product] | [Status] |
 
 Use **Ready** for work that can start, **In progress** for active work, **Blocked** when a dependency prevents progress, **Later** for deferred work, and **Done** when the acceptance criteria have been verified.
 
 ## Backlog items
+
+### [DOC-ID] Document [change] for [audience]
+
+Every backlog needs a dedicated documentation ticket, even without a manual checkpoint. Choose a real ID and ICE score. Identify prerequisites and cover each independently delivered PR before handoff.
+
+**Acceptance criteria**
+
+- [ ] Update [target pages] for [changed behavior], with commands, expected outcomes and cleanup where applicable.
+- [ ] Verify examples and links, check navigation and build DocFX for site changes. Record evidence without secrets.
+
+**Completion** — [Record checks and links.]
 
 ### [ID] [Short title]
 

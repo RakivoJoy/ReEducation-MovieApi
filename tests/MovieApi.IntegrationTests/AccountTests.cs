@@ -46,6 +46,37 @@ public class AccountTests(WebApplicationFactory<Program> factory) : IClassFixtur
     }
 
     [Fact]
+    public async Task RetiringIssuerPreservesExistingAccountAcrossRollback()
+    {
+        // Arrange. Use the last schema with an active issuer and an existing moderator.
+        await using var database = new SqlServerTestDatabase();
+        using var app = factory.WithWebHostBuilder(builder =>
+            builder.UseSetting("ConnectionStrings:MovieApi", database.ConnectionString));
+        await using var scope = app.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var accounts = services.GetRequiredService<AccountDbContext>();
+        const string previous = "20261219191717_AddAuthorizationCodes";
+        await accounts.Database.MigrateAsync(previous);
+        await services.GetRequiredService<AccountRoles>().SeedAsync();
+        var users = services.GetRequiredService<UserManager<IdentityUser>>();
+        var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)) + "aZ7!";
+        var user = new IdentityUser("existing");
+        Assert.True((await users.CreateAsync(user, password)).Succeeded);
+        Assert.True((await users.AddToRoleAsync(user, "Moderator")).Succeeded);
+
+        // Act. Exercise both directions before reading the account from SQL again.
+        await accounts.Database.MigrateAsync();
+        await accounts.Database.MigrateAsync(previous);
+        await accounts.Database.MigrateAsync();
+        accounts.ChangeTracker.Clear();
+
+        // Assert
+        var restored = (await users.FindByNameAsync("existing"))!;
+        Assert.True(await users.CheckPasswordAsync(restored, password));
+        Assert.Equal("Moderator", Assert.Single(await users.GetRolesAsync(restored)));
+    }
+
+    [Fact]
     public async Task RepeatedSeedProducesCumulativePermissions()
     {
         // Arrange

@@ -1,5 +1,5 @@
 @page "/movies/{Id:int}/cast/edit"
-@attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@attribute [Authorize(Policy = CatalogAuthorization.Write)]
 @using System
 @using System.Collections.Generic
 @using System.Linq
