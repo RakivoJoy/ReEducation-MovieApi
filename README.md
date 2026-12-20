@@ -21,6 +21,7 @@ Open `/movies` for the Blazor catalog or `/swagger` for the API. Run `dotnet tes
 - [Architecture overview and diagrams](docs/architecture/overview.md)
 - [Decision records and contributor docs](docs/README.md)
 - [Active development backlogs](docs/backlog/)
+- [Teacher quick check](docs/guides/teacher-demo.md)
 - [Identity accounts and Swagger writes](docs/guides/demo-accounts.md)
 - [Historical JWT walkthrough](docs/guides/local-jwt.md)
 - [Practice pagination](docs/guides/pagination-practice.md)

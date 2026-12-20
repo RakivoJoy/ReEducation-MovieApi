@@ -30,5 +30,7 @@
   href: logging-lessons.md
 - name: Historical JWT exercise
   href: local-jwt.md
+- name: Teacher quick check
+  href: teacher-demo.md
 - name: Local demo accounts
   href: demo-accounts.md
