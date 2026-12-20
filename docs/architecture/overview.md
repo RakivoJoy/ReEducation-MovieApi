@@ -24,4 +24,4 @@ Arrows point to direct project references. Names omit the common `MovieApi.` pre
 
 ## What happens at runtime?
 
-Start with [the scoped dependencies](application-uml.md), then [follow two requests for the last cast slot](cast-assignment-sequence.md). For another concurrency strategy, see [atomic JSON Patch](../ADR/ADR-02-Atomic-Movie-Patch.md).
+Check [who may assign a cast role](identity.md). Start with [the scoped dependencies](application-uml.md), then [follow two requests for the last cast slot](cast-assignment-sequence.md). For another concurrency strategy, see [atomic JSON Patch](../ADR/ADR-02-Atomic-Movie-Patch.md).

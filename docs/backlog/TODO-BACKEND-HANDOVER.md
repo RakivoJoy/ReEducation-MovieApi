@@ -14,7 +14,7 @@ Score impact, confidence and ease from 1 to 10. ICE = impact × confidence × ea
 | DOC-02 | Separate current guides from course history | 8 | 9 | 8 | 576 | Done |
 | DOC-03 | Make setup and write examples reproducible | 10 | 9 | 7 | 630 | Done |
 | DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | Done |
-| DOC-05 | Show how Identity controls the same write | 9 | 9 | 7 | 567 | In progress |
+| DOC-05 | Show how Identity controls the same write | 9 | 9 | 7 | 567 | Done |
 | DOC-06 | Verify the published reading paths before handoff | 10 | 9 | 6 | 540 | Blocked |
 
 ## Backlog items
@@ -73,9 +73,11 @@ After DOC-03 and DOC-04. Connect the architecture overview, demo-accounts.md and
 
 **Acceptance criteria**
 
-- [ ] Reuse the existing Identity Mermaid diagrams. Give each diagram one home and link to it. Trace cookie validation, permission checks and antiforgery in actual execution order. Show where 401, 403 and 400 occur.
-- [ ] Show the role-to-permission relationship in a compact Identity ERD. Explain the two contexts sharing SQL Server and the cost of refreshing grants per request. Link to the role removal test.
-- [ ] Give every figure a question as its heading and a short takeaway. Prefer one concrete request over a framework glossary. Verify labels against source.
+- [x] Reuse the existing Identity Mermaid diagrams. Give each diagram one home and link to it. Trace cookie validation, permission checks and antiforgery in actual execution order. Show where 401, 403 and 400 occur.
+- [x] Show the role-to-permission relationship in a compact Identity ERD. Explain the two contexts sharing SQL Server and the cost of refreshing grants per request. Link to the role removal test.
+- [x] Give every figure a question as its heading and a short takeaway. Prefer one concrete request over a framework glossary. Verify labels against source.
+
+**Verified** Matched the three figures to IdentityExtensions, Program, AccountRoles, the auth snapshot and RoleRemovalChangesBrowserAndApiPermissions. Inspected dark rendering at 520 px. DocFX passed.
 
 ### DOC-06 Verify the published reading paths before handoff
 
