@@ -1,6 +1,6 @@
 # MovieAPI Clean Architecture refactor backlog
 
-The source is [Övning 5: MovieAPI – Clean Architecture](../course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
+The source is [Övning 5: MovieAPI – Clean Architecture](../../course-requirements.md), pages 1–9. This backlog covers every required Del and gives each phase a runnable PR checkpoint. Implementation requires approval for the individual phase.
 
 ## Phase and PR checkpoints
 
@@ -42,7 +42,7 @@ CA-29 through CA-32 replace the scalar DTO contract from CA-03 and update the de
 
 ## ICE prioritization
 
-Follow the [ICE backlog template](../templates/ICE-BACKLOG.md). **ICE = Impact × Confidence × Ease**, each scored from 1 to 10. Follow phase prerequisites and use scores to prioritize independent work. Ready indicates a ticket that can start as soon as its phase is approved. Later indicates a dependency or optional item.
+Follow the [ICE backlog template](../../templates/ICE-BACKLOG.md). **ICE = Impact × Confidence × Ease**, each scored from 1 to 10. Follow phase prerequisites and use scores to prioritize independent work. Ready indicates a ticket that can start as soon as its phase is approved. Later indicates a dependency or optional item.
 
 | ID | Phase | Del | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -265,7 +265,7 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 - [x] Run the Release verification script and record the tested commit and result. Generate DocFX and confirm the controller pages are discoverable after the move.
 - [x] Smoke-test movie, actor, and review routes and the Blazor details, grid, and editor form in a running host.
 
-**Completion** The implementation at `ee0df56` passed all 115 Release tests with local SQL Server access, including API, Swagger, authorization, and Blazor integration coverage. DocFX built without warnings and generated the Presentation controller pages. The developer confirmed the walkthrough complete. Entra was removed, so the live tenant check no longer applies. See [Identity sessions](../ADR/ADR-07-Identity-Sessions.md).
+**Completion** The implementation at `ee0df56` passed all 115 Release tests with local SQL Server access, including API, Swagger, authorization, and Blazor integration coverage. DocFX built without warnings and generated the Presentation controller pages. The developer confirmed the walkthrough complete. Entra was removed, so the live tenant check no longer applies. See [Identity sessions](../../ADR/ADR-07-Identity-Sessions.md).
 
 ### CA-48 Review Phase 3 and reassess Phase 4
 
@@ -273,7 +273,7 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 - [x] Defer the detailed Phase 4 review until the genre model and its API contract are available.
 - [x] Record Phase 3 approval and confirm the branch includes PR #28.
 
-**Completion** Phase 3 was approved on the branch descended from `92fc894`, the PR #28 merge. Del 4 applies paging to all retained endpoints that return lists. Del 5 is extended with the teacher's approval to let each movie have multiple reusable genres.
+**Completion** Phase 3 was approved on the branch descended from `92fc894`, the PR #28 merge. Del 4 applies paging to all retained endpoints that return lists. Del 5 is extended with the teacher's approval to let each movie have multiple reusable genres. The walkthrough and live Entra check were pending at that phase boundary.
 
 ### CA-24 Define pagination inputs and metadata
 
@@ -387,13 +387,13 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 - [x] Use a database-backed unique rule and map duplicates to 409. Verify create, edit and PATCH, including concurrent writes. Detect legacy collisions explicitly during rollout.
 
-**Completion** The SQL Server index prevents duplicate titles under a consistent collation. The migration rejects legacy collisions and oversized titles before changing the schema. POST, PUT, and PATCH returned 409 for existing and concurrently inserted duplicates. The full Release suite passed 189 cases with two existing classroom authorization skips. [ADR 01](../ADR/ADR-01-Unique-Movie-Titles.md) records the comparison and rollout checks.
+**Completion** The SQL Server index prevents duplicate titles under a consistent collation. The migration rejects legacy collisions and oversized titles before changing the schema. POST, PUT, and PATCH returned 409 for existing and concurrently inserted duplicates. The full Release suite passed 189 cases with two existing classroom authorization skips. [ADR 01](../../ADR/ADR-01-Unique-Movie-Titles.md) records the comparison and rollout checks.
 
 ### CA-40 Define the protected JSON Patch contract
 
 - [x] Use the .NET 10 System.Text.Json JsonPatchDocument on an allowlisted request model. Accept application/json-patch+json. Confirm the editor policy protects the endpoint and document the allowed fields and operations.
 
-**Completion** The endpoint accepts `application/json-patch+json` and applies allowlisted replacements with the .NET 10 library. Sixteen Release PATCH cases passed, including explicit null for content rating and rejection of requests lacking the expected audience, write scope, or editor role. The [manual regression checklist](../guides/manual-regression-tests.md#movie-patch) lists supported operations and fields.
+**Completion** The endpoint accepts `application/json-patch+json` and applies allowlisted replacements with the .NET 10 library. Sixteen Release PATCH cases passed, including explicit null for content rating and rejection of requests lacking the expected audience, write scope, or editor role. The [manual regression checklist](../../guides/manual-regression-tests.md#movie-patch) lists supported operations and fields.
 
 ### CA-41 Apply movie and details changes together
 
@@ -429,7 +429,7 @@ The repository owner moved this documentation follow-up ahead of their CA-44 ref
 - [x] Move the Practice pagination walkthrough to `docs/guides/`, preserving the commands and expected results. Record the reasoning behind `X-Pagination` in a numbered ADR and link it to the guide.
 - [x] Move other feature details to decision records or guides as appropriate and verify the README links.
 
-**Completion** The root README links to the [local development guide](../guides/local-development.md) and [pagination practice guide](../guides/pagination-practice.md). [ADR 03](../ADR/ADR-03-Pagination-Metadata.md) explains the header choice. Verified the README links, generated DocFX pages, and reciprocal pagination links. DocFX reported zero warnings and errors.
+**Completion** The root README links to the [local development guide](../../guides/local-development.md) and [pagination practice guide](../../guides/pagination-practice.md). [ADR 03](../../ADR/ADR-03-Pagination-Metadata.md) explains the header choice. Verified the README links, generated DocFX pages, and reciprocal pagination links. DocFX reported zero warnings and errors.
 
 ### CA-52 Explain the purpose of complex and edge-case tests
 
@@ -471,19 +471,19 @@ Let an editor create an actor while adding a movie or editing its cast. Save the
 
 ### CA-56 Refresh the architecture overview
 
-Bring the [architecture overview](../architecture/overview.md) in line with the current solution. The page still describes controllers as part of the host and omits the service boundary from the cast request path.
+Bring the [architecture overview](../../architecture/overview.md) in line with the current solution. The page still describes controllers as part of the host and omits the service boundary from the cast request path.
 
 - [x] Describe where controllers are hosted and how the host registers Presentation, Services, and Data. Trace a current cast update from the API controller through the service and persistence layers. Verify the description against the source.
-- [x] Use the existing architecture diagrams for detail and the [project map](../../src/README.md) for the application folders. Verify that the overview's internal links resolve and that DocFX renders the page.
+- [x] Use the existing architecture diagrams for detail and the [project map](../../../src/README.md) for the application folders. Verify that the overview's internal links resolve and that DocFX renders the page.
 
 **Completion** Verified the registration and cast request path against the host, controller, service, and repository. The Release documentation build and DocFX generation passed with zero warnings and errors. The generated overview contains the updated request path and all three diagram links and the database context cross-reference resolve.
 
 ### CA-57 Make the test rationale discoverable
 
-The [test rationale guide](../guides/test-rationale.md) explains the purpose of complex and edge-case tests. Make it easy to find from the contributor docs and the test folder.
+The [test rationale guide](../../guides/test-rationale.md) explains the purpose of complex and edge-case tests. Make it easy to find from the contributor docs and the test folder.
 
 - [x] Add the existing guide to the DocFX contributor sidebar and verify that it opens in the generated site.
-- [x] Link to the existing guide from the [tests README](../../tests/README.md) and verify that the relative link resolves.
+- [x] Link to the existing guide from the [tests README](../../../tests/README.md) and verify that the relative link resolves.
 
 **Completion** DocFX built with zero warnings and errors. Verified that the generated contributor sidebar links to the rendered guide and that the relative link in the tests README resolves.
 
@@ -494,10 +494,10 @@ The [test rationale guide](../guides/test-rationale.md) explains the purpose of 
 
 ### CA-46 Choose an elective course experiment
 
-- **Catalog model.** A movie can belong to multiple genres through a join table. The exercise describes one genre per movie. The catalog also supports an optional content rating. See the [database diagram](../architecture/database-erd.md).
+- **Catalog model.** A movie can belong to multiple genres through a join table. The exercise describes one genre per movie. The catalog also supports an optional content rating. See the [database diagram](../../architecture/database-erd.md).
 - **Blazor catalog and editor workflows.** Visitors can search by title, sort and page through the catalog, and read movie details, cast, and reviews. Signed-in editors can create, edit, and delete movies. They can set the cast when creating a movie, update roles and remove cast members on existing movies, and register an actor from the cast form without losing their draft.
 - **Automated verification.** The test suite extends beyond the required service unit tests with SQL Server integration tests that cover API contracts, migrations, competing writes, and Blazor forms. GitHub Actions builds pull requests and runs the test suite on labeled pull requests, on demand, and on a schedule. 
-- **Automated DocFX documentation.**  DocFX generates documentation for pull requests labeled `gen-docfx` and publishes it after pushes to `main`. See the [test rationale](../guides/test-rationale.md) and the [verification](../../.github/workflows/verify.yml) and [documentation](../../.github/workflows/docfx.yml) workflows.
+- **Automated DocFX documentation.**  DocFX generates documentation for pull requests labeled `gen-docfx` and publishes it after pushes to `main`. See the [test rationale](../../guides/test-rationale.md) and the [verification](../../../.github/workflows/verify.yml) and [documentation](../../../.github/workflows/docfx.yml) workflows.
 - **Development practice.** Agent-assisted planning, implementation, and review supported the work through scoped tickets and verifiable commits.
 - **Versioned API and Swagger UI.** The existing routes and v1 preserve their contracts. The v2 movie list includes pagination metadata in the response body, and v2 movie creation accepts a nested release object. Swagger UI exposes both OpenAPI documents in Development. 
 
