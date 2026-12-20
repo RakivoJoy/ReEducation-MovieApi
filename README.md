@@ -6,6 +6,28 @@ Browse movies, cast lists and reviews in Blazor, or query the same catalog throu
 
 [**303 tests passed**](docs/backlog/archive/TODO-BACKEND-HANDOVER.md#doc-06-verify-the-published-reading-paths-before-handoff) in the handover run, with 31 unit tests and 272 integration tests. [Browse the documentation and C# reference](https://rakivojoy.github.io/ReEducation-MovieApi/).
 
+## Clean Architecture in the movie catalog
+
+```mermaid
+flowchart TB
+    UI["Presentation<br/>API controllers and Blazor"]
+    DB["Infrastructure<br/>EF Core repositories"]
+    subgraph App["Application"]
+        API["Service contracts"]
+        Rules["MovieCatalog and business rules"]
+        Rules -. implements .-> API
+    end
+    Core["Core<br/>Domain entities, DTOs and repository interfaces"]
+    UI --> API
+    API --> Core
+    Rules --> Core
+    DB -. implements .-> Core
+```
+
+Arrows point toward the types each layer depends on. Both the application and infrastructure depend on Core. That lets `MovieCatalog` define the cast limit without depending on EF Core or SQL Server.
+
+The [ASP.NET Core host](src/MovieApi/Program.cs) wires the layers together. See the [architecture overview](docs/architecture/overview.md) for the exact project references.
+
 ## Who gets the last cast slot?
 
 A documentary has nine actors and a limit of ten. Two editors add different actors at the same time. If both requests count nine before either saves, both could claim the last slot.
@@ -25,22 +47,6 @@ flowchart LR
 | Second editor | Waits for the lock, counts ten and leaves the cast unchanged | **409 Conflict** |
 
 The [concurrency test](tests/MovieApi.IntegrationTests/CastApiTests.cs) pauses the first save to force the overlap. [See the sequence diagram](docs/architecture/cast-assignment-sequence.md) for the order of calls.
-
-## Which projects depend on each other?
-
-```mermaid
-flowchart TD
-    H[MovieApi] --> P[Presentation]
-    H --> S[Services]
-    H --> D[Data]
-    H --> C[Client]
-    P --> I[Service.Contracts]
-    S --> I
-    I --> K[Core]
-    D --> K
-```
-
-Each arrow points to a direct project reference. The [architecture overview](docs/architecture/overview.md) shows why Presentation can use service contracts while the host selects the implementation.
 
 ## How does a Blazor login reach Swagger?
 
