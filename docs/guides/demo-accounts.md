@@ -1,5 +1,7 @@
 # Local demo accounts
 
+For a demonstration, start with the [read-only role comparison](teacher-demo.md). The `identity-demo` profile targets `MovieApiAuthDemo` on local SQL Server. The [standard setup](local-development.md) uses `MovieApiDev` and does not provision these accounts.
+
 Use Windows PowerShell from the repository root. The [account store](../ADR/ADR-06-Identity-Storage.md) is separate from the catalog model. Keep this disposable SQL Server database on your machine.
 
 ## Private inputs
@@ -11,6 +13,8 @@ Open `%LOCALAPPDATA%\MovieApi\Provisioning` in Explorer. Only the owner should h
 
 ## Provision
 
+Use the .NET 10 SDK and a Windows account that can create the demo database. Run the first command for teachers. The second is optional and reserved for the owner.
+
 ```powershell
 dotnet run --project src/MovieApi --launch-profile identity-demo -- --Provision teachers
 dotnet run --project src/MovieApi --launch-profile identity-demo -- --Provision admin
@@ -18,11 +22,17 @@ dotnet run --project src/MovieApi --launch-profile identity-demo -- --Provision 
 
 Each command applies account migrations and exits. Success returns exit code 0. Repeat runs check existing passwords and grants. Missing files, mismatches and invalid roles must stop setup. Resolve mismatches privately. Keep passwords out of command arguments, screenshots, logs and Git.
 
-## Run the checkpoint
+## Start the demo
+
+Startup applies catalog migrations and seeds an empty catalog. Provisioning handles the separate account schema.
 
 ```powershell
 dotnet run --project src/MovieApi --launch-profile identity-demo
 ```
+
+For read-only verification, follow the [teacher demo](teacher-demo.md) and stop there.
+
+## Verify a Swagger write
 
 1. Open [the catalog](https://localhost:7062/movies) and [Swagger UI](https://localhost:7062/swagger/index.html) in the same private browser session. Log in through the catalog. Check [your session](https://localhost:7062/api/me) for your username, roles and permissions.
 2. Open [the antiforgery endpoint](https://localhost:7062/api/antiforgery) in another tab of that session. Copy just the plain text into **X-CSRF-TOKEN** on a Swagger write operation after choosing **Try it out**. The browser sends the session cookie automatically. Keep the token private and clear the clipboard after pasting.
