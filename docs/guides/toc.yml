@@ -1,36 +1,44 @@
-- name: Local development and verification
-  href: local-development.md
-- name: DocFX
-  href: docfx.md
-- name: C# comments
-  href: csharp-comments.md
-- name: Mermaid
-  href: mermaid.md
-- name: Previous Entra sign-in
-  href: blazor-entra.md
-- name: Blazor movie catalog walkthrough
-  href: blazor-walkthrough.md
-- name: Practice pagination
-  href: pagination-practice.md
-- name: Manual regression checklist
-  href: manual-regression-tests.md
-- name: Integration test rationale
-  href: test-rationale.md
-- name: API versioning
-  href: api-versioning.md
-- name: API versioning integration tests
-  href: api-versioning-tests.md
-- name: EALC - Educational AI Development Lifecycle
-  href: agentic-ai-demo.md
-- name: EALC pull request walkthrough
-  href: agentic-ai-pull-request.md
-- name: EALC session log
-  href: agentic-ai-session-log.md
-- name: Where to log MovieApi events
-  href: logging-lessons.md
-- name: Historical JWT exercise
-  href: local-jwt.md
-- name: Teacher quick check
-  href: teacher-demo.md
-- name: Local demo accounts
-  href: demo-accounts.md
+- name: Run and demonstrate
+  items:
+    - name: Local development and verification
+      href: local-development.md
+    - name: Local demo accounts
+      href: demo-accounts.md
+    - name: Teacher quick check
+      href: teacher-demo.md
+    - name: Blazor movie catalog walkthrough
+      href: blazor-walkthrough.md
+    - name: Practice pagination
+      href: pagination-practice.md
+- name: Verify behavior
+  items:
+    - name: Manual regression checklist
+      href: manual-regression-tests.md
+    - name: Integration test rationale
+      href: test-rationale.md
+    - name: API versioning
+      href: api-versioning.md
+    - name: API versioning integration tests
+      href: api-versioning-tests.md
+    - name: Where to log MovieApi events
+      href: logging-lessons.md
+- name: Contribute
+  items:
+    - name: DocFX
+      href: docfx.md
+    - name: C# comments
+      href: csharp-comments.md
+    - name: Mermaid
+      href: mermaid.md
+    - name: EALC - Educational AI Development Lifecycle
+      href: agentic-ai-demo.md
+    - name: EALC pull request walkthrough
+      href: agentic-ai-pull-request.md
+    - name: EALC session log
+      href: agentic-ai-session-log.md
+- name: Historical authentication
+  items:
+    - name: Historical JWT exercise
+      href: local-jwt.md
+    - name: Previous Entra sign-in
+      href: blazor-entra.md

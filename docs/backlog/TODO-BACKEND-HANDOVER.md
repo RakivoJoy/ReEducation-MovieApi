@@ -11,7 +11,7 @@ Score impact, confidence and ease from 1 to 10. ICE = impact × confidence × ea
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | DOC-01 | Give first-time readers a clear starting point | 10 | 10 | 9 | 900 | Done |
-| DOC-02 | Separate current guides from course history | 8 | 9 | 8 | 576 | Blocked |
+| DOC-02 | Separate current guides from course history | 8 | 9 | 8 | 576 | In progress |
 | DOC-03 | Make setup and write examples reproducible | 10 | 9 | 7 | 630 | Ready |
 | DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | Blocked |
 | DOC-05 | Show how Identity controls the same write | 9 | 9 | 7 | 567 | Blocked |
