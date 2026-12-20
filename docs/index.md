@@ -1,5 +1,13 @@
-# MovieApi documentation
+# Movie API
 
-Start with the [architecture overview](architecture/overview.md) for the request path and the application and database diagrams. Browse the [C# API reference](api/toc.yml) for controller actions, DTOs, and services.
+Browse the same movie catalog through Blazor and a versioned REST API. Both run in one ASP.NET Core host and use the same Identity session.
 
-Use the contributor guides to [generate the site](guides/docfx.md), [write C# comments](guides/csharp-comments.md), and [maintain Mermaid diagrams](guides/mermaid.md).
+## Try it locally
+
+[Set up SQL Server and start the host](guides/local-development.md). For a classroom demonstration, [compare User and Moderator access](guides/teacher-demo.md) without saving a change.
+
+## Follow a request
+
+[Two editors compete for the last cast slot](architecture/cast-assignment-sequence.md). Follow the POST from the controller to SQL Server and see why the second request returns 409.
+
+Use the [architecture overview](architecture/overview.md) to locate the projects, the [C# reference](api/toc.yml) to inspect their public types and the [test guide](guides/test-rationale.md) to see which failures the integration tests exercise.
