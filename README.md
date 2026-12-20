@@ -26,13 +26,52 @@ flowchart LR
 
 The [concurrency test](tests/MovieApi.IntegrationTests/CastApiTests.cs) pauses the first save to force the overlap. [See the sequence diagram](docs/architecture/cast-assignment-sequence.md) for the order of calls.
 
-## Inside the backend
+## Which projects depend on each other?
+
+```mermaid
+flowchart TD
+    H[MovieApi] --> P[Presentation]
+    H --> S[Services]
+    H --> D[Data]
+    H --> C[Client]
+    P --> I[Service.Contracts]
+    S --> I
+    I --> K[Core]
+    D --> K
+```
+
+Each arrow points to a direct project reference. The [architecture overview](docs/architecture/overview.md) shows why Presentation can use service contracts while the host selects the implementation.
+
+## How does a Blazor login reach Swagger?
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant Host as MovieApi
+    Browser->>Host: Submit login form
+    Host-->>Browser: Set Identity cookie
+    Browser->>Host: GET /api/antiforgery
+    Host-->>Browser: Request token and cookie
+    Browser->>Host: Cast POST with X-CSRF-TOKEN
+```
+
+The browser sends the Identity cookie to both interfaces. For a cast write, Swagger also needs the request token. The [permission checks](docs/architecture/identity.md) explain why a User gets **403** while a Moderator missing the token gets **400**.
+
+## Where is an actor’s role stored?
+
+```mermaid
+erDiagram
+    direction LR
+    Movies ||--o{ MovieActor : includes
+    Actors ||--o{ MovieActor : joins
+```
+
+The role belongs to the movie–actor pair. Its composite key prevents duplicate links, so filling an empty role takes no extra cast slot. The [full catalog diagram](docs/architecture/database-erd.md) also covers genres, reviews and movie details.
+
+## More examples
 
 | Explore | What to look for |
 | --- | --- |
-| [Architecture](docs/architecture/overview.md) | Controllers depend on service interfaces. The host wires up implementations, and the data project owns catalog SQL. |
-| [Database design](docs/architecture/database-erd.md) | A movie and actor share one cast row. Filling a missing role uses that row even when the cast is full. |
-| [Identity and permissions](docs/architecture/identity.md) | A Moderator can edit a movie but gets **403** on deletion. A permitted edit without an antiforgery token gets **400**. |
 | [Teacher demo](docs/guides/teacher-demo.md) | Open the same create form as a User and a Moderator. Only the Moderator reaches the form. No save required. |
 | [Atomic JSON Patch](docs/ADR/ADR-02-Atomic-Movie-Patch.md) | Change duration and synopsis together. If either change fails validation, neither is saved. |
 | [Testing strategy](tests/README.md) | Unit tests isolate business rules. Integration tests exercise HTTP, authorization and persistence in disposable SQL Server databases. |
