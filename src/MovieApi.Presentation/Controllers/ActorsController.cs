@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using MovieApi.Security;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -51,6 +53,7 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="request">The values for the new actor.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 201 with the profile and its resource location.</returns>
+    [Authorize(Policy = CatalogAuthorization.Write)]
     [HttpPost]
     [ProducesResponseType(201)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
@@ -66,6 +69,7 @@ public class ActorsController(IServiceManager services) : ControllerBase
     /// <param name="request">The replacement profile fields.</param>
     /// <param name="cancellationToken">Cancels work for the request.</param>
     /// <returns>HTTP 204 on success or 404 if the actor is missing.</returns>
+    [Authorize(Policy = CatalogAuthorization.Write)]
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(void), 204)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]

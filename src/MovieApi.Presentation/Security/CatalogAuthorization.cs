@@ -1,10 +1,13 @@
 namespace MovieApi.Security;
 
-/// <summary>Defines catalog policies, roles, and scopes used by the host and API.</summary>
+/// <summary>
+/// Defines the permission claim and policy names shared by the host and presentation layer.
+/// </summary>
 public static class CatalogAuthorization
 {
-    public const string BrowserEditorPolicy = "BrowserCatalogEditor";
-    public const string ApiEditorPolicy = "ApiCatalogEditor";
-    public const string EditorRole = "Catalog.Editor";
-    public const string WriteScope = "Catalog.Write";
+    public const string PermissionClaim = "permission";
+    public const string Write = "catalog.write";
+    public const string DeleteMovie = "movies.delete";
+    public const string CreateReview = "reviews.create";
+    public const string DeleteReview = "reviews.delete";
 }

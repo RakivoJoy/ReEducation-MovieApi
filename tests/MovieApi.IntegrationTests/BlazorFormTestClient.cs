@@ -62,11 +62,17 @@ internal static partial class BlazorFormTestClient
         response.EnsureSuccessStatusCode();
         var html = await response.Content.ReadAsStringAsync();
         var token = ReadAntiforgeryToken(html);
+        KeepResponseCookies(client, response);
+        return token;
+    }
+
+    // Synthetic sessions manage their own Cookie header. Preserve the signed ticket alongside the CSRF cookie.
+    internal static void KeepResponseCookies(HttpClient client, HttpResponseMessage response)
+    {
         var cookies = client.DefaultRequestHeaders.GetValues("Cookie").ToList();
         cookies.AddRange(response.Headers.GetValues("Set-Cookie").Select(cookie => cookie.Split(';')[0]));
         client.DefaultRequestHeaders.Remove("Cookie");
         client.DefaultRequestHeaders.Add("Cookie", string.Join("; ", cookies));
-        return token;
     }
 
     internal static FormUrlEncodedContent AntiforgeryForm(string html) =>

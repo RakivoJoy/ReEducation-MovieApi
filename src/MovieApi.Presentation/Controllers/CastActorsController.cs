@@ -13,7 +13,7 @@ namespace MovieApi.Controllers;
 /// <summary>Creates actor profiles from the browser cast editor.</summary>
 [ApiController]
 [ApiExplorerSettings(IgnoreApi = true)]
-[Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+[Authorize(Policy = CatalogAuthorization.Write)]
 [Route("movies/cast/actors")]
 public sealed class CastActorsController(IActorService actors, IAntiforgery antiforgery) : ControllerBase
 {

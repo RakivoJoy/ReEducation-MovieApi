@@ -78,8 +78,8 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        canEdit = (await Authorization.AuthorizeAsync(RequestContext.User, CatalogAuthorization.BrowserEditorPolicy)).Succeeded;
-        canDelete = (await Authorization.AuthorizeAsync(RequestContext.User, "BrowserDeleteMovie")).Succeeded;
+        canEdit = (await Authorization.AuthorizeAsync(RequestContext.User, CatalogAuthorization.Write)).Succeeded;
+        canDelete = (await Authorization.AuthorizeAsync(RequestContext.User, CatalogAuthorization.DeleteMovie)).Succeeded;
     }
 
     private MovieDetailDto? movie;

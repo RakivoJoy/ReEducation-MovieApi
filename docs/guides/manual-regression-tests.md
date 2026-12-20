@@ -21,7 +21,7 @@ Run the app in Development against a migrated development or disposable database
 
 ## Movie PATCH
 
-Send `PATCH /api/movies/{id}` with `Content-Type: application/json-patch+json` and an editor bearer token with the catalog write scope. The body is a nonempty JSON Patch array. Use `replace` with these case-sensitive paths.
+Send `PATCH /api/movies/{id}` with `Content-Type: application/json-patch+json` and a [moderator or admin session and X-CSRF-TOKEN](demo-accounts.md). The body is a nonempty JSON Patch array. Use `replace` with these case-sensitive paths.
 
 | Path | Value |
 | --- | --- |

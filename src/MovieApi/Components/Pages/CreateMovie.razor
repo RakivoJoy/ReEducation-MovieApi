@@ -1,6 +1,6 @@
 @page "/movies/create"
 @* Static page authorization runs on the server for both the GET and the submitted POST. *@
-@attribute [Authorize(Policy = CatalogAuthorization.BrowserEditorPolicy)]
+@attribute [Authorize(Policy = CatalogAuthorization.Write)]
 @using System.Collections.Generic
 @using System.Linq
 @using MovieApi.DTOs

@@ -13,11 +13,11 @@ public sealed class AccountRoles(RoleManager<IdentityRole> roles)
 {
     public async Task SeedAsync()
     {
-        string[] user = [CatalogPermissions.CreateReview];
-        string[] moderator = [.. user, CatalogPermissions.DeleteReview, CatalogPermissions.Write];
+        string[] user = [CatalogAuthorization.CreateReview];
+        string[] moderator = [.. user, CatalogAuthorization.DeleteReview, CatalogAuthorization.Write];
         await EnsureAsync("User", user);
         await EnsureAsync("Moderator", moderator);
-        await EnsureAsync("Admin", [.. moderator, CatalogPermissions.DeleteMovie]);
+        await EnsureAsync("Admin", [.. moderator, CatalogAuthorization.DeleteMovie]);
     }
 
     private async Task EnsureAsync(string name, string[] permissions)
@@ -29,13 +29,13 @@ public sealed class AccountRoles(RoleManager<IdentityRole> roles)
             Check(await roles.CreateAsync(role));
         }
 
-        var existing = (await roles.GetClaimsAsync(role)).Where(c => c.Type == "permission")
+        var existing = (await roles.GetClaimsAsync(role)).Where(c => c.Type == CatalogAuthorization.PermissionClaim)
             .Select(c => c.Value).ToArray();
         if (existing.Except(permissions).Any() || existing.Distinct().Count() != existing.Length)
             throw new InvalidOperationException($"Review unexpected permission grants on {name}.");
 
         foreach (var permission in permissions.Except(existing))
-            Check(await roles.AddClaimAsync(role, new Claim("permission", permission)));
+            Check(await roles.AddClaimAsync(role, new Claim(CatalogAuthorization.PermissionClaim, permission)));
     }
 
     internal static void Check(IdentityResult result)

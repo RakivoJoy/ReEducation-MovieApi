@@ -75,10 +75,7 @@ internal static class MovieApiTestHost
         var client = BlazorFormTestClient.CreateBrowserClient(app, isEditor: true);
         using var response = await client.GetAsync("/api/antiforgery");
         response.EnsureSuccessStatusCode();
-        var session = System.Linq.Enumerable.Single(client.DefaultRequestHeaders.GetValues("Cookie"));
-        var antiforgery = System.Linq.Enumerable.Single(response.Headers.GetValues("Set-Cookie")).Split(';')[0];
-        client.DefaultRequestHeaders.Remove("Cookie");
-        client.DefaultRequestHeaders.Add("Cookie", $"{session}; {antiforgery}");
+        BlazorFormTestClient.KeepResponseCookies(client, response);
         client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", await response.Content.ReadAsStringAsync());
         return client;
     }
