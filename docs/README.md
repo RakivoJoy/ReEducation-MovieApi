@@ -17,3 +17,5 @@ Record context, decision and consequences in `ADR/ADR-XX-Topic.md`. Link a super
 ## Maintain the documentation
 
 Follow the [C# comments](guides/csharp-comments.md) and [Mermaid](guides/mermaid.md) guides. Check [active work](backlog/) before starting a ticket and [archived records](backlog/archive/) for earlier verification evidence.
+
+[Original coursework and reflection](course/index.md)

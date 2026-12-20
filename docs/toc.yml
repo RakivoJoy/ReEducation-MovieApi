@@ -6,3 +6,5 @@
   href: architecture/
 - name: C# reference
   href: api/toc.yml
+- name: Coursework
+  href: https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/docs/course/index.md

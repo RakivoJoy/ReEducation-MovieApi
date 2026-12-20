@@ -11,7 +11,7 @@ Score impact, confidence and ease from 1 to 10. ICE = impact × confidence × ea
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | DOC-01 | Give first-time readers a clear starting point | 10 | 10 | 9 | 900 | Done |
-| DOC-02 | Separate current guides from course history | 8 | 9 | 8 | 576 | In progress |
+| DOC-02 | Separate current guides from course history | 8 | 9 | 8 | 576 | Done |
 | DOC-03 | Make setup and write examples reproducible | 10 | 9 | 7 | 630 | Ready |
 | DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | Blocked |
 | DOC-05 | Show how Identity controls the same write | 9 | 9 | 7 | 567 | Blocked |
@@ -37,9 +37,11 @@ After DOC-01. Use docs/toc.yml and docs/guides/toc.yml to group guides by task. 
 
 **Acceptance criteria**
 
-- [ ] Put current Identity guidance first. Group historical JWT and Entra material separately from setup. Group EALC and authoring guides under contributor navigation.
-- [ ] Collect course requirements, original transcript, submission and phase artifact under docs/course/. Preserve original wording and attribution. Explain superseded statements in an English index. Repair inbound links, including archived links.
-- [ ] Inspect guides/image.png before deciding whether to keep it. Replace the stale CastAssignmentService example in guides/docfx.md with a verified type. Check links after moves.
+- [x] Put current Identity guidance first. Group historical JWT and Entra material separately from setup. Group EALC and authoring guides under contributor navigation.
+- [x] Collect course requirements, original transcript, submission and phase artifact under docs/course/. Preserve original wording and attribution. Explain superseded statements in an English index. Repair inbound links, including archived links.
+- [x] Inspect guides/image.png before deciding whether to keep it. Replace the stale CastAssignmentService example in guides/docfx.md with a verified type. Check links after moves.
+
+**Verified** Checked moved links and archived paths. The original transcript and walkthrough are unchanged. Retained the unreferenced guides/image.png as historical evidence (256 passed, 33 skipped), outside the site.
 
 ### DOC-03 Make setup and write examples reproducible
 
