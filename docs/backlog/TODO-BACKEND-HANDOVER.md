@@ -13,7 +13,7 @@ Score impact, confidence and ease from 1 to 10. ICE = impact × confidence × ea
 | DOC-01 | Give first-time readers a clear starting point | 10 | 10 | 9 | 900 | Done |
 | DOC-02 | Separate current guides from course history | 8 | 9 | 8 | 576 | Done |
 | DOC-03 | Make setup and write examples reproducible | 10 | 9 | 7 | 630 | Done |
-| DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | In progress |
+| DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | Done |
 | DOC-05 | Show how Identity controls the same write | 9 | 9 | 7 | 567 | Blocked |
 | DOC-06 | Verify the published reading paths before handoff | 10 | 9 | 6 | 540 | Blocked |
 
@@ -61,9 +61,11 @@ After DOC-01. Use the existing cast assignment example in docs/architecture/.
 
 **Acceptance criteria**
 
-- [ ] Update overview.md and application-uml.md with a small dependency diagram. Show where the host wires services, where rules live and which layer handles SQL. Link to the actual classes.
-- [ ] Align cast-assignment-sequence.md with controller, service, repository and integration tests. Follow one successful request and one rejected request. Explain why the transaction matters in one sentence.
-- [ ] Check database-erd.md against EF mappings. Label it as the catalog model. Keep relevant keys and cardinalities readable. Split large diagrams by question.
+- [x] Update overview.md and application-uml.md with a small dependency diagram. Show where the host wires services, where rules live and which layer handles SQL. Link to the actual classes.
+- [x] Align cast-assignment-sequence.md with controller, service, repository and integration tests. Follow one successful request and one rejected request. Explain why the transaction matters in one sentence.
+- [x] Check database-erd.md against EF mappings. Label it as the catalog model. Keep relevant keys and cardinalities readable. Split large diagrams by question.
+
+**Verified** Compared project references, scoped registrations, cast code, CastApiTests and EF mappings. DocFX passed. Inspected the project map, UML, request race and catalog ERD at 520–540 px. Reordered relationships to remove crossings.
 
 ### DOC-05 Show how Identity controls the same write
 
