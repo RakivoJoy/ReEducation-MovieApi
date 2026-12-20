@@ -31,7 +31,7 @@ dotnet test -c Release
 | Checkpoint | PR link and tested SHA | Automated evidence | Developer observations and decision |
 | --- | --- | --- | --- |
 | JWT-08 | [PR 46](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/46) · [58d74d989fdd3cbb8e69ade85094c4169fe1a68b](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/58d74d989fdd3cbb8e69ade85094c4169fe1a68b) | 304 passed, 2 skipped | Approved. Checks 1–7 passed, 8–13 waived. |
-| ID-11 | [PR 47](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/47) · [872e634cddc3a350095cd6f2ebb11b552bf2bbbe](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/872e634cddc3a350095cd6f2ebb11b552bf2bbbe) | 302 passed, Edge rehearsal | Pending |
+| ID-11 | [PR 47](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/47) · [872e634cddc3a350095cd6f2ebb11b552bf2bbbe](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/872e634cddc3a350095cd6f2ebb11b552bf2bbbe) | 302 passed, Edge rehearsal | Approved. All manual checks verified. |
 
 When finished, stop the host and return to the original repository. Keep the worktree for repeat checks. Use the profile and instructions in the selected commit. Preserve the recorded snapshot if later commits change the PR. Record feedback against the SHA actually reviewed.
 
@@ -71,7 +71,7 @@ Score Impact (learning and access control), Confidence (evidence) and Ease (simp
 | ID-06 | Remove JWT and OpenIddict from the application | 10 | 8 | 5 | 400 | Done |
 | ID-09 | Expose the signed-in user's permissions | 7 | 8 | 7 | 392 | Done |
 | ID-10 | Document and publish the Identity-only change | 9 | 9 | 7 | 567 | Done |
-| ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | In progress |
+| ID-11 | Checkpoint 2 — Review cookie authentication | 10 | 9 | 8 | 720 | Done |
 | AUTH-01 | Centralize permission names | 8 | 9 | 8 | 576 | Done |
 | AUTH-02 | Declare policies on write actions | 9 | 9 | 7 | 567 | Done |
 | AUTH-03 | Simplify host registration | 7 | 9 | 8 | 504 | Done |
@@ -94,12 +94,12 @@ After JWT-07, ID-10 and AUTH-06, help teachers and reviewers trace how a write g
 
 #### Pre-merge review order
 
-1. **JWT-07 / JWT-08** — [Practice diagrams](../guides/local-jwt.md). Use PR 46 as a teaching reference only. Review the pinned commit, since main already received the combined implementation through PR 45. Do not merge the teaching branch into main.
-2. **ID-10 / ID-11** — [Session diagrams](../guides/demo-accounts.md) and [ADR 07](../ADR/ADR-07-Identity-Sessions.md). Inspect PR 47 against main. Verify the default session scheme, sign-out, permission checks, antiforgery order and reversible issuer migration. Confirm no private inputs appear in Files changed. Resolve unexpected responses before approving.
+1. **JWT-07 / JWT-08** — [Practice diagrams](../../guides/local-jwt.md). Use PR 46 as a teaching reference only. Review the pinned commit, since main already received the combined implementation through PR 45. Do not merge the teaching branch into main.
+2. **ID-10 / ID-11** — [Session diagrams](../../guides/demo-accounts.md) and [ADR 07](../../ADR/ADR-07-Identity-Sessions.md). Inspect PR 47 against main. Verify the default session scheme, sign-out, permission checks, antiforgery order and reversible issuer migration. Confirm no private inputs appear in Files changed. Resolve unexpected responses before approving.
 3. **AUTH-06 / AUTH-07** — Review PR 48 against PR 47. Compare the explicit controller policies with Blazor controls and direct requests. Inspect the route coverage test. For a spot check repeat the Moderator PATCH and denied DELETE on the refactor using a new disposable movie, then clean up as Admin. No third approval checkpoint is required.
 4. Before merging either change, confirm the intended base and head, required reviews and current CI results. After PR 47 reaches main, ensure PR 48 targets main and inspect its diff again. If prior work reappears or checks fail, hold the merge and investigate. Record manual observations and approval separately for each checkpoint.
 
-**Completion** — Release host and DocFX built without warnings. Edge rendered both implementation diagrams and both request sequences. The manual decisions remain pending.
+**Completion** — Release host and DocFX built without warnings. Edge rendered both implementation diagrams and both request sequences. Both manual decisions were pending at the time of this build.
 
 
 ### EALC-03 Require a dedicated documentation ticket in every backlog
@@ -115,7 +115,7 @@ Make documentation a planned deliverable with its own owner ticket before handof
 
 ### JWT-01 Approve the JWT access matrix
 
-Follow the [EALC walkthrough](../guides/agentic-ai-demo.md). Before coding, quiz the developer on authentication versus authorization and inspect Program.cs, CatalogAuthorization, MoviesController and CatalogAuthorizationTests together.
+Follow the [EALC walkthrough](../../guides/agentic-ai-demo.md). Before coding, quiz the developer on authentication versus authorization and inspect Program.cs, CatalogAuthorization, MoviesController and CatalogAuthorizationTests together.
 
 **Acceptance criteria**
 
@@ -134,7 +134,7 @@ After JWT-01, use [dotnet user-jwts](https://learn.microsoft.com/en-us/aspnet/co
 - [x] Integration tests exercise real bearer validation on a protected route. Valid tokens authenticate. Missing, expired, wrong-audience, wrong-issuer and incorrectly signed tokens receive 401. Cookies alone cannot authorize API writes.
 - [x] Document local token creation for each role with the matrix claims in a guide. Keep keys and token values out of Git and logs.
 
-**Completion** — Verified signed practice tokens and Entra isolation in 12 tests. Confirmed the SDK signing key location and repeated scope format. See the [practice guide](../guides/local-jwt.md).
+**Completion** — Verified signed practice tokens and Entra isolation in 12 tests. Confirmed the SDK signing key location and repeated scope format. See the [practice guide](../../guides/local-jwt.md).
 
 ### JWT-03 Enforce permissions on API writes
 
@@ -321,7 +321,7 @@ Review point for question 11 — Practice mode stores a signing key in user secr
 #### Manual checkpoint verification
 
 1. Predict the result of PATCH with no token, a User token and a Moderator token. Use the recorded PR 1 SHA in the replay commands above. From the new worktree run `dotnet test -c Release`.
-2. In PowerShell set `$env:ConnectionStrings__MovieApi = 'Server=lpc:localhost;Database=MovieApiJwtReview;Integrated Security=True;TrustServerCertificate=True'`. Follow the [practice guide](../guides/local-jwt.md) at that commit to generate tokens. Keep the token shell open and run the host in a second shell with the same connection setting, `$env:AuthMode = 'Practice'` and `dotnet run --project src/MovieApi --launch-profile https`.
+2. In PowerShell set `$env:ConnectionStrings__MovieApi = 'Server=lpc:localhost;Database=MovieApiJwtReview;Integrated Security=True;TrustServerCertificate=True'`. Follow the [practice guide](../../guides/local-jwt.md) at that commit to generate tokens. Keep the token shell open and run the host in a second shell with the same connection setting, `$env:AuthMode = 'Practice'` and `dotnet run --project src/MovieApi --launch-profile https`.
 3. Open [Swagger v1](https://localhost:7062/swagger/index.html). Expect GET `/api/movies` to return 200. Choose **Authorize** with the Moderator token. POST `/api/movies` using `{"title":"JWT checkpoint 01","year":2020,"genres":["Drama"],"duration":100}`. Expect 201. Save the new movie ID from Location.
 4. Use **Logout** in Swagger between tokens. PATCH only that ID with `application/json-patch+json` and `[{"op":"replace","path":"/duration","value":102}]`. Expect 401 without a token or after expiry, 403 for User and 204 for Moderator. Confirm 102 with GET.
 5. DELETE that movie as Moderator (403), then Admin (204). Confirm GET returns 404. Clear Swagger authorization, stop the host with Ctrl+C and close both shells. Record results without tokens. The developer reviews this SHA later and approves closing this checkpoint. The next PR can proceed once PR 1 exists.
@@ -433,15 +433,15 @@ These ten new questions are optional. Predict first, then identify the evidence 
 
 | Scenario | Developer prediction | Manual observation |
 | --- | --- | --- |
-| 12. Anonymous GET /api/me | 200 | Pending |
-| 13. Swagger GET /api/me after testuser signs in through Blazor | 200 | Pending |
-| 14. Does Swagger need a second login? | No | Pending |
-| 15. Testuser opens /movies/create directly | 403 | Pending |
-| 16. Moderator PATCH with valid request token | 200 | Pending |
-| 17. Moderator PATCH without request token | 401 | Pending |
-| 18. Moderator DELETE with valid request token | 403 | Pending |
-| 19. Admin DELETE with valid request token | 403 | Pending |
-| 20. Swagger GET /api/me after Blazor sign-out | 200 | Pending |
+| 12. Anonymous GET /api/me | 200 | 401. Anonymous catalog showed five movies. |
+| 13. Swagger GET /api/me after testuser signs in through Blazor | 200 | 200. User with reviews.create. |
+| 14. Does Swagger need a second login? | No | No. Swagger shared the browser session. |
+| 15. Testuser opens /movies/create directly | 403 | Permission denied on direct navigation. The initial URL pointed to login. |
+| 16. Moderator PATCH with valid request token | 200 | 204. Duration changed from 100 to 102. |
+| 17. Moderator PATCH without request token | 401 | 400. A subsequent GET still showed 102. |
+| 18. Moderator DELETE with valid request token | 403 | 403. The movie still existed. |
+| 19. Admin DELETE with valid request token | 403 (disputed) | 204. Admin had movies.delete. GET then returned 404. |
+| 20. Swagger GET /api/me after Blazor sign-out | 200 | 401. |
 
 #### Bonus predictions before replay
 
@@ -454,7 +454,7 @@ Review points — CSRF exploits the browser sending an existing session cookie w
 **Acceptance criteria**
 
 - [x] Record the PR 2 SHA, setup and test evidence. Rehearse the steps against the actual Swagger controls and update them before handoff.
-- [ ] Record the developer's observations and decision when they return. Keep the review pending meanwhile.
+- [x] Record the developer's observations and approval.
 
 #### Manual checkpoint verification
 
@@ -466,7 +466,11 @@ Edge rehearsal on port 7184 confirmed Swagger PATCH 403 for User and 204 for Mod
 4. Sign in as testmoderator. Create a disposable movie through **Add a movie** with title Cookie checkpoint 01, year 2020, Drama and 100 minutes. Save its ID. In Swagger v1 use the antiforgery header from the setup guide. PATCH that ID with `[{"op":"replace","path":"/duration","value":102}]` (204). Repeat with an invalid header and value 103. Expect rejection and GET showing 102. Restore the header and verify DELETE returns 403.
 5. Sign out. Only the owner signs in as admin. Refresh the antiforgery token, DELETE the recorded movie (204) and confirm GET returns 404. Sign out, close the private session and stop the server. Record predictions, observed results and one improvement without credentials. The developer approves checkpoint closure later. PR 3 preparation can continue.
 
-**Completion** — Pending.
+**Completion** — The developer verified all checks and approved ID-11. The pinned Release run passed 31 unit and 271 integration tests. Moderator identity returned 200 and movie creation returned 201. Admin cleanup and logout succeeded. The demo host was stopped.
+
+**Learning feedback** — The developer disputed the recorded Admin prediction and expected deletion to succeed. The observed 204 confirmed that expectation. Reading the duration after a rejected PATCH verified that the stored value stayed unchanged.
+
+**Suggested improvement** — In the demo Swagger UI, fetch a fresh antiforgery request token for same-origin writes so users can switch accounts without copying tokens. Keep a manual option for practicing missing or invalid tokens.
 
 ### AUTH-01 Centralize permission names
 
@@ -539,4 +543,4 @@ Compared with 872e634, public route declarations were unchanged and normalized O
 - [x] Compare public routes, OpenAPI and authorization outcomes. Run the Release suite and record results, PR 3 URL and tested SHA.
 - [x] Keep all merges subject to normal review. Close the backlog only after both manual reviews and all required checks are recorded.
 
-**Completion** — [PR 48](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/48) targets feature/identity-authentication. [Tested commit 920b30f](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/920b30f) followed only by tracking updates. No merges performed. Keep this backlog open until JWT-08 and ID-11 have developer decisions.
+**Completion** — [PR 48](https://github.com/RakivoJoy/ReEducation-MovieApi/pull/48) targets feature/identity-authentication. [Tested commit 920b30f](https://github.com/RakivoJoy/ReEducation-MovieApi/tree/920b30f) followed only by tracking updates. No merges performed. Both manual reviews are now approved. PR review and merge decisions remain separate.
