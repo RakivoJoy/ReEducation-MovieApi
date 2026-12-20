@@ -1,5 +1,7 @@
 # Local development and verification
 
+Use the standard profile for browsing and [optional pagination data](pagination-practice.md). For the [read-only teacher check](teacher-demo.md) or authenticated writes, go directly to [Identity demo setup](demo-accounts.md). The profiles use separate databases.
+
 ## SQL Server
 
 The Windows Development configuration uses Windows Authentication, the local default SQL Server instance, and the `MovieApiDev` database. The development connection trusts the local server certificate. From the repository root, create the local databases and apply the EF Core migrations.
@@ -13,10 +15,11 @@ dotnet ef database update --context AccountDbContext --project src/MovieApi -- -
 
 Set `ConnectionStrings__MovieApi` to use another database or server. Keep credentials in environment variables or another secret store.
 
-If you apply migrations using `sqlcmd`, generate an idempotent script from the current EF Core migrations before running it against the target database.
+The tracked `scripts/sql/movieapi-schema.sql` stops at NormalizeMovieGenres and omits EnforceUniqueMovieTitles. Generate fresh scripts for review in PowerShell. These commands do not update a database.
 
 ```powershell
-dotnet ef migrations script --idempotent --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi --output scripts/sql/movieapi-schema.sql -- --environment Development
+dotnet ef migrations script --idempotent --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi --output "$env:TEMP/movie-catalog.sql" -- --environment Development
+dotnet ef migrations script --idempotent --context AccountDbContext --project src/MovieApi --output "$env:TEMP/movie-accounts.sql" -- --environment Development
 ```
 
 ## Run the application
@@ -25,7 +28,7 @@ dotnet ef migrations script --idempotent --context MovieDbContext --project src/
 dotnet run --project src/MovieApi --launch-profile https
 ```
 
-The `http` and `https` profiles apply pending migrations and populate an empty catalog with demo data. Startup preserves existing catalog entries. Set `SeedData__Enabled` to `false` on your local profile to skip startup initialization.
+The `http` and `https` profiles apply pending catalog migrations and populate an empty catalog with demo data. Startup preserves existing catalog entries. Set `SeedData__Enabled` to `false` on your local profile to skip startup initialization.
 
 The public Blazor catalog is at `/movies`. The [Blazor walkthrough](blazor-walkthrough.md) covers the pages and forms. For authenticated writes use [the isolated Identity demo](demo-accounts.md). The regular HTTPS profile uses MovieApiDev and has no seeded teacher accounts.
 
