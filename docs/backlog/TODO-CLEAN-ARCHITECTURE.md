@@ -417,9 +417,9 @@ Use a typed creation result across the existing review layers, then enforce the 
 
 **Owner** Repository owner. This ticket is reserved for the user's own writing.
 
-- [ ] Explain how this differs from Exercise 3, the benefits and costs of layers, and how to apply the approach in a real project. Link manual tests and record the full verification result.
+- [x] Explain how this differs from Exercise 3, the benefits and costs of layers, and how to apply the approach in a real project. Link manual tests and record the full verification result.
 
-**Completion** Pending.
+**Completion** The repository owner confirmed that the reflection was submitted and the final review was complete.
 
 ### CA-51 Streamline the root README and organize detailed documentation
 
