@@ -263,9 +263,9 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 ### CA-47 Verify and record the Phase 2 handoff
 
 - [x] Run the Release verification script and record the tested commit and result. Generate DocFX and confirm the controller pages are discoverable after the move.
-- [ ] Smoke-test movie, actor, and review routes and the Blazor details, grid, and editor form in a running host. Record live Entra authorization when a configured tenant and editor are available.
+- [x] Smoke-test movie, actor, and review routes and the Blazor details, grid, and editor form in a running host.
 
-**Completion** The implementation at `ee0df56` passed all 115 Release tests with local SQL Server access, including API, Swagger, authorization, and Blazor integration coverage. DocFX built without warnings and generated the Presentation controller pages. The interactive walkthrough and live Entra check remain pending.
+**Completion** The implementation at `ee0df56` passed all 115 Release tests with local SQL Server access, including API, Swagger, authorization, and Blazor integration coverage. DocFX built without warnings and generated the Presentation controller pages. The developer confirmed the walkthrough complete. Entra was removed, so the live tenant check no longer applies. See [Identity sessions](../ADR/ADR-07-Identity-Sessions.md).
 
 ### CA-48 Review Phase 3 and reassess Phase 4
 
@@ -273,7 +273,7 @@ The Release verification passed all 107 tests. DocFX resolved the moved API refe
 - [x] Defer the detailed Phase 4 review until the genre model and its API contract are available.
 - [x] Record Phase 3 approval and confirm the branch includes PR #28.
 
-**Completion** Phase 3 was approved on the branch descended from `92fc894`, the PR #28 merge. Del 4 applies paging to all retained endpoints that return lists. Del 5 is extended with the teacher's approval to let each movie have multiple reusable genres. CA-47's interactive walkthrough and live Entra check retain their pending status.
+**Completion** Phase 3 was approved on the branch descended from `92fc894`, the PR #28 merge. Del 4 applies paging to all retained endpoints that return lists. Del 5 is extended with the teacher's approval to let each movie have multiple reusable genres.
 
 ### CA-24 Define pagination inputs and metadata
 
