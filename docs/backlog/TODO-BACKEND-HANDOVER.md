@@ -13,7 +13,7 @@ Score impact, confidence and ease from 1 to 10. ICE = impact × confidence × ea
 | DOC-01 | Give first-time readers a clear starting point | 10 | 10 | 9 | 900 | Done |
 | DOC-02 | Separate current guides from course history | 8 | 9 | 8 | 576 | Done |
 | DOC-03 | Make setup and write examples reproducible | 10 | 9 | 7 | 630 | Done |
-| DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | Blocked |
+| DOC-04 | Trace a catalog write through the backend | 10 | 9 | 7 | 630 | In progress |
 | DOC-05 | Show how Identity controls the same write | 9 | 9 | 7 | 567 | Blocked |
 | DOC-06 | Verify the published reading paths before handoff | 10 | 9 | 6 | 540 | Blocked |
 
