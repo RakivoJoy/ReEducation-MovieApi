@@ -9,7 +9,7 @@ ICE = impact × confidence × ease, each scored from 1 to 10. Review higher scor
 | ID | Backlog item | Impact | Confidence | Ease | ICE | Status |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | HK-00 | Preview the project for hiring managers | 10 | 10 | 9 | 900 | Done |
-| HK-01 | Audit repository health and dependencies | 8 | 9 | 9 | 648 | Later |
+| HK-01 | Audit repository health and dependencies | 8 | 9 | 9 | 648 | Done |
 | HK-02 | Synchronize the catalog SQL script | 9 | 10 | 8 | 720 | Later |
 | HK-03 | Complete the DocFX service reference | 9 | 9 | 8 | 648 | Later |
 | HK-04 | Review developer examples and repository assets | 6 | 9 | 8 | 432 | Later |
@@ -34,8 +34,12 @@ No dependencies. A visitor should understand the application and one engineering
 
 **Acceptance criteria**
 
-- [ ] Run read-only formatting, analyzer and package checks. Record actionable findings, including version differences, deprecated packages and advisories.
-- [ ] Separate verified problems from preferences. Keep package upgrades and bulk formatting out of the audit.
+- [x] Run read-only formatting, analyzer and package checks. Record actionable findings, including version differences, deprecated packages and advisories.
+- [x] Separate verified problems from preferences. Keep package upgrades and bulk formatting out of the audit.
+
+**Completion** At 0e690eb the Release analyzer rebuild passed without warnings. `dotnet format MovieApi.slnx --verify-no-changes --no-restore` exited 2 with 8,419 line-ending, 54 whitespace and 4 charset diagnostics. Git stores the C# files as LF. Avoid a checkout-wide rewrite. The nested cast predicate in MovieCatalog combines ID, existing role and length checks. Cover the blank-role exception before simplifying it.
+
+`dotnet package list` reported no known vulnerabilities including transitive packages. The deprecated list includes xunit 2.9.3 and its v2 components. Plan a separate test framework review. The outdated list includes major upgrades outside .NET 10. Review patch alignment separately for JsonPatch, MVC Testing and OpenAPI (10.0.15) versus EF Core and Blazor (10.0.16). No dependencies changed.
 
 ### HK-02 Synchronize the catalog SQL script
 
