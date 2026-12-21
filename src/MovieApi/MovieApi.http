@@ -1,21 +1,20 @@
 @MovieApi_HostAddress = https://localhost:7062
+@movieId = 1
 
-GET {{MovieApi_HostAddress}}/weatherforecast?page=2&pageSize=2
-Accept: application/json
-
-###
-
+# Expect 200 and X-Pagination. Use an existing movie ID below.
 GET {{MovieApi_HostAddress}}/api/movies?genre=Documentary&page=1&pageSize=10
 Accept: application/json
 
 ###
 
+# Expect 200 and a page of actors.
 GET {{MovieApi_HostAddress}}/api/actors?page=1&pageSize=10
 Accept: application/json
 
 ###
 
-GET {{MovieApi_HostAddress}}/api/movies/1/reviews?page=1&pageSize=10
+# Expect 200 even for an empty list, or 404 for a missing movie.
+GET {{MovieApi_HostAddress}}/api/movies/{{movieId}}/reviews?page=1&pageSize=10
 Accept: application/json
 
 ###
@@ -30,3 +29,9 @@ Content-Type: application/json
   "genres": ["Science fiction", "Drama"],
   "duration": 116
 }
+
+###
+
+# Original pagination exercise. Expect 200 and two forecasts.
+GET {{MovieApi_HostAddress}}/weatherforecast?page=2&pageSize=2
+Accept: application/json
