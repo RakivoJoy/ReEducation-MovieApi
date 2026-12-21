@@ -32,7 +32,7 @@ Verified both detail routes preserve absent details and return reviews and cast 
 
 ### READ-02 Separate cast assignment decisions from database writes
 
-In [CastAssignmentService](../../../src/MovieApi/Services/CastAssignmentService.cs), make the new-link and existing-link paths easy to follow. Use focused private methods where they help name the two operations. Explain why insert constraint failures can follow successful prechecks and why the conditional write includes a null-role predicate.
+In [CastAssignmentService](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/93b850027505572a25aaf00ccd2f4453d0d01846/src/MovieApi/Services/CastAssignmentService.cs), make the new-link and existing-link paths easy to follow. Use focused private methods where they help name the two operations. Explain why insert constraint failures can follow successful prechecks and why the conditional write includes a null-role predicate.
 
 **Acceptance criteria**
 

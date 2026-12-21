@@ -1,8 +1,10 @@
 - name: Home
   href: index.md
+- name: Guides
+  href: guides/
 - name: Architecture
   href: architecture/
-- name: API reference
+- name: C# reference
   href: api/toc.yml
-- name: Contributor guides
-  href: guides/
+- name: Coursework
+  href: https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/docs/course/index.md

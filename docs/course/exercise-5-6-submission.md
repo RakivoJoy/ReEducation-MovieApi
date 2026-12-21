@@ -42,7 +42,7 @@ k
 
 ### Shared service layer
 
-Both entry points use the movie catalog service. Its persistence contracts live in Core, and Data implements them against SQL Server. [Architecture overview](architecture/overview.md)
+Both entry points use the movie catalog service. Its persistence contracts live in Core, and Data implements them against SQL Server. [Architecture overview](../architecture/overview.md)
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
 
 ### Movie API versions
 
-The versions share catalog operations and expose different HTTP contracts for listing and creating movies. [API versioning decision](ADR/ADR-05-API-Versioning.md)
+The versions share catalog operations and expose different HTTP contracts for listing and creating movies. [API versioning decision](../ADR/ADR-05-API-Versioning.md)
 
 ```mermaid
 flowchart LR
@@ -70,7 +70,7 @@ flowchart LR
 
 ### Movies and genres
 
-Each row in MovieGenres links one movie to one genre. The join table lets a movie have several genres and a genre appear on several movies. [Database diagram](architecture/database-erd.md)
+Each row in MovieGenres links one movie to one genre. The join table lets a movie have several genres and a genre appear on several movies. [Database diagram](../architecture/database-erd.md)
 
 ```mermaid
 erDiagram

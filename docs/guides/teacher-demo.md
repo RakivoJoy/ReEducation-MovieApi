@@ -1,6 +1,6 @@
 # Teacher quick check
 
-Use the running local demo. For a fresh installation, follow [demo setup](demo-accounts.md) and provision only the teacher accounts.
+Use the `identity-demo` profile with `MovieApiAuthDemo`. This check never saves a movie. For a fresh installation, follow [demo setup](demo-accounts.md) and provision only the teacher accounts.
 
 Use your password manager to autofill the two logins shared privately for `https://localhost:7062`. Keep both tabs in the same browser profile.
 

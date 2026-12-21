@@ -1,54 +1,39 @@
-# Assign a role to a movie cast member
+# Who gets the last cast slot?
+
+A documentary has nine cast members. Two [authorized editors](identity.md) each add a different actor using `POST /api/movies/{movieId}/actors/{actorId}` with a body such as `{"role":"Narrator"}`.
+
+## Where does the limit come from?
+
+<xref:MovieApi.Controllers.MoviesController> calls `services.Movies.AssignRoleAsync`. MovieCatalog passes a rule to `work.CastAssignments` so the repository can evaluate the current genres under lock.
+
+```csharp
+genres => IsDocumentary(genres)
+    ? DocumentaryCastLimit
+    : null
+```
+
+## Why does the second request get 409?
 
 ```mermaid
 sequenceDiagram
-    participant Client
-    participant Controller as MoviesController
-    participant Catalog as MovieCatalog
-    participant Repository as CastAssignmentRepository
-    participant DB as SQL Server via MovieDbContext
-
-    Client->>Controller: POST /api/movies/{movieId}/actors/{actorId}
-    Controller->>Catalog: AssignRoleAsync via IServiceManager.Movies
-    Catalog->>Repository: AssignRoleAsync via IUnitOfWork.CastAssignments
-    Note over Catalog,Repository: MovieCatalog supplies the genre-based cast limit
-    Repository->>DB: Begin transaction and acquire exclusive lock for this movie
-    Repository->>DB: Read movie with genres and check actor existence
-    alt Movie or actor is missing
-        Note over Repository: ResourceMissing
-    else Both exist
-        Repository->>DB: Look up cast link
-        alt Link already has a role
-            Note over Repository: RoleAlreadyAssigned
-        else New link or null role
-            opt New link and a cast limit applies
-                Repository->>DB: Count existing cast links
-            end
-            alt New link would exceed the cast limit
-                Note over Repository: LimitReached
-            else Assignment can proceed
-                Repository->>DB: Save new link or role and advance CatalogVersion
-                alt Save succeeds
-                    Repository->>DB: Commit transaction
-                    Note over Repository: Created for a new link or Updated for an existing link
-                else Optimistic concurrency conflict
-                    Repository->>DB: Check whether movie still exists
-                    Note over Repository: MovieChanged if present or ResourceMissing if deleted
-                else Primary-key violation
-                    Note over Repository: RoleAlreadyAssigned
-                else Foreign-key violation
-                    Note over Repository: ResourceMissing
-                end
-            end
-        end
-    end
-    Note over Repository,DB: Dispose transaction and release lock
-    Repository-->>Catalog: CastAssignmentResult
-    Catalog-->>Controller: CastAssignmentResult
-    Controller-->>Client: HTTP response
+    participant A as Request A
+    participant DB as SQL Server
+    participant B as Request B
+    A->>DB: Lock movie
+    DB-->>A: 9 cast members
+    B->>DB: Request same lock
+    A->>DB: Insert and commit
+    DB-->>A: Saved
+    DB-->>B: Lock granted
+    B->>DB: Count cast
+    DB-->>B: 10 cast members
 ```
 
-The flow starts after request validation. SQL Server serializes calls to this repository for the same movie with a transaction-owned application lock. A new link counts toward the documentary limit of 10 cast members. Filling an existing null role leaves the cast count unchanged. Updating `CatalogVersion` detects conflicts with other movie and cast edits.
+<xref:MovieApi.Data.CastAssignmentRepository> uses a transaction-owned `sp_getapplock` keyed by movie ID so the second writer counts after the first commits. A returns 201. B returns `LimitReached` without inserting a row.
+
+In `ConcurrentCastAssignmentsCompeteForTheTenthDocumentarySlot`, the test pauses A before saving to force the overlap. A separate concurrency token, `CatalogVersion`, guards against other edits that bypass this lock.
+
+## How does the controller map results?
 
 | Result | HTTP response | Meaning |
 | --- | --- | --- |

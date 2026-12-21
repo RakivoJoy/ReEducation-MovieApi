@@ -1,18 +1,27 @@
-# MovieApi architecture
+# Movie API architecture
 
-The `MovieApi` ASP.NET Core host serves the HTTP API and the Blazor catalog. It registers the controllers from `MovieApi.Presentation` as an MVC application part. It also registers scoped application services from `MovieApi.Services` and scoped repositories, a unit of work, and the EF Core context from `MovieApi.Data`.
+One ASP.NET Core host serves the REST API and Blazor catalog. Try the [teacher demo](../guides/teacher-demo.md) to see how one Identity session controls both interfaces.
 
-Controllers use the interfaces in `MovieApi.Service.Contracts` to call application services. Core supplies the entities, request and response DTOs, and persistence interfaces. Data implements those interfaces and owns the <xref:MovieApi.Data.MovieDbContext>, SQL Server mappings, migrations, and demo initialization. The host decides when development seeding runs.
+## Which projects depend on each other?
 
-## Assigning a cast role
+```mermaid
+flowchart TD
+    H[MovieApi] --> P[Presentation]
+    H --> S[Services]
+    H --> D[Data]
+    H --> C[Client]
+    P --> I[Service.Contracts]
+    S --> I
+    I --> K[Core]
+    D --> K
+```
 
-1. A `POST /api/movies/{movieId}/actors/{actorId}` request reaches `MoviesController`. The action calls `AssignRoleAsync` through `IServiceManager.Movies`.
-2. `MovieCatalog` supplies the genre-based cast limit and delegates the write through `IUnitOfWork.CastAssignments`.
-3. `CastAssignmentRepository` uses a SQL Server transaction and a per-movie lock to check the cast and save a new `MovieActor` row or fill a missing role on an existing row.
-4. The controller maps the outcome to an HTTP response. A new assignment returns 201, filling a missing role returns 204, and a missing resource or conflict returns Problem Details.
+Arrows point to direct project references. Names omit the common `MovieApi.` prefix. Presentation can call a service interface without referencing its implementation. The host knows both sides and [registers them](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/src/MovieApi/Program.cs) at startup.
 
-## Diagrams
+- **Presentation** binds HTTP inputs and maps service results to responses. **Client** runs the [Blazor cast editor](../ADR/ADR-04-Cast-Editor-Rendering.md) in the browser.
+- **Service.Contracts** defines the operations. **Services** applies catalog rules. **Core** holds entities, DTOs and persistence interfaces.
+- **Data** implements those interfaces and maps the [catalog tables](database-erd.md). The host owns the separate [Identity context](../ADR/ADR-06-Identity-Storage.md) in the same SQL Server database.
 
-- [Application UML](application-uml.md) shows the main types and their dependencies.
-- [SQL Server entity-relationship diagram](database-erd.md) shows the tables, keys, and cardinalities.
-- [Cast assignment sequence](cast-assignment-sequence.md) shows the request flow and possible HTTP outcomes.
+## What happens at runtime?
+
+First [check the caller’s permissions](identity.md). Then trace [the controller’s dependencies](application-uml.md) and [two requests for the last cast slot](cast-assignment-sequence.md). For another concurrency strategy, see [atomic JSON Patch](../ADR/ADR-02-Atomic-Movie-Patch.md).

@@ -14,4 +14,4 @@ Blazor and Swagger share a login. Signing out clears that browser's authenticati
 
 Migration 20261219204957 transfers the four issuer tables into the retired schema. Previous migrations remain reproducible and can create those empty tables on fresh databases. No account data is dropped. Before rollback stop the app, back up the target database and review a reverse AccountDbContext script to 20261219191717_AddAuthorizationCodes. Apply it only to the intended database before running the older combined host. Keep removal of retired data separately approved.
 
-See [Identity demo and verification](../guides/demo-accounts.md).
+[Follow a protected request](../architecture/identity.md) or see [Identity demo and verification](../guides/demo-accounts.md).

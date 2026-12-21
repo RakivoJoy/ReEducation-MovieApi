@@ -8,11 +8,11 @@ The classroom exercise needs persistent local accounts and a private administrat
 
 ## Decision
 
-Use ASP.NET Core Identity managers and a separate AccountDbContext in the same SQL Server database. Keep account tables under the auth schema and migration records in __AccountMigrationsHistory. Select the context explicitly in EF commands. Use an isolated database for the [local exercise](../guides/local-jwt.md).
+Use ASP.NET Core Identity managers and a separate AccountDbContext in the same SQL Server database. Keep account tables under the auth schema and migration records in __AccountMigrationsHistory. Select the context explicitly in EF commands. Use an isolated database for the [Identity demo](../guides/demo-accounts.md).
 
 Follow the [private account setup](../guides/demo-accounts.md). Seed role permissions cumulatively. Check the resulting principal for the requested permission at the endpoint. Reject unexpected grants during setup so a privileged role cannot silently become a teacher role.
 
-### Local issuer
+### Local issuer (superseded by ADR 07)
 
 The developer approved OpenIddict authorization code flow with PKCE. Swagger UI is a public client with a fixed HTTPS loopback callback. Blazor authenticates through a server-side Identity sign-in and protected cookie. Only the local issuer can exchange the authorization code for a short-lived access token intended for the movie API. Keep passwords out of Swagger and browser token storage out of Blazor. Restrict this issuer to the isolated Development exercise until production key storage and client registration are reviewed.
 
