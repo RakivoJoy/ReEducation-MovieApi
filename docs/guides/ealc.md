@@ -6,7 +6,7 @@ The developer decides what to delegate, predicts the outcome and checks the resu
 
 ## Follow one change through the cycle
 
-Start at the top left and follow the arrows clockwise. Green marks decisions and observations you make yourself. Blue marks work you can share with the agent.
+Start at the top left and follow the arrows clockwise. **Green** marks decisions and observations you make yourself. **Blue** marks work you share with the agent. **Gold** marks work the agent can perform autonomously within the approved plan.
 
 ```mermaid
 block-beta
@@ -15,7 +15,7 @@ block-beta
     space:5
     feedback("8 · Give<br/>feedback") space core["EALC<br/>Educational AI<br/>Development<br/>Lifecycle"] space approve("4 · Approve<br/>the plan")
     space:5
-    tryIt("7 · Try the result<br/>yourself") space record("6 · Record<br/>each step") space test("5 · Test the<br/>prediction")
+    tryIt("7 · Try the result<br/>yourself") space record("6 · Record<br/>each step - atomic ") space test("5 · Test the<br/>prediction - TDD ")
     goal --> predict
     predict --> plan
     plan --> approve
@@ -26,8 +26,10 @@ block-beta
     feedback --> goal
     classDef human fill:#d1fae5,stroke:#047857,color:#064e3b
     classDef shared fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef agent fill:#fef3c7,stroke:#b45309,color:#78350f
     class goal,approve,tryIt,feedback human
-    class predict,plan,test,record shared
+    class predict,plan shared
+    class test,record agent
     style core fill:#172554,stroke:#172554,color:#ffffff,font-weight:bold
 ```
 
@@ -35,8 +37,8 @@ block-beta
 2. **Predict and investigate.** Write down what you expect before asking the agent for an answer. Trace the existing code together. Ask the agent to challenge your prediction and point to evidence.
 3. **Plan the work.** Use the [ICE backlog template](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/docs/templates/ICE-BACKLOG.md) to rank tickets by impact, confidence and ease. Define acceptance criteria, dependencies and a documentation ticket covering each delivery.
 4. **Approve the plan.** Decide what to implement yourself, what the agent may change and when it must stop. Put the prediction, repeatable steps, expected results and cleanup in each [manual checkpoint](agentic-ai-demo.md#preparing-a-manual-checkpoint).
-5. **Test the prediction.** For a behavior change, start with a failing test when practical. Check why it fails, make the smallest change that passes, then improve the code and rerun the tests. Use the [testing strategy](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/tests/README.md) to choose the right level of coverage.
-6. **Record each step.** Review the staged diff and relevant checks before committing. Keep each step buildable and small enough to explain. Follow the [atomic commit rules](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/AGENTS.md#atomic-commits-for-backlog-work) for tracked work.
+5. **Test the prediction - TDD.** For a behavior change, start with a failing test when practical. Check why it fails, make the smallest change that passes, then improve the code and rerun the tests. Use the [testing strategy](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/tests/README.md) to choose the right level of coverage.
+6. **Record each step - atomic commits.** Review the staged diff and relevant checks before committing. Keep each step buildable and small enough to explain. Follow the [atomic commit rules](https://github.com/RakivoJoy/ReEducation-MovieApi/blob/main/AGENTS.md#atomic-commits-for-backlog-work) for tracked work.
 7. **Try the result yourself.** Compare an allowed action with a denied one. In the permissions example, submit an edit directly as a user without permission, then read the record again. Can you explain both the response and why the stored value stayed unchanged?
 8. **Give feedback.** Record what surprised you, the evidence and what you would change. Keep a manual checkpoint **In progress** until you report the outcome and explicitly approve continuing. Turn a remaining gap into a focused follow-up or the next learning goal.
 
