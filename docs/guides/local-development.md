@@ -30,6 +30,8 @@ dotnet run --project src/MovieApi --launch-profile https
 
 The `http` and `https` profiles apply pending catalog migrations and populate an empty catalog with demo data. Startup preserves existing catalog entries. Set `SeedData__Enabled` to `false` on your local profile to skip startup initialization.
 
+With the HTTPS profile running, open `src/MovieApi/MovieApi.http` in an HTTP client. The first request returns a documentary page and an `X-Pagination` header. Set `@movieId` to an existing ID before requesting reviews. The anonymous movie POST should return 401.
+
 The public Blazor catalog is at `/movies`. The [Blazor walkthrough](blazor-walkthrough.md) covers the pages and forms. For authenticated writes use [the isolated Identity demo](demo-accounts.md). The regular HTTPS profile uses MovieApiDev and has no seeded teacher accounts.
 
 ## Run verification
