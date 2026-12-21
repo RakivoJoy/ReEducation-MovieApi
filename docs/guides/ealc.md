@@ -97,6 +97,7 @@ flowchart TD
     Merge --> Learn["Try the merged change<br/>and record what you learned"]
     style Personal fill:#d1fae5,stroke:#047857,color:#064e3b
     style Agent fill:#dbeafe,stroke:#2563eb,color:#172554
+    style PR fill:#172554,stroke:#60a5fa,stroke-width:4px,color:#ffffff,font-weight:bold
     style Review fill:#fef3c7,stroke:#b45309,color:#78350f
 ```
 
