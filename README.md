@@ -97,6 +97,7 @@ The role belongs to the movie–actor pair. Its composite key prevents duplicate
 
 | Explore | What to look for |
 | --- | --- |
+| [Educational AI Development Lifecycle (EALC)](docs/guides/ealc.md) | Follow a learning goal through testing, separate developer and agent commits, and independent pull request review. |
 | [Teacher demo](docs/guides/teacher-demo.md) | Open the same create form as a User and a Moderator. Only the Moderator reaches the form. No save required. |
 | [Atomic JSON Patch](docs/ADR/ADR-02-Atomic-Movie-Patch.md) | Change duration and synopsis together. If either change fails validation, neither is saved. |
 | [Testing strategy](tests/README.md) | Unit tests isolate business rules. Integration tests exercise HTTP, authorization and persistence in disposable SQL Server databases. |
