@@ -4,7 +4,26 @@ Browse movies, cast lists and reviews in Blazor, or query the same catalog throu
 
 **C# · .NET 10 · Blazor · EF Core · SQL Server · xUnit**
 
-[**304 tests passed**](docs/backlog/archive/TODO-HOUSEKEEPING.md#hk-06-document-and-verify-each-housekeeping-delivery) in the housekeeping run, with 31 unit tests and 273 integration tests. [Browse the documentation and C# reference](https://rakivojoy.github.io/ReEducation-MovieApi/).
+## Run locally
+
+<details>
+<summary>Windows setup with .NET 10 and SQL Server</summary>
+
+Install the .NET 10 SDK, SQL Server, and `sqlcmd`. On Windows, run these commands from the repository root to use the default local SQL Server instance with Windows Authentication.
+
+```powershell
+sqlcmd -S lpc:localhost -E -C -b -i scripts/sql/create-movieapi-databases.sql
+dotnet tool restore
+dotnet ef database update --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
+dotnet ef database update --context AccountDbContext --project src/MovieApi -- --environment Development
+dotnet run --project src/MovieApi --launch-profile https
+```
+
+</details>
+
+Open `/movies` for the catalog or `/swagger` for the API. The [local development guide](docs/guides/local-development.md) separates everyday browsing from the isolated [Identity demo](docs/guides/demo-accounts.md) for signed-in writes.
+
+Run `dotnet test MovieApi.slnx -c Release` to verify the solution. The [contributor index](docs/README.md) collects seven design decisions, including pagination, versioning and shared sessions.
 
 ## Clean Architecture in the movie catalog
 
@@ -82,23 +101,5 @@ The role belongs to the movie–actor pair. Its composite key prevents duplicate
 | [Atomic JSON Patch](docs/ADR/ADR-02-Atomic-Movie-Patch.md) | Change duration and synopsis together. If either change fails validation, neither is saved. |
 | [Testing strategy](tests/README.md) | Unit tests isolate business rules. Integration tests exercise HTTP, authorization and persistence in disposable SQL Server databases. |
 
-## Run locally
 
-<details>
-<summary>Windows setup with .NET 10 and SQL Server</summary>
-
-Install the .NET 10 SDK, SQL Server, and `sqlcmd`. On Windows, run these commands from the repository root to use the default local SQL Server instance with Windows Authentication.
-
-```powershell
-sqlcmd -S lpc:localhost -E -C -b -i scripts/sql/create-movieapi-databases.sql
-dotnet tool restore
-dotnet ef database update --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi -- --environment Development
-dotnet ef database update --context AccountDbContext --project src/MovieApi -- --environment Development
-dotnet run --project src/MovieApi --launch-profile https
-```
-
-</details>
-
-Open `/movies` for the catalog or `/swagger` for the API. The [local development guide](docs/guides/local-development.md) separates everyday browsing from the isolated [Identity demo](docs/guides/demo-accounts.md) for signed-in writes.
-
-Run `dotnet test MovieApi.slnx -c Release` to verify the solution. The [contributor index](docs/README.md) collects seven design decisions, including pagination, versioning and shared sessions.
+[**304 tests passed**](docs/backlog/archive/TODO-HOUSEKEEPING.md#hk-06-document-and-verify-each-housekeeping-delivery) in the housekeeping run, with 31 unit tests and 273 integration tests. [Browse the documentation and C# reference](https://rakivojoy.github.io/ReEducation-MovieApi/).
