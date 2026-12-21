@@ -1,0 +1,10 @@
+- name: Home
+  href: index.md
+- name: Guides
+  href: guides/
+- name: Verification
+  href: ../README.md
+- name: Working agreement
+  href: ../AGENTS.md
+- name: ICE template
+  href: templates/ICE-BACKLOG.md

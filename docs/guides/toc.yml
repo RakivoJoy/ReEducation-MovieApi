@@ -31,6 +31,8 @@
     - name: Mermaid
       href: mermaid.md
     - name: EALC - Educational AI Development Lifecycle
+      href: ealc.md
+    - name: EALC logging demo
       href: agentic-ai-demo.md
     - name: EALC pull request walkthrough
       href: agentic-ai-pull-request.md
