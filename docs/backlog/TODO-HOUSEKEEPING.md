@@ -13,7 +13,7 @@ ICE = impact × confidence × ease, each scored from 1 to 10. Review higher scor
 | HK-02 | Synchronize the catalog SQL script | 9 | 10 | 8 | 720 | Done |
 | HK-03 | Complete the DocFX service reference | 9 | 9 | 8 | 648 | Done |
 | HK-04 | Review developer examples and repository assets | 6 | 9 | 8 | 432 | Done |
-| HK-05 | Simplify selected validation code | 5 | 7 | 6 | 210 | Later |
+| HK-05 | Simplify selected validation code | 5 | 7 | 6 | 210 | In progress |
 | HK-06 | Document and verify each housekeeping delivery | 9 | 9 | 8 | 648 | Later |
 
 ## Backlog items
