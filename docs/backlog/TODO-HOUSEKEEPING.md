@@ -11,7 +11,7 @@ ICE = impact × confidence × ease, each scored from 1 to 10. Review higher scor
 | HK-00 | Preview the project for hiring managers | 10 | 10 | 9 | 900 | Done |
 | HK-01 | Audit repository health and dependencies | 8 | 9 | 9 | 648 | Done |
 | HK-02 | Synchronize the catalog SQL script | 9 | 10 | 8 | 720 | Done |
-| HK-03 | Complete the DocFX service reference | 9 | 9 | 8 | 648 | In progress |
+| HK-03 | Complete the DocFX service reference | 9 | 9 | 8 | 648 | Done |
 | HK-04 | Review developer examples and repository assets | 6 | 9 | 8 | 432 | Later |
 | HK-05 | Simplify selected validation code | 5 | 7 | 6 | 210 | Later |
 | HK-06 | Document and verify each housekeeping delivery | 9 | 9 | 8 | 648 | Later |
@@ -54,8 +54,10 @@ No dependencies. A visitor should understand the application and one engineering
 
 **Acceptance criteria**
 
-- [ ] Include Services and Service.Contracts metadata. Exclude Identity migration types from the reference while retaining the migration sources.
-- [ ] Build DocFX and follow links from the cast walkthrough to IMovieService and MovieCatalog. Check the generated navigation and authoring guide.
+- [x] Include Services and Service.Contracts metadata. Exclude Identity migration types from the reference while retaining the migration sources.
+- [x] Build DocFX and follow links from the cast walkthrough to IMovieService and MovieCatalog. Check the generated navigation and authoring guide.
+
+**Completion** DocFX produced both service pages and linked them from the cast walkthrough with zero warnings. After moving stale generated files aside, neither migration namespace appeared in the API navigation, manifest or cross-reference map.
 
 ### HK-04 Review developer examples and repository assets
 

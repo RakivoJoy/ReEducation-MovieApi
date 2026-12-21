@@ -4,7 +4,7 @@ A documentary has nine cast members. Two [authorized editors](identity.md) each 
 
 ## Where does the limit come from?
 
-<xref:MovieApi.Controllers.MoviesController> calls `services.Movies.AssignRoleAsync`. MovieCatalog passes a rule to `work.CastAssignments` so the repository can evaluate the current genres under lock.
+<xref:MovieApi.Controllers.MoviesController> calls `services.Movies.AssignRoleAsync` through <xref:MovieApi.Service.Contracts.IMovieService>. Its implementation, <xref:MovieApi.Services.MovieCatalog>, passes a rule to `work.CastAssignments` so the repository can evaluate the current genres under lock.
 
 ```csharp
 genres => IsDocumentary(genres)
