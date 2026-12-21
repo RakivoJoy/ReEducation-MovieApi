@@ -6,7 +6,24 @@ Browse movies, cast lists and reviews in Blazor, or query the same catalog throu
 
 ## Learning with AI - EALC
 
-I invented the [Educational AI Development Lifecycle (EALC)](docs/guides/ealc.md) to turn each change into a learning exercise. I predict the outcome, check the agent’s work and explain the result before review the changes via PR.
+I invented the [Educational AI Development Lifecycle (EALC)](docs/guides/ealc.md) to turn each change into a learning exercise. I predict the outcome, check the agent’s work and explain the result in a pull request for a peer to review.
+
+```mermaid
+block-beta
+    columns 3
+    goal("1 · Set a goal<br/>and predict") space plan("2 · Plan together<br/>and agree on scope")
+    space titleBox["Education AI<br/>Lifecycle"] space
+    learn("4 · Review<br/>and reflect") space build("3 · Implement<br/>and test")
+    goal --> plan
+    plan --> build
+    build --> learn
+    learn --> goal
+    classDef human fill:#d1fae5,stroke:#047857,color:#064e3b
+    class goal,learn human
+    style plan fill:#dbeafe,stroke:#2563eb,color:#172554
+    style build fill:#fef3c7,stroke:#b45309,color:#78350f
+    style titleBox fill:#172554,stroke:#60a5fa,stroke-width:3px,color:#ffffff,font-weight:bold,font-size:20px
+```
 
 [Eight-step cycle](docs/guides/ealc.md#follow-one-change-through-the-cycle) · [Personal and agent commits](docs/guides/ealc.md#keep-personal-and-agent-commits-separate) · [Pull request review](docs/guides/ealc.md#take-the-change-through-pull-request-review)
 
