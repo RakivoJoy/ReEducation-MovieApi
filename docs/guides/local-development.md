@@ -15,7 +15,7 @@ dotnet ef database update --context AccountDbContext --project src/MovieApi -- -
 
 Set `ConnectionStrings__MovieApi` to use another database or server. Keep credentials in environment variables or another secret store.
 
-The tracked `scripts/sql/movieapi-schema.sql` stops at NormalizeMovieGenres and omits EnforceUniqueMovieTitles. Generate fresh scripts for review in PowerShell. These commands do not update a database.
+The tracked `scripts/sql/movieapi-schema.sql` contains catalog migrations through `EnforceUniqueMovieTitles`. Generate separate catalog and account scripts in PowerShell for review. Compare the catalog SQL with the tracked file after migration changes. These commands do not update a database.
 
 ```powershell
 dotnet ef migrations script --idempotent --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi --output "$env:TEMP/movie-catalog.sql" -- --environment Development
