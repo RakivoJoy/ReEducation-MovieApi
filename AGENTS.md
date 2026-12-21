@@ -282,3 +282,14 @@ If a project has additional requirements, follow its README, project documentati
 When project requirements conflict, identify the conflict rather than silently choosing an interpretation.
 
 Always prioritize correctness, maintainability, simplicity and understanding.
+
+### Privacy and visual inspection
+
+- Ask for explicit permission before taking screenshots.
+- This includes headless browsers, browser automation,
+  Computer Use and command-line screenshot tools.
+- Explain what will be captured and where it will be stored.
+- Never capture unrelated applications, browser tabs,
+  credentials or personal information.
+- Prefer non-visual verification unless visual inspection
+  has been explicitly approved.

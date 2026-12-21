@@ -129,6 +129,7 @@ public class BlazorCastFormTests(WebApplicationFactory<Program> factory)
 
     [Theory]
     [InlineData("replace", HttpStatusCode.Redirect)]
+    [InlineData("keep-unassigned", HttpStatusCode.Redirect)]
     [InlineData("clear", HttpStatusCode.Redirect)]
     [InlineData("invalid", HttpStatusCode.OK)]
     [InlineData("malformed", HttpStatusCode.OK)]
@@ -140,11 +141,11 @@ public class BlazorCastFormTests(WebApplicationFactory<Program> factory)
         using var client = CreateBrowserClient(app, isEditor: true);
         await using var database = testDatabase.CreateContext();
         var original = new Actor { Name = "Original actor", BirthYear = 1980 };
-        var removed = new Actor { Name = "Departing actor", BirthYear = 1981 };
+        var unassigned = new Actor { Name = "Departing actor", BirthYear = 1981 };
         var added = new Actor { Name = "New actor", BirthYear = 1982 };
         var movie = new Movie { Title = "Cast changes", Year = 2024, Duration = 90 };
         movie.Cast.Add(new MovieActor { Actor = original, Role = "Original role" });
-        movie.Cast.Add(new MovieActor { Actor = removed, Role = null });
+        movie.Cast.Add(new MovieActor { Actor = unassigned, Role = null });
         database.AddRange(movie, added);
         await database.SaveChangesAsync();
 
@@ -166,14 +167,16 @@ public class BlazorCastFormTests(WebApplicationFactory<Program> factory)
             fields["Cast[0].ActorId"] = scenario == "malformed" ? "invalid" :
                 original.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
             fields["Cast[0].Role"] = scenario == "invalid" ? "" : "Updated role";
-            fields["Cast[1].ActorId"] = added.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            fields["Cast[1].Role"] = "New role";
+            var keepUnassigned = scenario == "keep-unassigned";
+            var secondActor = keepUnassigned ? unassigned : added;
+            fields["Cast[1].ActorId"] = secondActor.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            fields["Cast[1].Role"] = keepUnassigned ? "" : "New role";
         }
 
         if (scenario == "stale")
         {
             using var editor = await CreateAdminApiClientAsync(app);
-            using var assignment = await editor.PostAsJsonAsync($"/api/movies/{movie.Id}/actors/{removed.Id}",
+            using var assignment = await editor.PostAsJsonAsync($"/api/movies/{movie.Id}/actors/{unassigned.Id}",
                 new { Role = "Concurrent role" });
             Assert.Equal(HttpStatusCode.NoContent, assignment.StatusCode);
         }
@@ -187,6 +190,11 @@ public class BlazorCastFormTests(WebApplicationFactory<Program> factory)
         Assert.Equal(expectedStatus, response.StatusCode);
         switch (scenario)
         {
+            case "keep-unassigned":
+                Assert.Equal(2, cast.Count);
+                Assert.Equal("Updated role", cast[original.Id]);
+                Assert.Null(cast[unassigned.Id]);
+                break;
             case "replace":
                 Assert.Equal(2, cast.Count);
                 Assert.Equal("Updated role", cast[original.Id]);
@@ -198,12 +206,12 @@ public class BlazorCastFormTests(WebApplicationFactory<Program> factory)
             case "stale":
                 Assert.Equal(2, cast.Count);
                 Assert.Equal("Original role", cast[original.Id]);
-                Assert.Equal("Concurrent role", cast[removed.Id]);
+                Assert.Equal("Concurrent role", cast[unassigned.Id]);
                 break;
             default:
                 Assert.Equal(2, cast.Count);
                 Assert.Equal("Original role", cast[original.Id]);
-                Assert.Null(cast[removed.Id]);
+                Assert.Null(cast[unassigned.Id]);
                 break;
         }
     }

@@ -11,7 +11,7 @@ dotnet docfx docs/docfx.json
 dotnet docfx serve docs/_site
 ```
 
-The tool version is pinned in `.config/dotnet-tools.json`. Build the host first so the SDK compiles Razor and writes XML documentation for the host, Core, Data, and Presentation assemblies. DocFX reads those compiled outputs and generates API metadata into `docs/api/` and HTML into `docs/_site/`.
+The tool version is pinned in `.config/dotnet-tools.json`. Build the host first so the SDK compiles Razor and writes XML documentation for the host, Core, Data, Presentation, Service.Contracts and Services assemblies. DocFX reads those compiled outputs and generates API metadata into `docs/api/` and HTML into `docs/_site/`.
 
 On a pull request, add `gen-docfx`, open the **DocFX** Actions run, and download **movieapi-docfx** under **Artifacts**. Extract it before serving the site locally.
 
@@ -20,6 +20,10 @@ In the Development environment, open `/swagger` and select Movie API v1 or v2. T
 Updates to `main` generate the same artifact and deploy the [public DocFX site](https://rakivojoy.github.io/ReEducation-MovieApi/). Check **Actions → DocFX** for the deployment result.
 
 Put contributor articles in `docs/guides/` and add them to `docs/guides/toc.yml`. Add architecture articles to `docs/architecture/toc.yml`. Each section's table of contents becomes its sidebar, and `docs/toc.yml` defines the top navigation. Link to another article with a relative Markdown link. Use `<xref:MovieApi.Data.CastAssignmentRepository>` to link to a generated type.
+
+After changing API filters, move stale generated files out of `docs/api/` and `docs/_site/` before rebuilding. Check `api/toc.yml` and `_site/xrefmap.yml` under `docs/` for the expected service types and absence of migration namespaces.
+
+The namespace links on contract pages include `MovieApi.Service`, which has no types of its own. DocFX maps `docs/reference/MovieApi.Service.md` into the API output to complete that path. Keep this source outside the generated folders.
 
 If an article is missing, check the content glob and TOC. If a type is missing, check `docs/api-filter.yml` and the generated metadata first. For an unresolved cross-reference, compare the link target with the UID in the generated YAML. Edit the Markdown or C# source for the fix.
 

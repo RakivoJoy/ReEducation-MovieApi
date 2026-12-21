@@ -115,7 +115,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261127090738_InitialSqlServer', N'10.0.15');
+    VALUES (N'20261127090738_InitialSqlServer', N'10.0.16');
 END;
 
 COMMIT;
@@ -136,7 +136,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261202104142_AddMovieContentRating', N'10.0.15');
+    VALUES (N'20261202104142_AddMovieContentRating', N'10.0.16');
 END;
 
 COMMIT;
@@ -269,7 +269,59 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261206141651_NormalizeMovieGenres', N'10.0.15');
+    VALUES (N'20261206141651_NormalizeMovieGenres', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206200810_EnforceUniqueMovieTitles'
+)
+BEGIN
+    -- Hold writers until both the check and the schema change finish in the migration transaction.
+    IF EXISTS (SELECT 1 FROM [Movies] WITH (TABLOCKX, HOLDLOCK) WHERE DATALENGTH([Title]) > 400)
+        THROW 50010, 'Movie titles exceed the new 200-character storage limit. Review legacy titles and retry.', 1;
+
+    IF EXISTS (
+        SELECT 1 FROM [Movies]
+        GROUP BY [Title] COLLATE Latin1_General_100_CI_AS_SC
+        HAVING COUNT_BIG(*) > 1
+    )
+        THROW 50011, 'Movie titles collide under the new case-insensitive comparison. Review legacy titles and retry.', 1;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206200810_EnforceUniqueMovieTitles'
+)
+BEGIN
+    DECLARE @var1 nvarchar(max);
+    SELECT @var1 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[Movies]') AND [c].[name] = N'Title');
+    IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [Movies] DROP CONSTRAINT ' + @var1 + ';');
+    ALTER TABLE [Movies] ALTER COLUMN [Title] nvarchar(200) COLLATE Latin1_General_100_CI_AS_SC NOT NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206200810_EnforceUniqueMovieTitles'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Movies_Title] ON [Movies] ([Title]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206200810_EnforceUniqueMovieTitles'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261206200810_EnforceUniqueMovieTitles', N'10.0.16');
 END;
 
 COMMIT;

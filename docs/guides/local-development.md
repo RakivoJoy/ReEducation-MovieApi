@@ -15,7 +15,7 @@ dotnet ef database update --context AccountDbContext --project src/MovieApi -- -
 
 Set `ConnectionStrings__MovieApi` to use another database or server. Keep credentials in environment variables or another secret store.
 
-The tracked `scripts/sql/movieapi-schema.sql` stops at NormalizeMovieGenres and omits EnforceUniqueMovieTitles. Generate fresh scripts for review in PowerShell. These commands do not update a database.
+The tracked `scripts/sql/movieapi-schema.sql` contains catalog migrations through `EnforceUniqueMovieTitles`. Generate separate catalog and account scripts in PowerShell for review. Compare the catalog SQL with the tracked file after migration changes. These commands do not update a database.
 
 ```powershell
 dotnet ef migrations script --idempotent --context MovieDbContext --project src/MovieApi.Data --startup-project src/MovieApi --output "$env:TEMP/movie-catalog.sql" -- --environment Development
@@ -29,6 +29,8 @@ dotnet run --project src/MovieApi --launch-profile https
 ```
 
 The `http` and `https` profiles apply pending catalog migrations and populate an empty catalog with demo data. Startup preserves existing catalog entries. Set `SeedData__Enabled` to `false` on your local profile to skip startup initialization.
+
+With the HTTPS profile running, open `src/MovieApi/MovieApi.http` in an HTTP client. The first request returns a documentary page and an `X-Pagination` header. Set `@movieId` to an existing ID before requesting reviews. The anonymous movie POST should return 401.
 
 The public Blazor catalog is at `/movies`. The [Blazor walkthrough](blazor-walkthrough.md) covers the pages and forms. For authenticated writes use [the isolated Identity demo](demo-accounts.md). The regular HTTPS profile uses MovieApiDev and has no seeded teacher accounts.
 
