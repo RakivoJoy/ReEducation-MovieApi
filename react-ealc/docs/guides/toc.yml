@@ -1,0 +1,18 @@
+- name: Learning with AI
+  items:
+    - name: EALC overview
+      href: ealc.md
+    - name: React checkpoint
+      href: agentic-ai-demo.md
+    - name: Session log
+      href: agentic-ai-session-log.md
+    - name: Pull request review
+      href: agentic-ai-pull-request.md
+- name: Maintaining the guides
+  items:
+    - name: React, JavaScript and TypeScript comments
+      href: frontend-comments.md
+    - name: DocFX
+      href: docfx.md
+    - name: Mermaid
+      href: mermaid.md
