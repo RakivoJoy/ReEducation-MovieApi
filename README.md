@@ -4,7 +4,7 @@ Browse movies, cast lists and reviews in Blazor, or query the same catalog throu
 
 **C# · .NET 10 · Blazor · EF Core · SQL Server · xUnit**
 
-[**303 tests passed**](docs/backlog/archive/TODO-BACKEND-HANDOVER.md#doc-06-verify-the-published-reading-paths-before-handoff) in the handover run, with 31 unit tests and 272 integration tests. [Browse the documentation and C# reference](https://rakivojoy.github.io/ReEducation-MovieApi/).
+[**304 tests passed**](docs/backlog/archive/TODO-HOUSEKEEPING.md#hk-06-document-and-verify-each-housekeeping-delivery) in the housekeeping run, with 31 unit tests and 273 integration tests. [Browse the documentation and C# reference](https://rakivojoy.github.io/ReEducation-MovieApi/).
 
 ## Clean Architecture in the movie catalog
 

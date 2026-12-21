@@ -1,6 +1,6 @@
 # Backend housekeeping
 
-Make the repository easy to assess and maintain without changing features, public contracts or migration history. Deliver the README with the documentation handover. The remaining work can follow on a separate branch.
+Make the repository easy to assess and maintain without changing features, public contracts or migration history. Deliver the README with the documentation handover. The remaining tickets were completed on the same handover branch.
 
 ## Prioritization
 
@@ -14,13 +14,13 @@ ICE = impact × confidence × ease, each scored from 1 to 10. Review higher scor
 | HK-03 | Complete the DocFX service reference | 9 | 9 | 8 | 648 | Done |
 | HK-04 | Review developer examples and repository assets | 6 | 9 | 8 | 432 | Done |
 | HK-05 | Simplify selected validation code | 5 | 7 | 6 | 210 | Done |
-| HK-06 | Document and verify each housekeeping delivery | 9 | 9 | 8 | 648 | In progress |
+| HK-06 | Document and verify each housekeeping delivery | 9 | 9 | 8 | 648 | Done |
 
 ## Backlog items
 
 ### HK-00 Preview the project for hiring managers
 
-No dependencies. A visitor should understand the application and one engineering decision without leaving the [root README](../../README.md).
+No dependencies. A visitor should understand the application and one engineering decision without leaving the [root README](../../../README.md).
 
 **Acceptance criteria**
 
@@ -45,7 +45,7 @@ No dependencies. A visitor should understand the application and one engineering
 
 **Acceptance criteria**
 
-- [x] Use the [local guide](../guides/local-development.md) to regenerate the idempotent MovieDbContext script and compare it with the tracked SQL.
+- [x] Use the [local guide](../../guides/local-development.md) to regenerate the idempotent MovieDbContext script and compare it with the tracked SQL.
 - [x] Verify EnforceUniqueMovieTitles and repeat generation. Update the stale-script warning with the result. Leave account migrations separate and do not apply SQL.
 
 **Completion** Two Release `dotnet ef migrations script --idempotent` runs for MovieDbContext produced identical hashes. Preserved the tracked UTF-8 convention and removed the generator’s trailing blank line. Verified legacy title guards, IX_Movies_Title and migration history. No SQL applied.
@@ -85,5 +85,7 @@ Apply before handoff of every subsequent PR, once its selected changes are ready
 
 **Acceptance criteria**
 
-- [ ] Update affected examples in the root README, local development and DocFX guides, and tests README for each delivered change.
-- [ ] Record the tested commit, commands, Release results, relevant generated output, link checks and limitations for each PR. Archive after all scheduled work is resolved.
+- [x] Update affected examples in the root README, local development and DocFX guides, and tests README for each delivered change.
+- [x] Record the tested commit, commands, Release results, relevant generated output, link checks and limitations for each PR. Archive after all scheduled work is resolved.
+
+**Completion** Local verification at `9c80d25` on docs/backend-handover. `dotnet build MovieApi.slnx -c Release -p:GenerateDocumentationFile=true -p:NoWarn=1591` and `dotnet docfx docs/docfx.json` completed without warnings or errors. `dotnet test MovieApi.slnx -c Release --no-build` passed 31 unit and 273 integration tests with zero skips. Checked 1,443 generated local links and fragments after repairing eight namespace links. The HTTP examples were checked against source and tests. No browser, hosted CI or publishing checks were performed in this pass. Formatting and package follow-ups remain recorded under HK-01.
