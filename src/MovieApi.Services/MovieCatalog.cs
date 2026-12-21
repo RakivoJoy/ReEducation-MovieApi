@@ -322,10 +322,7 @@ public sealed partial class MovieCatalog(IUnitOfWork work, ILogger<MovieCatalog>
             return $"A documentary can have at most {DocumentaryCastLimit} cast members.";
         }
 
-        if (cast.Any(member => member is null || member.ActorId <= 0 ||
-            (string.IsNullOrWhiteSpace(member.Role)
-                ? unassigned?.Contains(member.ActorId) != true
-                : member.Role.Trim().Length > 200)))
+        if (cast.Any(member => !IsValidCastEntry(member, unassigned)))
         {
             return "Choose an actor and enter a role of 1 to 200 characters on each cast row.";
         }
@@ -339,6 +336,21 @@ public sealed partial class MovieCatalog(IUnitOfWork work, ILogger<MovieCatalog>
         return await work.Actors.CountMatchingAsync(ids, cancellationToken) == ids.Length
             ? null
             : "One or more selected actors no longer exist.";
+    }
+
+    private static bool IsValidCastEntry(CastEntry? member, HashSet<int>? unassigned)
+    {
+        if (member is null || member.ActorId <= 0)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(member.Role))
+        {
+            return unassigned?.Contains(member.ActorId) == true;
+        }
+
+        return member.Role.Trim().Length <= 200;
     }
 
     private static bool IsDocumentary(IEnumerable<Genre> genres) =>

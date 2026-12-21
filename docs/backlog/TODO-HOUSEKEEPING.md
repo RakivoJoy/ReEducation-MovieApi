@@ -13,7 +13,7 @@ ICE = impact × confidence × ease, each scored from 1 to 10. Review higher scor
 | HK-02 | Synchronize the catalog SQL script | 9 | 10 | 8 | 720 | Done |
 | HK-03 | Complete the DocFX service reference | 9 | 9 | 8 | 648 | Done |
 | HK-04 | Review developer examples and repository assets | 6 | 9 | 8 | 432 | Done |
-| HK-05 | Simplify selected validation code | 5 | 7 | 6 | 210 | In progress |
+| HK-05 | Simplify selected validation code | 5 | 7 | 6 | 210 | Done |
 | HK-06 | Document and verify each housekeeping delivery | 9 | 9 | 8 | 648 | Later |
 
 ## Backlog items
@@ -74,8 +74,10 @@ Depends on HK-01. Proceed only for a demonstrated readability problem.
 
 **Acceptance criteria**
 
-- [ ] Check coverage of MovieCatalog cast validation, including existing unassigned roles, before extracting any predicate.
-- [ ] Keep validation order, messages, API behavior and persistence unchanged. Run focused tests and the full suite.
+- [x] Check coverage of MovieCatalog cast validation, including existing unassigned roles, before extracting any predicate.
+- [x] Keep validation order, messages, API behavior and persistence unchanged. Run focused tests and the full suite.
+
+**Completion** All 20 BlazorCastFormTests passed before and after extracting IsValidCastEntry, including retaining a blank role and rejecting a cleared assignment. The full Release suite passed 31 unit and 273 integration cases. Only the predicate changed in the service.
 
 ### HK-06 Document and verify each housekeeping delivery
 
