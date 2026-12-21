@@ -6,7 +6,7 @@
   }],
   "build": {
     "resource": [{ "files": ["guides/images/**/*.png", "guides/images/**/*.jpg", "guides/images/**/*.jpeg", "guides/images/**/*.webp", "guides/images/**/*.gif"] }],
-    "content": [{ "files": ["index.md", "toc.yml", "guides/*.md", "guides/toc.yml", "architecture/*.md", "architecture/toc.yml", "ADR/*.md", "api/*.yml"] }],
+    "content": [{ "src": "reference", "files": ["*.md"], "dest": "api" }, { "files": ["index.md", "toc.yml", "guides/*.md", "guides/toc.yml", "architecture/*.md", "architecture/toc.yml", "ADR/*.md", "api/*.yml"] }],
     "output": "_site",
     "template": ["default", "modern"],
     "globalMetadata": { "_appName": "MovieApi" }

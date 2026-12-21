@@ -23,6 +23,8 @@ Put contributor articles in `docs/guides/` and add them to `docs/guides/toc.yml`
 
 After changing API filters, move stale generated files out of `docs/api/` and `docs/_site/` before rebuilding. Check `api/toc.yml` and `_site/xrefmap.yml` under `docs/` for the expected service types and absence of migration namespaces.
 
+The namespace links on contract pages include `MovieApi.Service`, which has no types of its own. DocFX maps `docs/reference/MovieApi.Service.md` into the API output to complete that path. Keep this source outside the generated folders.
+
 If an article is missing, check the content glob and TOC. If a type is missing, check `docs/api-filter.yml` and the generated metadata first. For an unresolved cross-reference, compare the link target with the UID in the generated YAML. Edit the Markdown or C# source for the fix.
 
 ## Add a screenshot to a guide
